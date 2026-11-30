@@ -240,8 +240,16 @@
       <button class="icon-btn" id="smartClose">×</button>
     </div>
     <div id="smartInput">
-      <textarea id="smartText" spellcheck="false" placeholder="예시&#10;내일 오후 3시 팀 회의 10분 전 알림&#10;금요일까지 분기 보고서 작성 2시간&#10;매일 아침 8시 약 먹기&#10;장보기, 택배 보내기"></textarea>
-      <div class="row-gap"><button id="smartExample" class="ghost">예시 넣기</button><span class="grow muted" id="smartHint">줄바꿈 · 쉼표 · 글머리 기호로 구분돼요</span><button id="smartParse" class="primary">분석하기</button></div>
+      <textarea id="smartText" spellcheck="false" placeholder="예시&#10;1. [업무] 홍보 콘텐츠 문구 12월 2일까지&#10;2. 전략미팅 질문 체크 12/2(수)까지 (발표자료, 대관 건)&#10;3. 내일 오후 3시 팀 회의 10분 전 알림&#10;4. 매주 월요일 10시 주간 점검"></textarea>
+      <div id="smartHelp" class="smart-help" hidden>
+        <div><b>나누기</b> 한 줄에 하나. 번호(1. 2.)를 붙이면 번호 하나가 항목 하나 — 줄이 넘어가도, 쉼표가 있어도 안 나눠요.</div>
+        <div><b>분류</b> <code>[업무]</code> <code>#업무</code> <code>업무:</code> 처럼 태그를 쓰면 무조건 그 분류 (업무·개인·공부·운동·기타). 태그가 없으면 단어(회의·미팅·보고·홍보·자료…)로 추측하고, 그것도 없으면 아래 '기본 분류'.</div>
+        <div><b>날짜</b> <code>12월 2일</code> <code>12/2(수)</code> <code>내일</code> <code>금요일</code> <code>다음주 화요일</code> → 그날 할 일 · 뒤에 <code>까지</code>를 붙이면 <b>마감일</b> (오늘 목록에 마감 표시와 함께 들어가요)</div>
+        <div><b>시간</b> <code>3시</code> <code>오전 10시 반</code> <code>14:00~15:30</code> 이 있으면 일정, 없으면 할 일. <code>2시간</code>처럼 걸리는 시간만 쓰면 빈 시간에 자동 배치.</div>
+        <div><b>메모</b> <code>( … )</code> 괄호 안 내용은 제목에서 빠지고 메모로 붙어요.</div>
+        <div><b>기타</b> <code>중요</code> <code>!!</code> 중요 표시 · <code>매주 월요일</code> <code>평일</code> 반복 · <code>30분 전 알림</code></div>
+      </div>
+      <div class="row-gap"><button id="smartHelpBtn" class="ghost">작성 규칙</button><button id="smartExample" class="ghost">예시 넣기</button><span class="grow"></span><label class="muted">기본 분류 <select id="smartDefCat"></select></label><button id="smartParse" class="primary">분석하기</button></div>
     </div>
     <div id="smartPreview" hidden>
       <div class="smart-table" id="smartRows"></div>

@@ -4,7 +4,8 @@ function todoListHTML(date) {
   const items = list.map((t) => `
     <li data-id="${t.id}" class="${t.done ? 'done' : ''}">
       <input type="checkbox" data-act="toggle" ${t.done ? 'checked' : ''}>
-      <span class="text" title="더블클릭해서 수정">${esc(t.text)}</span>
+      <span class="tmain"><span class="text" title="더블클릭해서 수정">${esc(t.text)}</span>${t.note ? `<span class="tnote" title="${esc(t.note)}">${esc(t.note)}</span>` : ''}</span>
+      ${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}
       ${t.important && !t.done ? '<span class="tag warn">중요</span>' : ''}
       ${t.due && !t.done ? `<span class="tag${t.due <= today() ? ' warn' : ''}">마감 ${t.due.slice(5).replace('-', '/')}</span>` : ''}
       ${t.carried && !t.done ? '<span class="tag">이월</span>' : ''}

@@ -7,26 +7,51 @@
   const NUMW = '(\\d{1,2}|열한|열두|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)';
 
   const CAT_RULES = [
-    ['work', /회의|미팅|보고|업무|출근|퇴근|메일|발표|면접|클라이언트|고객|계약|기획|프로젝트|마감|결재|출장|PT|미팅/i],
+    ['work', /회의|미팅|보고|업무|출근|퇴근|메일|발표|면접|클라이언트|고객|계약|기획|프로젝트|마감|결재|출장|PT|특강|홍보|콘텐츠|컨텐츠|자료|포스터|시안|대관|강사|대표님|수석님|팀장님|부장님|이사님|실장님/i],
     ['study', /공부|과제|시험|강의|수업|독서|읽기|영어|토익|자격증|복습|예습|스터디|논문|레포트|숙제/],
     ['health', /운동|헬스|러닝|달리기|요가|필라테스|산책|수영|병원|약\b|약 먹|치과|스트레칭|자전거|등산/],
     ['personal', /생일|약속|데이트|가족|친구|여행|기념일|결혼|모임|장보기|청소|빨래|쇼핑|은행|택배|이사/],
   ];
+  // 명시 태그: [업무] #업무 업무: → 키워드보다 우선
+  const TAGS = { 업무: 'work', 회사: 'work', 일: 'work', 개인: 'personal', 약속: 'personal', 공부: 'study', 운동: 'health', 건강: 'health', 기타: 'etc' };
+  const TAG_RE = new RegExp(`\\[\\s*(${Object.keys(TAGS).join('|')})\\s*\\]|#(${Object.keys(TAGS).join('|')})(?![가-힣])|^\\s*(${Object.keys(TAGS).join('|')})\\s*[:：]`);
+  const IMPORTANT = /(?:^|[\s,(\[])(?:중요|급함|긴급|ASAP)(?=$|[\s!！,)\]])|!!|！！/i;
   const ALLDAY = /생일|기념일|휴가|연차|여행|공휴일|결혼식|명절/;
 
   // ---------- 항목 나누기 ----------
+  // 번호 목록(1. 2. …)이 2개 이상이면: 번호 하나 = 항목 하나. 번호 없는 줄은 앞 항목에 이어 붙이고 쉼표로 나누지 않음.
+  // 괄호 ( … ) 안 내용은 메모로 분리.
+  const NUM_HEAD = /^\s*(?:\d{1,2}[.)]|[①-⑳])\s*/;
   function splitItems(text) {
+    const raw = text.replace(/\r/g, '').split('\n');
+    if (raw.filter((l) => NUM_HEAD.test(l)).length >= 2) {
+      const out = [];
+      for (const l of raw) {
+        if (NUM_HEAD.test(l)) out.push(l.replace(NUM_HEAD, '').trim());
+        else if (l.trim()) { if (out.length) out[out.length - 1] += (out[out.length - 1] ? ' ' : '') + l.trim(); else out.push(l.trim()); }
+      }
+      return out.filter(Boolean).map((t) => ({ text: t, keep: true }));
+    }
     const lines = text.replace(/\r/g, '').split(/\n|;|•|·|▪|◦|■|□|☐|✓|✔/);
     const out = [];
     for (let l of lines) {
       l = l.replace(/^\s*(?:[-*–—]|\d{1,2}[.)]|[①-⑳]|\[\s?[xX ]?\s?\])\s*/, '').trim();
       if (!l) continue;
-      // 쉼표/그리고 로 이어진 문장은 각각 뜻이 있으면 나눔
-      const parts = l.split(/\s*(?:,|，|그리고|그다음|그 다음에?|하고 나서)\s*/).map((p) => p.trim()).filter(Boolean);
+      // 괄호 안 쉼표는 나누지 않음
+      const masked = l.replace(/\([^)]*\)/g, (m) => m.replace(/,/g, '\u0001'));
+      const parts = masked.split(/\s*(?:,|，|그리고|그다음|그 다음에?|하고 나서)\s*/).map((p) => p.replace(/\u0001/g, ',').trim()).filter(Boolean);
       const meaningful = parts.filter((p) => stripMeta(p).length >= 2);
       if (parts.length > 1 && meaningful.length === parts.length) out.push(...parts); else out.push(l);
     }
-    return out;
+    return out.map((t) => ({ text: t }));
+  }
+  function takeNote(s) {
+    const notes = [];
+    const t = s.replace(/\(([^()]{2,})\)?/g, (m, inner) => {
+      if (/^\s*(월|화|수|목|금|토|일)\s*$/.test(inner)) return m; // (수) 같은 요일 표기는 남김
+      notes.push(inner.trim()); return ' ';
+    });
+    return { text: t, note: notes.join(' / ') };
   }
 
   // ---------- 날짜 ----------
@@ -42,10 +67,10 @@
     const add = (n) => { const d = new Date(t0); d.setDate(d.getDate() + n); return d; };
     let m;
     const rules = [
-      [/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})일?/, (m) => new Date(+m[1], +m[2] - 1, +m[3])],
-      [/(다음\s*달|담달|다음\s*월)\s*(\d{1,2})일/, (m) => new Date(now.getFullYear(), now.getMonth() + 1, +m[2])],
-      [/(\d{1,2})\s*월\s*(\d{1,2})\s*일/, (m) => future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year')],
-      [/(?<![\d:])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d:]|\s*(?:시|분))/, (m) => (+m[1] <= 12 && +m[2] <= 31 ? future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year') : null)],
+      [/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})일?(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => new Date(+m[1], +m[2] - 1, +m[3])],
+      [/(다음\s*달|담달|다음\s*월)\s*(\d{1,2})일(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => new Date(now.getFullYear(), now.getMonth() + 1, +m[2])],
+      [/(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year')],
+      [/(?<![\d:])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d:]|\s*(?:시|분))(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => (+m[1] <= 12 && +m[2] <= 31 ? future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year') : null)],
       [/오늘|금일|오늘중/, () => t0],
       [/내일|낼|명일/, () => add(1)],
       [/모레/, () => add(2)],
@@ -139,7 +164,7 @@
   // 메타 정보를 지운 순수 제목
   function stripMeta(s) {
     return s.replace(/(까지|부터|에는|에|엔|쯤|경|무렵)(?=\s|$)/g, ' ')
-      .replace(/\(\s*\)/g, '').replace(/[!！]{2,}|중요|급함|긴급|\[.*?\]/g, ' ')
+      .replace(/\(\s*\)/g, '').replace(/[!！]{2,}|\[.*?\]/g, ' ').replace(/(^|\s)(중요|급함|긴급)(?=$|[\s!！])/g, ' ')
       .replace(/\s{2,}/g, ' ').replace(/^[\s,.:-]+|[\s,.:-]+$/g, '').trim();
   }
   function cleanTitle(s, matches) {
@@ -152,7 +177,11 @@
   }
 
   // ---------- 메인 ----------
-  function parseLine(line, now) {
+  function parseLine(entry, now) {
+    const tg = entry.text.match(TAG_RE);
+    const tagCat = tg ? TAGS[tg[1] || tg[2] || tg[3]] : null;
+    const nt = takeNote(tg ? entry.text.replace(tg[0], ' ') : entry.text);
+    const line = nt.text.replace(/\s{2,}/g, ' ').trim(), raw = entry.text.trim();
     const deadline = /(까지|마감|데드라인|due)/i.test(line);
     const rep = parseRepeat(line, now);
     let rest = rep ? line.replace(rep.match, ' ') : line;
@@ -161,12 +190,12 @@
     const dt = parseDate(rest, now); if (dt) rest = rest.replace(dt.match, ' ');
     const du = !tm || !tm.dur ? parseDuration(rest) : null; if (du) rest = rest.replace(du.match, ' ');
     const title = cleanTitle(rest, []) || line.trim();
-    const important = /중요|급함|긴급|!!|！！|ASAP/i.test(line);
-    let category = 'etc';
-    for (const [c, re] of CAT_RULES) if (re.test(line)) { category = c; break; }
+    const important = IMPORTANT.test(line);
+    let category = tagCat || 'etc', catBy = tagCat ? 'tag' : '';
+    if (!tagCat) for (const [c, re] of CAT_RULES) if (re.test(line)) { category = c; catBy = 'word'; break; }
     const date = rep && rep.date ? rep.date : dt ? dt.date : null;
     const item = {
-      title, raw: line, category, important,
+      title, raw, note: nt.note || '', category, catBy, important,
       date: date ? S.ymd(date) : null, time: tm ? tm.time : null, dur: (tm && tm.dur) || (du && du.dur) || null,
       repeat: rep ? rep.repeat : 'none', remind: rem ? rem.remind : null, deadline: deadline && !tm,
     };
@@ -181,7 +210,9 @@
 
   function parse(text, opts = {}) {
     const now = opts.now || new Date();
-    return splitItems(text).map((l) => parseLine(l, now)).filter((i) => i.title);
+    const items = splitItems(text).map((l) => parseLine(l, now)).filter((i) => i.title);
+    if (opts.defaultCategory) items.forEach((i) => { if (!i.catBy) i.category = opts.defaultCategory; });
+    return items;
   }
 
   // 빈 시간 찾기: dayStart~dayEnd 안에서 기존 일정(기본 60분)과 겹치지 않게 30분 단위로
