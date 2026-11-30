@@ -67,10 +67,10 @@
     const add = (n) => { const d = new Date(t0); d.setDate(d.getDate() + n); return d; };
     let m;
     const rules = [
-      [/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})일?(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => new Date(+m[1], +m[2] - 1, +m[3])],
-      [/(다음\s*달|담달|다음\s*월)\s*(\d{1,2})일(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => new Date(now.getFullYear(), now.getMonth() + 1, +m[2])],
-      [/(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year')],
-      [/(?<![\d:])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d:]|\s*(?:시|분))(?:\s*\(?\s*(?:월|화|수|목|금|토|일)(?:요일|욜)?\s*\)?)?/, (m) => (+m[1] <= 12 && +m[2] <= 31 ? future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year') : null)],
+      [/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})일?(?:\s*\(\s*[월화수목금토일](?:요일|욜)?\s*\)|\s*[월화수목금토일](?:요일|욜))?/, (m) => new Date(+m[1], +m[2] - 1, +m[3])],
+      [/(다음\s*달|담달|다음\s*월)\s*(\d{1,2})일(?:\s*\(\s*[월화수목금토일](?:요일|욜)?\s*\)|\s*[월화수목금토일](?:요일|욜))?/, (m) => new Date(now.getFullYear(), now.getMonth() + 1, +m[2])],
+      [/(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(\s*[월화수목금토일](?:요일|욜)?\s*\)|\s*[월화수목금토일](?:요일|욜))?/, (m) => future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year')],
+      [/(?<![\d:])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d:]|\s*(?:시|분))(?:\s*\(\s*[월화수목금토일](?:요일|욜)?\s*\)|\s*[월화수목금토일](?:요일|욜))?/, (m) => (+m[1] <= 12 && +m[2] <= 31 ? future(new Date(now.getFullYear(), +m[1] - 1, +m[2]), t0, 'year') : null)],
       [/오늘|금일|오늘중/, () => t0],
       [/내일|낼|명일/, () => add(1)],
       [/모레/, () => add(2)],
@@ -90,6 +90,23 @@
     ];
     for (const [re, fn] of rules) if ((m = s.match(re))) { const d = fn(m); if (d && !isNaN(d)) return { date: d, match: m[0] }; }
     return null;
+  }
+  // 기간: 12/1~12/5, 12월 1일부터 5일까지, 내일~금요일, 1일-3일
+  const WDX = '(?:\\s*\\(\\s*[월화수목금토일](?:요일|욜)?\\s*\\)|\\s*[월화수목금토일](?:요일|욜))?';
+  const DTOK = `(?:\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|\\d{1,2}\\s*[./]\\s*\\d{1,2}|\\d{1,2}\\s*일|오늘|내일|모레|글피|(?:다음\\s*주|담주|이번\\s*주)?\\s*[월화수목금토일](?:요일|욜))${WDX}`;
+  const RANGE = new RegExp(`(${DTOK})\\s*(?:~|∼|–|-|부터|에서)\\s*(${DTOK})\\s*(?:까지)?`);
+  function parseRange(s, now) {
+    const m = s.match(RANGE); if (!m) return null;
+    const a = parseDate(m[1], now); if (!a) return null;
+    let b;
+    const dOnly = m[2].match(/^\s*(\d{1,2})\s*일/);
+    if (dOnly && !/월/.test(m[2])) { // "12월 1일~5일" → 시작과 같은 달
+      b = new Date(a.date.getFullYear(), a.date.getMonth(), +dOnly[1]);
+      if (b < a.date) b.setMonth(b.getMonth() + 1);
+    } else { const r = parseDate(m[2], a.date); if (!r) return null; b = r.date; }
+    if (b < a.date) b.setFullYear(b.getFullYear() + 1);
+    if (+b === +a.date) return null;
+    return { start: a.date, end: b, match: m[0] };
   }
   function future(d, t0, unit) {
     if (d >= t0) return d;
@@ -182,24 +199,26 @@
     const tagCat = tg ? TAGS[tg[1] || tg[2] || tg[3]] : null;
     const nt = takeNote(tg ? entry.text.replace(tg[0], ' ') : entry.text);
     const line = nt.text.replace(/\s{2,}/g, ' ').trim(), raw = entry.text.trim();
-    const deadline = /(까지|마감|데드라인|due)/i.test(line);
-    const rep = parseRepeat(line, now);
-    let rest = rep ? line.replace(rep.match, ' ') : line;
+    const rg = parseRange(line, now);
+    const deadline = !rg && /(까지|마감|데드라인|due)/i.test(line);
+    const rep = rg ? null : parseRepeat(line, now);
+    let rest = rep ? line.replace(rep.match, ' ') : rg ? line.replace(rg.match, ' ') : line;
     const rem = parseRemind(rest); if (rem) rest = rest.replace(rem.match, ' ');
     const tm = parseTime(rest); if (tm) rest = rest.replace(tm.match, ' ');
-    const dt = parseDate(rest, now); if (dt) rest = rest.replace(dt.match, ' ');
+    const dt = rg ? null : parseDate(rest, now); if (dt) rest = rest.replace(dt.match, ' ');
     const du = !tm || !tm.dur ? parseDuration(rest) : null; if (du) rest = rest.replace(du.match, ' ');
     const title = cleanTitle(rest, []) || line.trim();
     const important = IMPORTANT.test(line);
     let category = tagCat || 'etc', catBy = tagCat ? 'tag' : '';
     if (!tagCat) for (const [c, re] of CAT_RULES) if (re.test(line)) { category = c; catBy = 'word'; break; }
-    const date = rep && rep.date ? rep.date : dt ? dt.date : null;
+    const date = rg ? rg.start : rep && rep.date ? rep.date : dt ? dt.date : null;
     const item = {
       title, raw, note: nt.note || '', category, catBy, important,
       date: date ? S.ymd(date) : null, time: tm ? tm.time : null, dur: (tm && tm.dur) || (du && du.dur) || null,
       repeat: rep ? rep.repeat : 'none', remind: rem ? rem.remind : null, deadline: deadline && !tm,
     };
     // 종류 판단
+    if (rg) { item.kind = 'todo'; item.start = item.date; item.due = S.ymd(rg.end); item.span = true; item.time = null; return item; }
     if (item.time || item.repeat !== 'none') item.kind = 'event';
     else if (item.dur) item.kind = 'auto';                         // 시간 미정 + 걸리는 시간 → 빈 시간에 배치
     else if (item.date && ALLDAY.test(line) && !deadline) item.kind = 'event';
@@ -244,12 +263,12 @@
           addBusy(ds, s, s + it.dur + 10); placed = true; break;
         }
       }
-      if (!placed) { it.kind = 'todo'; it.note = '빈 시간이 없어 할 일로 넣었어요'; it.date = from; }
+      if (!placed) { it.kind = 'todo'; it.note = [it.note, '빈 시간이 없어 할 일로 넣었어요'].filter(Boolean).join(' / '); it.date = from; }
       else it.autoPlaced = true;
     }
     for (const it of items) {
       if (it.kind === 'event' && !it.date) it.date = it.time && it.time < S.hm(now) && it.repeat === 'none' ? S.addDays(today, 1) : today;
-      if (it.kind === 'todo' && !it.date) it.date = today;
+      if (it.kind === 'todo' && !it.date) it.date = it.due || today;
     }
     return items;
   }
