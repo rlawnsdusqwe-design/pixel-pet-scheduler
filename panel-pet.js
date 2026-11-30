@@ -56,6 +56,7 @@
     if (t.dataset.equip !== undefined) act('equip', t.dataset.equip || null);
   });
   ['pet', 'character', 'tab:pet'].forEach((n) => App.on(n, render));
+  window.addEventListener('rig-ready', render);
 })();
 
 // ---------- 미니게임: 간식 받기 ----------
@@ -114,7 +115,7 @@ const Game = (() => {
     g.fillStyle = '#8fd17c'; g.fillRect(-10, H - 24, W + 20, 24); g.fillStyle = '#6fb35e'; g.fillRect(-10, H - 24, W + 20, 4);
     g.font = '30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const o of st.items) g.fillText(o.it[0], o.x, o.y);
-    const fr = st.over ? 'happy' : App.d.character.rig ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2';
+    const fr = st.over ? 'happy' : App.d.character.rig || App.d.character.sprite ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2';
     Render.renderPet(petC.getContext('2d'), App.d.character, fr, { flip: st.dir < 0, acc: App.d.pet.equipped });
     g.imageSmoothingEnabled = false; g.drawImage(petC, st.px - 48, H - 24 - 126 + 4, 96, 126);
     g.font = 'bold 18px sans-serif';

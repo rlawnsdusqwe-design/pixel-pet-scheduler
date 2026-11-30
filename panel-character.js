@@ -35,7 +35,8 @@ const Editor = (() => {
 
   // ---------- 편집기 ----------
   function load(c) {
-    if (c.rig) { c = { id: null, name: c.name + ' (편집본)', size: c.size, frames: Render.bakeRig(c, FRAMES.map((f) => f[0])) }; toast('릴리는 움직이는 캐릭터라, 편집하면 일반 캐릭터로 저장돼요'); }
+    if (((c.rig && c.rig.hd) || c.sprite) && !c._ready) { const src = c; Render.preload(src).then(() => load({ ...src, _ready: true })); return; }
+    if (c.rig || c.sprite) { c = { id: null, name: c.name + ' (편집본)', size: c.size, frames: Render.bakeRig(c, FRAMES.map((f) => f[0])) }; toast('릴리는 움직이는 캐릭터라, 편집하면 일반 캐릭터로 저장돼요'); }
     ch = clone(c); undo = []; cur = 'idle';
     for (const [k] of FRAMES) if (!ch.frames[k]) ch.frames[k] = (ch.frames[k === 'happy' || k === 'sleep' ? 'blink' : 'idle'] || ch.frames.idle).slice();
     $('#charName').value = ch.name || '';
@@ -233,6 +234,7 @@ const Editor = (() => {
   }
 
   App.on('tab:character', () => { if (!ch) load(App.d.character); else renderAll(); });
+  window.addEventListener('rig-ready', () => { if (App.tab === 'character') renderGallery(); });
   App.on('character', () => { if (App.tab === 'character') renderGallery(); });
   return { load, setColor };
 })();

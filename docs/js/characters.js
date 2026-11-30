@@ -183,7 +183,7 @@
       },
     };
   }
-  const LILY = root.LilyRig || (typeof require !== 'undefined' ? require('./lily.js') : null);
+  const LILY = root.LilySprite || (typeof require !== 'undefined' ? require('./lily.js') : null);
   const mark1 = Object.assign(buildBadger(), { id: 'badger32', name: '벌꿀오소리 릴리 (마크 1)' });
   const list = [...(LILY ? [LILY.build()] : []), mark1, ...DEFS.map(build)];
   const api = { list, DEFS, H };

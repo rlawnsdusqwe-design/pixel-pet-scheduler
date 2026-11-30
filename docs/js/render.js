@@ -56,8 +56,28 @@
     }
     x.putImageData(img, 0, 0); return c;
   }
+  // 고해상도 그림은 비동기로 읽힘 → 모두 읽히면 'rig-ready' 이벤트로 알려 한 번만 그리는 화면도 다시 그리게
+  let pendingImgs = 0;
+  function imgLayer(L) {
+    const im = new Image(); pendingImgs++;
+    im.onload = im.onerror = () => { if (--pendingImgs === 0) window.dispatchEvent(new Event('rig-ready')); };
+    im.src = L.img; return im;
+  }
+  function preload(ch) {
+    if (ch.sprite) { const im = spriteImg(ch.sprite); return im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }); }
+    if (!ch.rig) return Promise.resolve();
+    const a = rigAssets(ch.rig), all = [...Object.values(a.parts), ...Object.values(a.heads), ...Object.values(a.props)].filter((x) => x instanceof Image);
+    return Promise.all(all.map((im) => (im.complete ? 0 : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))));
+  }
   function rigAssets(rig) {
     let a = rigCache.get(rig); if (a) return a;
+    if (rig.hd) {
+      a = { parts: {}, heads: {}, props: {}, hd: true };
+      for (const k in rig.parts) a.parts[k] = imgLayer(rig.parts[k]);
+      for (const k in rig.heads) a.heads[k] = imgLayer(rig.heads[k]);
+      for (const k in rig.props) a.props[k] = imgLayer(rig.props[k]);
+      rigCache.set(rig, a); return a;
+    }
     a = { parts: {}, heads: {}, props: {} };
     for (const k in rig.parts) a.parts[k] = layerCanvas(rig.parts[k], rig.palette);
     for (const k in rig.heads) a.heads[k] = layerCanvas(rig.heads[k], rig.palette);
@@ -144,8 +164,31 @@
   };
   // 예전 프레임 이름 → 리그 동작
   const ALIAS = { walk1: 'walk', walk2: 'walk', happy: 'cheer', blink: 'idle', eat: 'eat', surprised: 'surprised' };
+  function drawPropHD(ctx, k, a, p) {
+    const X = p.x, Y = HEAD + p.y;
+    const rr = (x, y, w, h, r, fill, stroke) => { ctx.beginPath(); ctx.roundRect(X + x, Y + y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.stroke(); } };
+    if (k === 'honey') { const L = a.props.honey, src = (pose) => 0; if (L.complete) ctx.drawImage(L, X - p.w / 2, Y - p.h / 2, p.w, p.h); return; }
+    if (k === 'book') {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
+      rr(-15.5, -8, 31, 16, 2, '#7a432e');
+      ctx.restore();
+      rr(-14.5, -7, 14, 14, 1.5, p.flip ? '#f1e6d2' : '#fffaf0'); rr(0.5, -7, 14, 14, 1.5, p.flip ? '#fffaf0' : '#f1e6d2');
+      ctx.strokeStyle = '#c9b99c'; ctx.lineWidth = 0.6;
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(X - 12, Y - 3.5 + i * 3); ctx.lineTo(X - 3, Y - 3.5 + i * 3); ctx.moveTo(X + 3, Y - 3.5 + i * 3); ctx.lineTo(X + 12, Y - 3.5 + i * 3); ctx.stroke(); }
+    } else if (k === 'ball') {
+      const g = ctx.createRadialGradient(X - 2, Y - 2, 1, X, Y, 6);
+      g.addColorStop(0, '#ff8a80'); g.addColorStop(1, '#d63c3c');
+      ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); ctx.arc(X, Y, 5.5, 0.15, Math.PI - 0.15); ctx.fillStyle = '#fffaf0'; ctx.fill();
+      ctx.strokeStyle = 'rgba(40,20,15,.6)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, Math.PI * 2); ctx.stroke();
+    } else if (k === 'gift') {
+      rr(-9, -7, 18, 15, 2, '#4f5bd5'); rr(-1.2, -7, 2.4, 15, 0, '#ffd84a'); rr(-9, -1.2, 18, 2.4, 0, '#ffd84a');
+      ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(X - 3, Y - 9, 3, 2, -0.4, 0, Math.PI * 2); ctx.ellipse(X + 3, Y - 9, 3, 2, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   function drawProp(ctx, k, a, pose) {
     const p = pose.prop;
+    if (a.hd) { if (k === 'honey') { const L = a.props.honey, d = ctx.__rig.props.honey; if (L.complete) ctx.drawImage(L, p.x - d.w / 2, HEAD + p.y - d.h / 2, d.w, d.h); return; } return drawPropHD(ctx, k, a, p); }
     if (k === 'honey' && a.props.honey) { const c = a.props.honey; ctx.drawImage(c, Math.round(p.x - c.width / 2), Math.round(HEAD + p.y - c.height / 2)); return; }
     const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(p.x + x), Math.round(HEAD + p.y + y), w, h); };
     if (k === 'book') { // 펼친 책
@@ -169,15 +212,20 @@
     if (opts.flip) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
     ctx.translate(0, -(opts.bob || 0));
     ctx.imageSmoothingEnabled = !!opts.smooth;
-    const bodyP = pose.body || {};
+    const bodyP = pose.body || {}, HD = !!a.hd;
+    ctx.__rig = rig;
+    if (HD) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+    const R = (v) => (HD ? v : Math.round(v));
     const draw = (k, img, extra = {}) => {
       const L = rig.parts[k], q = pose[k] || {}, inherit = k === 'legL' || k === 'legR' || k === 'body' ? {} : bodyP;
       const dx = (q.dx || 0) + (inherit.dx || 0) + (extra.dx || 0), dy = (q.dy || 0) + (inherit.dy || 0) + (extra.dy || 0), rot = q.rot || 0;
       const [px, py] = L.pivot;
       ctx.save();
-      ctx.translate(Math.round(px + dx), Math.round(HEAD + py + dy));
+      ctx.translate(R(px + dx), R(HEAD + py + dy));
       if (rot) ctx.rotate(rot);
-      ctx.drawImage(img || a.parts[k], Math.round(L.x - px), Math.round(L.y - py));
+      const im = img || a.parts[k];
+      if (HD) { if (im.complete && im.naturalWidth) ctx.drawImage(im, L.x - px, L.y - py, L.w, L.h); }
+      else ctx.drawImage(im, Math.round(L.x - px), Math.round(L.y - py));
       if (extra.after) extra.after();
       ctx.restore();
     };
@@ -188,6 +236,41 @@
     });
     draw('armL'); draw('armR');
     if (pose.prop) drawProp(ctx, pose.prop.k, a, pose); // 소품은 앞발 위에 (손에 든 모습)
+    ctx.restore();
+  }
+
+
+  // ---------- 스프라이트(정장 릴리: 입체 모델로 미리 그린 도트 장면) ----------
+  const SALIAS = { happy: 'cheer', walk1: 'walk', walk2: 'walk', cool: 'proud', hop: 'wave' };
+  const spriteImgs = new Map();
+  function spriteImg(sp) {
+    let im = spriteImgs.get(sp.atlas); if (im) return im;
+    im = new Image(); pendingImgs++;
+    im.onload = im.onerror = () => { if (--pendingImgs === 0) window.dispatchEvent(new Event('rig-ready')); };
+    im.src = sp.atlas; spriteImgs.set(sp.atlas, im); return im;
+  }
+  function spriteFrame(sp, anim, t) {
+    const name = sp.index[anim] ? anim : sp.index[SALIAS[anim]] ? SALIAS[anim] : 'idle';
+    const list = sp.index[name], fps = sp.fps[name] || 6;
+    return { name, f: list[Math.floor(t * fps) % list.length] };
+  }
+  function renderSprite(ctx, ch, anim, opts) {
+    const sp = ch.sprite, im = spriteImg(sp), t = opts.t != null ? opts.t : performance.now() / 1000;
+    const { name, f } = spriteFrame(sp, anim, t), Y0 = CH - sp.h, m = sp.meta[f];
+    ctx.save();
+    if (opts.flip) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
+    ctx.imageSmoothingEnabled = !!opts.smooth;
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, (f % sp.cols) * sp.w, Math.floor(f / sp.cols) * sp.h, sp.w, sp.h, 0, Y0, sp.w, sp.h);
+    // 손에 드는 소품 (꿀단지는 그림에 이미 있음)
+    const [hl, hr] = m.hands, mid = { x: (hl[0] + hr[0]) / 2, y: (hl[1] + hr[1]) / 2 + Y0 - HEAD };
+    const propOf = { focus: ['book', mid], gift: mid.y + HEAD - Y0 > m.face[1] + 24 ? ['gift', { x: mid.x, y: mid.y - 6 }] : null,
+      play: ['ball', { x: hr[0] + 4, y: hr[1] + Y0 - HEAD - 10 - Math.abs(Math.sin(t * 6)) * 14 }] }[name];
+    if (propOf) drawProp(ctx, propOf[0], {}, { prop: { ...propOf[1], flip: Math.floor(t * 2) % 2 } });
+    const acc = findAcc(opts.acc);
+    if (acc) {
+      const top = Y0 + m.head[1], h = (m.face[1] + 10 - m.head[1]) / 0.42;
+      drawAcc(ctx, acc, { top, h, cx: m.head[0], half: 36, bottom: top + h }, 3);
+    }
     ctx.restore();
   }
 
@@ -211,6 +294,7 @@
   function renderBody(ctx, ch, frameName, opts) {
     const { flip = false, bob = 0, acc = null } = opts;
     ctx.imageSmoothingEnabled = !!opts.smooth;
+    if (ch.sprite) return renderSprite(ctx, ch, frameName, opts);
     if (ch.rig) return renderRig(ctx, ch, frameName, opts);
     const N = ch.size, k = CW / N, g = frameOf(ch, frameName);
     ctx.save();
@@ -227,7 +311,7 @@
     const frames = {}, N = CW;
     const T = { walk1: 0.17, walk2: 0.52, cheer: 0.11, wave: 0.14, eat: 0.18 };
     for (const n of names) {
-      renderRig(x, ch, n, { t: T[n] != null ? T[n] : 0.3 });
+      (ch.sprite ? renderSprite : renderRig)(x, ch, n, { t: T[n] != null ? T[n] : 0.3 });
       const d = x.getImageData(0, HEAD, N, N).data, g = new Array(N * N);
       for (let i = 0; i < N * N; i++) g[i] = d[i * 4 + 3] > 127 ? '#' + ((1 << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]).toString(16).slice(1) : '';
       frames[n] = g; x.clearRect(0, 0, CW, CH);
@@ -239,5 +323,6 @@
     const k = canvas.width / N;
     for (let i = 0; i < N * N; i++) if (grid[i]) { c.fillStyle = grid[i]; c.fillRect((i % N) * k, ((i / N) | 0) * k, Math.ceil(k), Math.ceil(k)); }
   }
-  root.Render = { CW, CH, HEAD, frameOf, renderPet, drawGrid, bakeRig, ANIMS, fit };
+  const drawPropPublic = (ctx, k, a, pose, rig) => { ctx.__rig = rig; drawProp(ctx, k, a, pose); };
+  root.Render = { CW, CH, HEAD, frameOf, renderPet, drawGrid, bakeRig, ANIMS, ALIAS, fit, preload, rigAssets, drawPropPublic };
 })(window);

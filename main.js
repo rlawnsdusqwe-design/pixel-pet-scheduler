@@ -45,7 +45,7 @@ function loadData() {
   };
 }
 let saveTimer = null;
-const serialize = () => JSON.stringify({ ...data, character: data.character.rig ? { id: data.character.id, ref: true } : data.character });
+const serialize = () => JSON.stringify({ ...data, character: data.character.rig || data.character.sprite ? { id: data.character.id, ref: true } : data.character });
 function saveData() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { fs.writeFileSync(DATA_FILE(), serialize()); } catch (e) { console.error(e); } }, 300);
@@ -56,7 +56,7 @@ let pet = null, panel = null, alarmWin = null, tray = null, gameWin = null;
 const widgetWins = {};
 function petSize() {
   const dpr = pet && !pet.isDestroyed() ? screen.getDisplayMatching(pet.getBounds()).scaleFactor : screen.getPrimaryDisplay().scaleFactor;
-  const d = S.petDisplay(data.settings.scale, data.character.size, dpr), cssW = Math.ceil(d.cssW), cssH = Math.ceil(d.cssH);
+  const d = S.petDisplay(data.settings.scale, data.character.rig && data.character.rig.hd ? 0 : data.character.size, dpr), cssW = Math.ceil(d.cssW), cssH = Math.ceil(d.cssH);
   return { w: Math.max(260, cssW + 60), h: cssH + 140, cssW, cssH };
 }
 const st = { x: 0, y: 0, vy: 0, dir: 1, mode: 'idle', timer: 60, jumpT: 0, sent: '', targetX: null, wokeUntil: 0, alarmActive: false };

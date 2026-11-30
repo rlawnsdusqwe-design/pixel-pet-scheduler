@@ -1,6 +1,6 @@
 {
   "name": "pixel-pet-scheduler",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "바탕화면을 돌아다니는 도트 캐릭터 일정 관리 앱",
   "main": "main.js",
   "scripts": {
@@ -19,7 +19,11 @@
       "*.js",
       "*.html",
       "*.css",
-      "!dist/**"
+      "!dist/**",
+      "!lily2.js",
+      "!lily_hd.js",
+      "!lily_vector.js",
+      "!mesh.js"
     ],
     "win": {
       "target": [

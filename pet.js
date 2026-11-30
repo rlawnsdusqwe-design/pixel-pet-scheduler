@@ -42,7 +42,7 @@ function frameName() {
 }
 function layout() {
   if (!character || !settings) return;
-  Render.fit(cv, 32 * settings.scale, character.size);
+  Render.fit(cv, 32 * settings.scale, character.rig && character.rig.hd ? 0 : character.size);
   cssH = parseFloat(cv.style.height);
   chip.style.bottom = (cssH + 2) + 'px';
   giftEl.style.bottom = (cssH - 4) + 'px';
@@ -51,7 +51,7 @@ function layout() {
 function draw() {
   if (!character) return;
   const bob = (mode === 'walk' || mode === 'goto') && Math.floor(tickN / 6) % 2 ? 2 : (mode === 'sleep' && Math.floor(tickN / 12) % 2 ? 1 : 0);
-  if (character.rig) return Render.renderPet(ctx, character, rigAnim(), { flip: dir < 0, acc: petData && petData.equipped });
+  if (character.rig || character.sprite) return Render.renderPet(ctx, character, rigAnim(), { flip: dir < 0, acc: petData && petData.equipped });
   Render.renderPet(ctx, character, frameName(), { flip: dir < 0, bob, acc: petData && petData.equipped });
 }
 setInterval(() => {

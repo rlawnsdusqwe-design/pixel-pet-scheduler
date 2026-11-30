@@ -92,8 +92,8 @@
   function petDisplay(scale, size, dpr) {
     dpr = dpr || 1;
     const want = 32 * scale * dpr;                       // 원하는 실제 픽셀 폭
-    let dev = size * Math.max(1, Math.round(want / size)); // 격자 크기의 정수배
-    let smooth = false;
+    let dev = size ? size * Math.max(1, Math.round(want / size)) : Math.round(want); // 격자 크기의 정수배 (0 = 일러스트: 그대로)
+    let smooth = !size;
     if (dev > want * 1.3 && want < size) { dev = Math.round(want); smooth = true; } // 격자보다 작게 보일 땐 부드럽게 축소
     const px = dev / 128;                                // 128 논리 좌표 → 실제 픽셀 배율
     return { px, smooth, cssW: dev / dpr, cssH: (168 * px) / dpr, backW: Math.round(128 * px), backH: Math.round(168 * px) };

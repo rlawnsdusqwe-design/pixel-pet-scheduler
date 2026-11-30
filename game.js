@@ -49,7 +49,7 @@ function draw() {
   g.save(); if (st.shake) g.translate((Math.random() - 0.5) * 14, 0);
   g.font = `${Math.round(34 * DPR * 1.6)}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const o of st.items) { g.save(); g.translate(o.x, o.y); g.rotate(Math.sin(o.rot) * 0.3); g.fillText(o.it[0], 0, 0); g.restore(); }
-  const ch = D.character, anim = st.over ? 'cheer' : st.hurt ? (ch.rig ? 'dizzy' : 'surprised') : st.moving ? (ch.rig ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
+  const ch = D.character, anim = st.over ? 'cheer' : st.hurt ? (ch.rig || ch.sprite ? 'dizzy' : 'surprised') : st.moving ? (ch.rig || ch.sprite ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
   Render.renderPet(sprite.getContext('2d'), ch, anim, { flip: st.dir < 0, acc: D.pet.equipped, t: st.t, px: scale });
   g.drawImage(sprite, Math.round(st.px - sprite.width / 2), H - sprite.height);
   g.font = `bold ${Math.round(22 * DPR)}px sans-serif`;
