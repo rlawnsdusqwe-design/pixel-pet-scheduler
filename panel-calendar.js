@@ -3,14 +3,46 @@ const Cal = (() => {
   let view = 'month', sel = today(), cursor = S.parseYmd(today()), editingId = null;
 
   $('#fCat').innerHTML = S.CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
-  $('#calLegend').innerHTML = S.CATEGORIES.map((c) => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('');
+  $('#calLegend').innerHTML = S.CATEGORIES.map((c) => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('') + '<span class="lg-todo">⚑ 마감 할 일</span>';
 
   function chip(e) {
     const c = S.catOf(e.category).color, showTime = view === 'week' && e.time;
     return `<span class="chip ${e.isDone ? 'done' : ''}" data-ev="${e.id}" title="${e.time ? e.time + ' ' : ''}${esc(e.title)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${showTime ? `<b>${e.time}</b>` : ''}${esc(e.title)}</span>`;
   }
+  function todoChip(t) {
+    if (t.gap) return '<span class="chip span gap">&nbsp;</span>';
+    if (t.seg) return spanChip(t);
+    const c = S.catOf(t.category).color;
+    return `<span class="chip todo ${t.done ? 'done' : ''} ${t.due === t.date ? 'due' : ''}" data-td="${t.id}" title="할 일${t.due ? ' · 마감 ' + t.due.slice(5).replace('-', '/') : ''} · ${esc(t.text)}" style="border-color:${c}"><i>${t.done ? '✓' : t.due === t.date ? '⚑' : '·'}</i>${esc(t.text)}</span>`;
+  }
+  const isSpan = (t) => t.start && t.due && t.start < t.due;
+  // 기간 할 일은 시작~끝 모든 칸에 이어진 막대로, 나머지는 해당 날짜에
+  // 한 주(7칸) 안에서 기간 막대가 같은 줄에 오도록 줄 번호를 매김
+  let lanes = { map: {}, n: 0 };
+  function layoutWeek(days) {
+    const a = days[0], b = days[days.length - 1];
+    const sp = App.d.todos.filter((t) => isSpan(t) && t.start <= b && t.due >= a)
+      .sort((x, y) => (x.start < y.start ? -1 : x.start > y.start ? 1 : x.due > y.due ? -1 : 1));
+    const ends = [], map = {};
+    for (const t of sp) { let l = ends.findIndex((e) => e < t.start); if (l < 0) l = ends.length; ends[l] = t.due; map[t.id] = l; }
+    lanes = { map, n: ends.length };
+  }
+  const todosOn = (ds) => {
+    const slots = Array.from({ length: lanes.n }, () => ({ gap: true }));
+    for (const t of App.d.todos) if (isSpan(t) && t.start <= ds && ds <= t.due && lanes.map[t.id] != null) slots[lanes.map[t.id]] = { ...t, seg: ds };
+    while (slots.length && slots[slots.length - 1].gap) slots.pop();
+    const one = App.d.todos.filter((t) => !isSpan(t) && t.date === ds).sort((a, b) => a.done - b.done);
+    return [...slots, ...one];
+  };
+  function spanChip(t) {
+    const ds = t.seg, c = S.catOf(t.category).color, first = ds === t.start, last = ds === t.due;
+    const label = first || S.parseYmd(ds).getDay() === 0 || (view === 'week' && ds === weekStartOf(sel));
+    const cls = ['chip', 'span', first && 'first', last && 'last', t.done && 'done'].filter(Boolean).join(' ');
+    return `<span class="${cls}" data-td="${t.id}" title="${t.start.slice(5).replace('-', '/')} ~ ${t.due.slice(5).replace('-', '/')} · ${esc(t.text)}" style="background:color-mix(in srgb, ${c} 26%, transparent);box-shadow:inset 0 -2px 0 ${c}">${label ? esc(t.text) : '&nbsp;'}${last && !label ? '' : ''}</span>`;
+  }
+  const weekStartOf = (ds) => { const d = S.parseYmd(ds); d.setDate(d.getDate() - d.getDay()); return S.ymd(d); };
   function todoCount(ds) {
-    const t = App.d.todos.filter((x) => x.date === ds); if (!t.length) return '';
+    const t = App.d.todos.filter((x) => x.date === ds && !isSpan(x)); if (!t.length) return '';
     return `<span class="tc">${t.filter((x) => x.done).length}/${t.length}</span>`;
   }
   function renderGrid() {
@@ -23,11 +55,12 @@ const Cal = (() => {
       let h = DOW.map((d) => `<div class="dow">${d}</div>`).join('');
       for (let i = 0; i < weeks * 7; i++) {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
+        if (i % 7 === 0) layoutWeek(Array.from({ length: 7 }, (_, k) => S.ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + k))));
         const MAXC = document.body.classList.contains('cal-big') ? 6 : 3;
-        const evs = S.eventsOn(App.d.events, ds), shown = evs.slice(0, MAXC);
+        const evs = [...todosOn(ds).map((t) => ({ todo: t })), ...S.eventsOn(App.d.events, ds)], shown = evs.slice(0, MAXC);
         const cls = ['cell', d.getMonth() !== first.getMonth() && 'other', ds === tdy && 'today', ds === sel && 'sel'].filter(Boolean).join(' ');
         h += `<div class="${cls}" data-d="${ds}"><span class="num">${d.getDate()}</span>${todoCount(ds)}
-          ${shown.map(chip).join('')}${evs.length > MAXC ? `<span class="chip-more">+${evs.length - MAXC}개 더</span>` : ''}</div>`;
+          ${shown.map((e) => (e.todo ? todoChip(e.todo) : chip(e))).join('')}${evs.length > MAXC ? `<span class="chip-more">+${evs.length - MAXC}개 더</span>` : ''}</div>`;
       }
       $('#calGrid').innerHTML = `<div class="mgrid">${h}</div>`;
     } else {
@@ -35,11 +68,12 @@ const Cal = (() => {
       const e = new Date(s); e.setDate(e.getDate() + 6);
       $('#calLabel').textContent = `${s.getMonth() + 1}/${s.getDate()} ~ ${e.getMonth() + 1}/${e.getDate()}`;
       let h = '';
+      layoutWeek(Array.from({ length: 7 }, (_, k) => S.ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + k))));
       for (let i = 0; i < 7; i++) {
         const d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i), ds = S.ymd(d);
         const cls = ['wcol', ds === tdy && 'today', ds === sel && 'sel'].filter(Boolean).join(' ');
         h += `<div class="${cls}" data-d="${ds}"><div class="wh">${DOW[i]}<b>${d.getDate()}</b></div>${todoCount(ds)}
-          ${S.eventsOn(App.d.events, ds).map(chip).join('') || ''}</div>`;
+          ${todosOn(ds).map(todoChip).join('')}${S.eventsOn(App.d.events, ds).map(chip).join('')}</div>`;
       }
       $('#calGrid').innerHTML = `<div class="wgrid">${h}</div>`;
     }

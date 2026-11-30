@@ -1,17 +1,21 @@
 // 할 일 목록 컴포넌트 + 오늘 탭
 function todoListHTML(date) {
   const list = App.d.todos.filter((t) => t.date === date).sort((a, b) => (a.done - b.done) || (a.order || 0) - (b.order || 0));
-  const items = list.map((t) => `
+  const items = list.map((t) => {
+    const tags = [
+      t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : '',
+      t.important && !t.done ? '<span class="tag warn">중요</span>' : '',
+      t.due && !t.done ? `<span class="tag${t.due <= today() ? ' warn' : ''}">${t.start && t.start < t.due ? `기간 ${t.start.slice(5).replace('-', '/')}~${t.due.slice(5).replace('-', '/')}` : '마감 ' + t.due.slice(5).replace('-', '/')}</span>` : '',
+      t.carried && !t.done ? '<span class="tag">이월</span>' : '',
+    ].join('');
+    return `
     <li data-id="${t.id}" class="${t.done ? 'done' : ''}">
       <input type="checkbox" data-act="toggle" ${t.done ? 'checked' : ''}>
-      <span class="tmain"><span class="text" title="더블클릭해서 수정">${esc(t.text)}</span>${t.note ? `<span class="tnote" title="${esc(t.note)}">${esc(t.note)}</span>` : ''}</span>
-      ${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}
-      ${t.important && !t.done ? '<span class="tag warn">중요</span>' : ''}
-      ${t.due && !t.done ? `<span class="tag${t.due <= today() ? ' warn' : ''}">마감 ${t.due.slice(5).replace('-', '/')}</span>` : ''}
-      ${t.carried && !t.done ? '<span class="tag">이월</span>' : ''}
+      <span class="tmain"><span class="text" title="더블클릭해서 수정">${esc(t.text)}</span>${tags || t.note ? `<span class="tmeta">${tags}${t.note ? `<span class="tnote" title="${esc(t.note)}">${esc(t.note)}</span>` : ''}</span>` : ''}</span>
       ${!t.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}
       <button class="ghost" data-act="del" title="삭제">🗑️</button>
-    </li>`).join('');
+    </li>`;
+  }).join('');
   return `<div class="todo-add"><input placeholder="할 일 추가 (Enter)" maxlength="120"><button class="small" data-act="add">추가</button></div>
     <ul class="todos">${items || '<div class="empty">할 일이 없습니다</div>'}</ul>`;
 }
@@ -67,6 +71,12 @@ function renderToday() {
   const n = $('#carryNotice'); n.hidden = !past.length;
   if (past.length) n.innerHTML = `<span>지난 날 완료하지 못한 할 일 ${past.length}개</span><button class="small" id="carryBtn">오늘로 가져오기</button>`;
   renderTodayTodos();
+  const up = App.d.todos.filter((t) => !t.done && t.date > d && true).filter((t) => t.date <= S.addDays(d, 14)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const ub = $('#todayUpcoming'); ub.hidden = !up.length;
+  ub.innerHTML = up.length ? `<h3>다가오는 할 일 · 마감 <small>2주</small></h3>` + up.map((t) => {
+    const dd = Math.round((S.parseYmd(t.date) - S.parseYmd(d)) / 86400000);
+    return `<div class="up" data-d="${t.date}"><span class="dday ${dd <= 1 ? 'warn' : ''}">D-${dd}</span><span class="ut">${esc(t.text)}</span>${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}<span class="muted">${t.start && t.start < t.due ? `${t.start.slice(5).replace('-', '/')}~${t.due.slice(5).replace('-', '/')}` : t.date.slice(5).replace('-', '/') + (t.due === t.date ? ' 마감' : '')}</span></div>`;
+  }).join('') : '';
   const now = S.hm(new Date()), evs = S.eventsOn(App.d.events, d);
   const nextId = (evs.find((e) => !e.isDone && e.time && e.time >= now) || {}).id;
   $('#todayEvents').innerHTML = evs.length ? evs.map((e) => `
@@ -81,6 +91,7 @@ function renderToday() {
   $('#todayFocusBtn').textContent = f.state === 'idle' ? `${App.d.settings.focusMin}분 집중 시작` : '진행 중 · 중지';
   $('#todayStats').innerHTML = statBars(App.d.pet);
 }
+$('#todayUpcoming').addEventListener('click', (e) => { const r = e.target.closest('.up'); if (r) { showTab('calendar'); Cal.select(r.dataset.d); } });
 $('#carryNotice').addEventListener('click', (e) => {
   if (e.target.id !== 'carryBtn') return;
   App.d.todos.forEach((t) => { if (!t.done && t.date < today()) { t.date = today(); t.carried = true; } });

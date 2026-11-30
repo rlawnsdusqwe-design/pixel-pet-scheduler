@@ -44,7 +44,7 @@ const Smart = (() => {
       const extra = [
         it.repeat !== 'none' ? S.REPEAT_LABEL[it.repeat] + ' 반복' : '',
         it.remind ? `${it.remind}분 전 알림` : '',
-        it.due ? `마감 ${it.due.slice(5).replace('-', '/')}` : '',
+        it.span ? `기간 ${it.start.slice(5).replace('-', '/')} ~ ${it.due.slice(5).replace('-', '/')}` : it.due ? `마감 ${it.due.slice(5).replace('-', '/')}` : '',
         it.autoPlaced ? '빈 시간에 자동 배치' : '', it.important ? '중요' : '',
         it.catBy === 'tag' ? '분류: 태그' : it.catBy === 'word' ? '분류: 단어' : '분류: 기본값',
         it.note ? '메모: ' + it.note : '',
@@ -53,7 +53,7 @@ const Smart = (() => {
         <input type="checkbox" data-k="on" ${it.on ? 'checked' : ''}>
         <select data-k="kind"><option value="event" ${!isTodo ? 'selected' : ''}>${it.kind === 'auto' ? '자동 배치' : '일정'}</option><option value="todo" ${isTodo ? 'selected' : ''}>할 일</option></select>
         <input data-k="title" value="${esc(it.title)}">
-        <input type="date" data-k="${it.due ? 'due' : 'date'}" value="${it.due || it.date || ''}" title="${it.due ? '마감일' : '날짜'}" class="${it.due ? 'due' : ''}">
+        ${it.span ? `<span class="drange"><input type="date" data-k="start" value="${it.start}" title="시작"><input type="date" data-k="due" value="${it.due}" title="끝" class="due"></span>` : `<input type="date" data-k="${it.due ? 'due' : 'date'}" value="${it.due || it.date || ''}" title="${it.due ? '마감일' : '날짜'}" class="${it.due ? 'due' : ''}">`}
         <input type="time" data-k="time" value="${it.time || ''}" ${isTodo ? 'disabled' : ''}>
         <select data-k="dur" ${isTodo ? 'disabled' : ''}>${['', 30, 60, 90, 120, 180, 240].map((d) => `<option value="${d}" ${String(it.dur || '') === String(d) ? 'selected' : ''}>${d ? (d >= 60 ? d / 60 + '시간' : d + '분') : '-'}</option>`).join('')}</select>
         <select data-k="category">${catOpts(it.category)}</select>
@@ -71,6 +71,7 @@ const Smart = (() => {
     else if (k === 'kind') { if (e.target.value === 'todo') it.kind = 'todo'; else it.kind = it.autoPlaced ? 'auto' : 'event'; }
     else if (k === 'dur') it.dur = e.target.value ? Number(e.target.value) : null;
     else it[k] = e.target.value;
+    if (it.span && (k === 'start' || k === 'due')) { if (it.due < it.start) it.due = it.start; it.date = it.start; }
     renderRows();
   });
   async function apply() {
@@ -80,7 +81,7 @@ const Smart = (() => {
     let ne = 0, nt = 0;
     for (const it of on) {
       if (it.kind === 'todo') {
-        App.d.todos.push({ id: S.uid(), text: it.title.trim(), date: it.date || today(), done: false, order: Date.now() + nt, due: it.due || null, important: it.important, category: it.category, note: it.note || '' });
+        App.d.todos.push({ id: S.uid(), text: it.title.trim(), date: it.date || it.due || today(), done: false, order: Date.now() + nt, due: it.due || null, important: it.important, start: it.span ? it.start : null, category: it.category, note: it.note || '' });
         nt++;
       } else {
         App.d.events.push({ id: S.uid(), title: it.title.trim(), date: it.date || today(), time: it.time || '', dur: it.dur || null,

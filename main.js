@@ -37,7 +37,7 @@ function loadData() {
   settings.widgets = { calendar: { ...DEFAULT_SETTINGS.widgets.calendar, ...((d.settings || {}).widgets || {}).calendar }, daily: { ...DEFAULT_SETTINGS.widgets.daily, ...((d.settings || {}).widgets || {}).daily } };
   if (upgrade && settings.scale < 4) settings.scale = 4; // 고해상도 오소리로 바뀔 때 한 번만 크기 조정
   return {
-    events: d.events || [], todos: d.todos || [],
+    events: d.events || [], todos: migrateDue(d.todos || [], settings),
     character: fillFrames(upgrade ? JSON.parse(JSON.stringify(CHARS.list[0])) : d.character),
     myCharacters: d.myCharacters || [],
     settings,
@@ -334,6 +334,14 @@ function maybeGift() {
 }
 
 // =============== 할 일 ===============
+// v4.3: 문장으로 넣은 마감 할 일이 '오늘'에 쌓이던 것 → 마감일 칸으로 한 번만 옮김
+function migrateDue(todos, settings) {
+  if (settings.dueMoved) return todos;
+  const today = S.ymd(new Date());
+  for (const t of todos) if (!t.done && t.due && t.due > today && t.date < t.due) { t.date = t.due; t.carried = false; }
+  settings.dueMoved = true;
+  return todos;
+}
 function carryOverTodos() {
   if (!data.settings.carryOver) return 0;
   const today = S.ymd(new Date()); let n = 0;
