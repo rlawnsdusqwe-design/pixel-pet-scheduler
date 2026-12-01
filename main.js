@@ -118,6 +118,38 @@ function toggleWidget(kind, force) {
 }
 const widgetState = () => ({ calendar: !!widgetWins.calendar || widgetCfg('calendar').on, daily: !!widgetWins.daily || widgetCfg('daily').on });
 
+// =============== 한 번 클릭 → 할 일 팝업 ===============
+let quickWin = null, quickHidAt = 0;
+const QW = 320, QH = 460;
+function placeQuick() {
+  const pb = pet.getBounds(), { cssH } = petSize();
+  const wa = screen.getDisplayNearestPoint({ x: pb.x + pb.width / 2, y: pb.y + pb.height }).workArea;
+  const cx = pb.x + pb.width / 2, headY = pb.y + pb.height - cssH * 0.86;
+  let x = Math.round(cx - QW / 2), y = Math.round(headY - QH + 4);
+  x = Math.min(Math.max(x, wa.x + 4), wa.x + wa.width - QW - 4);
+  y = Math.max(y, wa.y + 4);
+  const tail = Math.min(Math.max(Math.round(cx - x), 28), QW - 28);
+  return { x, y, tail };
+}
+function toggleQuick() {
+  if (!pet) return;
+  if (quickWin && quickWin.isVisible()) { quickWin.hide(); return; }
+  if (Date.now() - quickHidAt < 350) return; // 캐릭터를 눌러 닫힌 직후 다시 열리지 않게
+  if (!quickWin) {
+    quickWin = new BrowserWindow({ width: QW, height: QH, show: false, frame: false, transparent: true, resizable: false, hasShadow: false,
+      skipTaskbar: true, alwaysOnTop: true, minimizable: false, maximizable: false, fullscreenable: false, title: '오늘 할 일', webPreferences: WEB });
+    quickWin.setAlwaysOnTop(true, 'pop-up-menu');
+    quickWin.loadFile('quick.html');
+    quickWin.on('blur', () => { if (quickWin && quickWin.isVisible()) { quickWin.hide(); quickHidAt = Date.now(); } });
+    quickWin.on('closed', () => { quickWin = null; });
+  }
+  const { x, y, tail } = placeQuick();
+  quickWin.setBounds({ x, y, width: QW, height: QH });
+  const show = () => { quickWin.webContents.send('quick:show', { tail }); quickWin.show(); quickWin.focus(); };
+  if (quickWin.webContents.isLoading()) quickWin.webContents.once('did-finish-load', show); else show();
+}
+const hideQuick = () => { if (quickWin && quickWin.isVisible()) quickWin.hide(); };
+
 // =============== 바탕화면 미니게임 ===============
 function openGame() {
   if (gameWin) { gameWin.focus(); return; }
@@ -138,7 +170,7 @@ function resizePet() {
   pet.setBounds({ x: Math.round(st.x), y: Math.round(st.y), width: w, height: h });
 }
 function broadcast(ch, payload) {
-  for (const win of [pet, panel, alarmWin, gameWin, ...Object.values(widgetWins)]) if (win && !win.isDestroyed()) win.webContents.send(ch, payload);
+  for (const win of [pet, panel, alarmWin, gameWin, quickWin, ...Object.values(widgetWins)]) if (win && !win.isDestroyed()) win.webContents.send(ch, payload);
 }
 const toPet = (ch, p) => { if (pet && !pet.isDestroyed()) pet.webContents.send(ch, p); };
 const say = (text, ms = 5000) => toPet('pet:bubble', { text, ms });
@@ -550,12 +582,14 @@ ipcMain.on('alarm:snooze', (_e, min) => {
 });
 ipcMain.on('alarm:test', () => strongAlarm({ title: '테스트 알람', time: S.hm(new Date()) }));
 ipcMain.on('pet:ignore', (_e, ignore) => { if (pet) pet.setIgnoreMouseEvents(ignore, { forward: true }); });
-ipcMain.on('pet:dragStart', () => { st.mode = 'drag'; });
+ipcMain.on('pet:dragStart', () => { st.mode = 'drag'; hideQuick(); });
 ipcMain.on('pet:dragMove', (_e, { x, y }) => { if (!pet) return; st.x = x; st.y = y; pet.setPosition(Math.round(x), Math.round(y)); });
 ipcMain.on('pet:dragEnd', () => { st.mode = 'fall'; st.vy = 0; });
 ipcMain.on('pet:openPanel', (_e, tab) => openPanel(tab));
 ipcMain.on('pet:menu', () => { if (pet) buildMenu().popup({ window: pet }); });
 ipcMain.on('pet:hop', () => jump('hop'));
+ipcMain.on('quick:toggle', () => toggleQuick());
+ipcMain.on('quick:close', () => hideQuick());
 ipcMain.handle('widget:toggle', (_e, kind) => toggleWidget(kind));
 ipcMain.handle('widget:state', () => widgetState());
 ipcMain.handle('widget:set', (_e, kind, patch) => { Object.assign(widgetCfg(kind), patch); saveData(); applyWidget(kind); return widgetCfg(kind); });

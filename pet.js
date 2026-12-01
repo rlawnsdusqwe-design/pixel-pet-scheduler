@@ -80,20 +80,6 @@ function say(text, ms = 4000) {
 }
 bubble.addEventListener('click', () => { bubble.classList.remove('show'); api.openPanel('today'); });
 
-async function showSummary() {
-  const s = await api.summary();
-  if (s.sleeping) return api.action('wake');
-  const lines = [], left = s.todos.filter((t) => !t.done);
-  if (s.todos.length) {
-    lines.push(`📝 할 일 ${s.todos.length - left.length}/${s.todos.length} 완료`);
-    left.slice(0, 3).forEach((t) => lines.push(`  · ${t.text}`));
-  }
-  const today = Shared.ymd(new Date());
-  s.upcoming.slice(0, 2).forEach((e) => lines.push(`⏰ ${e.occDate === today ? '' : '내일 '}${e.time || '종일'} ${e.title}`));
-  if (s.needs.length) lines.push(s.needs[0].text);
-  if (!lines.length) lines.push('오늘은 여유로운 날!\n더블클릭해서 할 일을 추가해봐 ✨');
-  say(lines.join('\n'), 7000);
-}
 
 // ---- 집중 타이머 칩 ----
 function updateChip() {
@@ -135,8 +121,9 @@ window.addEventListener('mousemove', (e) => {
       if (Math.abs(d) > 1 && s !== stroke.dirX) { if (stroke.dirX !== 0) stroke.flips.push(Date.now()); stroke.dirX = s; }
     }
     stroke.lastX = e.clientX;
-    stroke.flips = stroke.flips.filter((t) => Date.now() - t < 1400);
-    if (stroke.flips.length >= 4 && Date.now() > stroke.cool) { stroke.flips = []; stroke.cool = Date.now() + 1800; api.action('stroke'); }
+    stroke.flips = stroke.flips.filter((t) => Date.now() - t < 2600);
+    // 좌우로 3번 이상 왕복해서 문질렀을 때만 (방향 전환 6번)
+    if (stroke.flips.length >= 6 && Date.now() > stroke.cool) { stroke.flips = []; stroke.cool = Date.now() + 1800; api.action('stroke'); }
   } else stroke.lastX = null;
 });
 cv.addEventListener('mousedown', (e) => { if (e.button === 0) drag = { sx: e.screenX, sy: e.screenY, ox: e.clientX, oy: e.clientY, moved: false }; });
@@ -148,10 +135,10 @@ window.addEventListener('mouseup', () => {
   clickCount++; clearTimeout(clickTimer);
   clickTimer = setTimeout(async () => {
     const n = clickCount; clickCount = 0;
-    if (n >= 2) return api.openPanel('today');
+    if (n >= 2) { api.quickClose(); return api.openPanel('today'); }
     if (giftEl.style.display === 'block') return api.action('gift');
-    if (mode !== 'sleep') api.hop();
-    showSummary();
+    if (mode === 'sleep') api.action('wake'); else api.hop();
+    api.quickToggle();
   }, 260);
 });
 cv.addEventListener('contextmenu', (e) => { e.preventDefault(); api.petMenu(); });
