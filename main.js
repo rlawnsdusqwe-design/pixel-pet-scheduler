@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const S = require('./shared.js');
@@ -117,6 +117,34 @@ function toggleWidget(kind, force) {
   return widgetState();
 }
 const widgetState = () => ({ calendar: !!widgetWins.calendar || widgetCfg('calendar').on, daily: !!widgetWins.daily || widgetCfg('daily').on });
+
+// =============== 바탕화면 바로가기 (Windows) ===============
+// 포터블 exe는 임시 폴더에서 실행되므로 원래 exe 경로(PORTABLE_EXECUTABLE_FILE)를 가리켜야 함
+const exePath = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+const shortcutPath = () => path.join(app.getPath('desktop'), 'Pixel Pet Scheduler.lnk');
+function writeShortcut(mode) {
+  if (process.platform !== 'win32' || !app.isPackaged) return false;
+  try {
+    const target = exePath();
+    return shell.writeShortcutLink(shortcutPath(), mode, { target, cwd: path.dirname(target), icon: target, iconIndex: 0, description: '벌꿀오소리 릴리 일정 관리' });
+  } catch { return false; }
+}
+function syncShortcut() {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  const s = data.settings;
+  if (!s.shortcutDone) { // 처음 실행: 한 번 만들어 줌 (지운 뒤에는 다시 만들지 않음)
+    if (writeShortcut('create') || fs.existsSync(shortcutPath())) { s.shortcutDone = true; saveData(); }
+    return;
+  }
+  // exe를 옮겼으면 이미 있는 바로가기의 대상만 새 위치로 고침
+  try { if (fs.existsSync(shortcutPath()) && shell.readShortcutLink(shortcutPath()).target !== exePath()) writeShortcut('replace'); } catch {}
+}
+function makeShortcut() {
+  const ok = writeShortcut(fs.existsSync(shortcutPath()) ? 'replace' : 'create');
+  if (ok) { data.settings.shortcutDone = true; saveData(); }
+  say(ok ? '바탕화면에 바로가기를 만들었어! 🖥️' : '바로가기를 못 만들었어… 😢', 3500);
+  return ok;
+}
 
 // =============== 한 번 클릭 → 할 일 팝업 ===============
 let quickWin = null, quickHidAt = 0;
@@ -508,6 +536,7 @@ function buildMenu() {
     { type: 'separator' },
     { label: '🎨 캐릭터 꾸미기', click: () => openPanel('character') },
     { label: '⚙️ 설정', click: () => openPanel('settings') },
+    ...(process.platform === 'win32' ? [{ label: '🖥 바탕화면 바로가기 만들기', click: () => makeShortcut() }] : []),
     { label: data.settings.followCursor ? '🖱 따라다니기 끄기' : '🖱 마우스 따라오기', click: () => setSettings({ followCursor: !data.settings.followCursor }) },
     { label: data.settings.walking ? '⏸ 제자리에 있기' : '▶ 돌아다니기', click: () => setSettings({ walking: !data.settings.walking }) },
     { label: pet && pet.isVisible() ? '🙈 숨기기' : '👀 보이기', click: () => { if (pet.isVisible()) { userHidden = true; pet.hide(); } else { userHidden = false; pet.show(); } refreshTray(); } },
@@ -589,6 +618,7 @@ ipcMain.on('pet:openPanel', (_e, tab) => openPanel(tab));
 ipcMain.on('pet:menu', () => { if (pet) buildMenu().popup({ window: pet }); });
 ipcMain.on('pet:hop', () => jump('hop'));
 ipcMain.on('quick:toggle', () => toggleQuick());
+ipcMain.handle('shortcut:make', () => makeShortcut());
 ipcMain.on('quick:close', () => hideQuick());
 ipcMain.handle('widget:toggle', (_e, kind) => toggleWidget(kind));
 ipcMain.handle('widget:state', () => widgetState());
@@ -611,6 +641,7 @@ app.whenReady().then(() => {
   data.pet.lastSeen = Date.now();
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
   createPet();
+  syncShortcut();
   for (const k of ['calendar', 'daily']) if (widgetCfg(k).on) openWidget(k);
   tray = new Tray(makeTrayIcon()); tray.setToolTip('도트 펫 스케줄러'); tray.on('click', () => openPanel()); refreshTray();
   setInterval(tick, 33);

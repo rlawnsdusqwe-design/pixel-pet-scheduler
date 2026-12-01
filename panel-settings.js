@@ -19,6 +19,7 @@
   bind('#sSleep', 'sleepEnabled', 'change', chk); bind('#sSleepStart', 'sleepStart'); bind('#sSleepEnd', 'sleepEnd');
   bind('#sSound', 'sound'); bind('#sVolume', 'volume', 'change', num); bind('#sDefAlarm', 'defaultAlarm');
   bind('#sDayStart', 'dayStart'); bind('#sDayEnd', 'dayEnd');
+  $('#sShortcut').onclick = async () => toast((await api.makeShortcut()) ? '바탕화면에 바로가기를 만들었어요' : '바로가기를 만들지 못했어요 (Windows 전용)');
   bind('#sCarry', 'carryOver', 'change', chk); bind('#sAutoBreak', 'autoBreak', 'change', chk); bind('#sLogin', 'openAtLogin', 'change', chk);
   $('#sSoundTest').onclick = () => Sound.play($('#sSound').value, Number($('#sVolume').value));
   $('#sAlarmTest').onclick = () => api.alarmTest();

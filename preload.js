@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('api', {
   openPanel: (tab) => ipcRenderer.send('pet:openPanel', tab),
   petMenu: () => ipcRenderer.send('pet:menu'),
   hop: () => ipcRenderer.send('pet:hop'),
+  makeShortcut: () => ipcRenderer.invoke('shortcut:make'),
   quickToggle: () => ipcRenderer.send('quick:toggle'),
   quickClose: () => ipcRenderer.send('quick:close'),
   onQuickShow: on('quick:show'),
