@@ -6,37 +6,39 @@ const md = (ds) => ds.slice(5).replace('-', '/').replace(/^0/, '');
 let D = { todos: [], events: [] }, page = 0, sel = S.ymd(new Date()), cursor = new Date(), justDone = null;
 const isSpan = (t) => t.start && t.due && t.start < t.due;
 
-function todoLI(t, td, dday) {
+// 할 일·일정·구글 일정 통일 항목 (모두 한 번 클릭으로 완료)
+function itemLI(it, td, ds, dday) {
   const tags = [
     dday != null ? `<span class="tag ${dday <= 1 ? 'warn' : ''}">D-${dday}</span>` : '',
-    t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : '',
-    t.important && !t.done ? '<span class="tag warn">중요</span>' : '',
-    t.due && !t.done ? `<span class="tag${t.due <= td ? ' warn' : ''}">${isSpan(t) ? `${md(t.start)}~${md(t.due)}` : t.due === td ? '오늘 마감' : '마감 ' + md(t.due)}</span>` : '',
+    it.category ? `<span class="tag cat" style="background:${S.catOf(it.category).color}">${S.catOf(it.category).label}</span>` : '',
+    it.google ? '<span class="tag">구글</span>' : '',
+    it.repeat && it.repeat !== 'none' ? `<span class="tag">${S.REPEAT_LABEL[it.repeat]}</span>` : '',
+    it.important && !it.done ? '<span class="tag warn">중요</span>' : '',
+    it.due && !it.done ? `<span class="tag${it.due <= td ? ' warn' : ''}">${it.span ? `${md(it.start)}~${md(it.due)}` : it.due === td ? '오늘 마감' : '마감 ' + md(it.due)}</span>` : '',
   ].join('');
-  return `<li data-id="${t.id}" class="${t.done ? 'done' : ''} ${justDone === t.id ? 'pop' : ''}" title="${t.done ? '눌러서 되돌리기' : '눌러서 완료'}"><span class="ck">✓</span><div class="t">${esc(t.text)}${tags ? `<div class="meta">${tags}</div>` : ''}</div></li>`;
+  const tm = it.k === 'ev' ? `<span class="tm">${it.time || '종일'}</span>` : '';
+  return `<li data-k="${it.k}" data-id="${it.id}" data-d="${ds}" class="${it.done ? 'done' : ''} ${justDone === it.id ? 'pop' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}"><span class="ck">✓</span>${tm}<div class="t">${esc(it.title)}${tags ? `<div class="meta">${tags}</div>` : ''}</div></li>`;
 }
-const sortTodos = (a, b) => (a.done - b.done) || (b.important ? 1 : 0) - (a.important ? 1 : 0) || (a.order || 0) - (b.order || 0);
+// 다가오는 항목(2주): 할 일 + 반복 아닌 일정, 방금 끝낸 건 잠깐 남김
+function upcoming(td) {
+  const out = [], recent = (it) => it.done && it.ref && ((it.ref.doneAt && Date.now() - it.ref.doneAt < 8000) || justDoneAt[it.id] > Date.now() - 8000);
+  for (let i = 1; i <= 14 && out.length < 8; i++) {
+    const ds = S.addDays(td, i);
+    for (const it of S.dayItems(D, ds)) if ((!it.done || recent(it)) && (it.k === 'td' || !it.repeat || it.repeat === 'none')) out.push({ it, ds, dd: i });
+  }
+  return out.slice(0, 8);
+}
+const justDoneAt = {};
 
 function renderTodo() {
   const now = new Date(), td = S.ymd(now);
-  const list = D.todos.filter((t) => t.date === td).sort(sortTodos);
-  const done = list.filter((t) => t.done).length;
+  const list = S.dayItems(D, td), done = list.filter((t) => t.done).length;
   $('#cnt').textContent = page === 0 && list.length ? `${done}/${list.length}` : '';
   $('#prog').style.width = list.length ? (done / list.length * 100) + '%' : '0%';
-  $('#list').innerHTML = list.length ? list.map((t) => todoLI(t, td)).join('') : '<div class="empty">오늘 할 일이 없어요. 아래에 바로 적어 보세요 ✏️</div>';
-  const lim = S.addDays(td, 14);
-  // 다가오는 할 일도 한 번 클릭으로 완료 (방금 끝낸 건 잠깐 남겨 둠)
-  const recent = (t) => t.done && t.doneAt && Date.now() - t.doneAt < 8000;
-  const dues = D.todos.filter((t) => (!t.done || recent(t)) && t.date > td && t.date <= lim).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, 8);
-  $('#dues').innerHTML = dues.length ? '<h2>다가오는 할 일 · 마감 <small>눌러서 완료</small></h2><ul>' + dues.map((t) => {
-    const dd = Math.round((S.parseYmd(t.date) - S.parseYmd(td)) / 86400000);
-    return todoLI(t, td, dd);
-  }).join('') + '</ul>' : '';
-  const evs = S.upcoming(S.visibleEvents(D), now, 2, 3);
-  $('#evs').innerHTML = evs.length ? '<h2>다음 일정</h2>' + evs.map((e) => {
-    const day = e.occDate && e.occDate !== td ? '내일 ' : '';
-    return `<div class="row"><span class="k">${day}${e.time || '종일'}</span><span class="x">${esc(e.title)}</span></div>`;
-  }).join('') : '';
+  $('#list').innerHTML = list.length ? list.map((it) => itemLI(it, td, td)).join('') : '<div class="empty">오늘 할 일이 없어요. 아래에 바로 적어 보세요 ✏️</div>';
+  const up = upcoming(td);
+  $('#dues').innerHTML = up.length ? '<h2>다가오는 할 일 <small>눌러서 완료</small></h2><ul>' + up.map((u) => itemLI(u.it, td, u.ds, u.dd)).join('') + '</ul>' : '';
+  $('#evs').innerHTML = '';
 }
 
 function renderCal() {
@@ -47,7 +49,7 @@ function renderCal() {
   let h = DOW.map((d) => `<div class="dow">${d}</div>`).join('');
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
-    const evs = S.eventsOn(S.visibleEvents(D), ds), tds = D.todos.filter((t) => t.date === ds && !t.done && !isSpan(t));
+    const items = S.dayItems(D, ds).filter((x) => !x.done), evs = items, tds = [];
     const spans = D.todos.filter((t) => isSpan(t) && !t.done && t.start <= ds && ds <= t.due);
     const cats = [...new Set(evs.map((e) => e.category))].slice(0, 3);
     const dots = cats.map((c) => `<i style="background:${S.catOf(c).color}"></i>`).join('') + (tds.length ? '<i class="td"></i>' : '');
@@ -57,11 +59,11 @@ function renderCal() {
   }
   $('#mgrid').innerHTML = h;
   // 선택한 날
-  const d = S.parseYmd(sel), evs = S.eventsOn(S.visibleEvents(D), sel);
-  const tds = D.todos.filter((t) => (t.date === sel && !isSpan(t)) || (isSpan(t) && t.start <= sel && sel <= t.due)).sort(sortTodos);
-  $('#dayh').innerHTML = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})${sel === td ? ' · 오늘' : ''}<span>일정 ${evs.length} · 할 일 ${tds.length}</span>`;
-  $('#dayList').innerHTML = (evs.map((e) => `<li class="ev ${e.isDone ? 'done' : ''}"><span class="bar" style="background:${S.catOf(e.category).color}"></span><span class="tm">${e.time || '종일'}</span><div class="t">${esc(e.title)}${e.google ? ' <span class="tag">구글</span>' : ''}</div></li>`).join('')
-    + tds.map((t) => todoLI(t, td)).join('')) || '<div class="empty">비어 있는 날이에요</div>';
+  const d = S.parseYmd(sel), items = S.dayItems(D, sel);
+  const spans = D.todos.filter((t) => isSpan(t) && t.date !== sel && t.start <= sel && sel <= t.due).map((t) => ({ k: 'td', id: t.id, title: t.text, done: !!t.done, category: t.category, due: t.due, start: t.start, span: true }));
+  const all = [...items, ...spans], left = all.filter((x) => !x.done).length;
+  $('#dayh').innerHTML = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})${sel === td ? ' · 오늘' : ''}<span>${all.length ? `남은 ${left} / ${all.length}` : ''}</span>`;
+  $('#dayList').innerHTML = all.map((it) => itemLI(it, td, sel)).join('') || '<div class="empty">비어 있는 날이에요</div>';
   if (page === 1) $('#cnt').textContent = '';
 }
 function paintSrc() {
@@ -120,16 +122,20 @@ $('#vp').addEventListener('wheel', (e) => {
 }, { passive: false });
 
 // ---- 한 번 클릭으로 완료 ----
-async function toggle(id) {
-  const t = D.todos.find((x) => x.id === id); if (!t) return;
-  t.done = !t.done; t.doneAt = t.done ? Date.now() : null; justDone = t.done ? id : null;
+async function toggle(k, id, ds) {
+  const r = S.toggleItem(D, k, id, ds); if (!r) return;
+  const nowDone = r === 'todos' ? D.todos.find((x) => x.id === id).done : r === 'events' ? (D.events.find((x) => x.id === id).doneDates || []).includes(ds) : r.done;
+  justDone = nowDone ? id : null; if (nowDone) justDoneAt[id] = Date.now();
   render();
-  D.todos = await api.saveTodos(D.todos); setTimeout(() => (justDone = null), 400); render();
+  if (r === 'todos') D.todos = await api.saveTodos(D.todos);
+  else if (r === 'events') D.events = await api.saveEvents(D.events);
+  else D.gEvents = await api.gcalDone(r.google, r.done);
+  setTimeout(() => (justDone = null), 400); render();
   setTimeout(render, 8500); // 다가오는 목록에서 끝낸 항목 정리
 }
 document.addEventListener('click', (e) => {
   if (window.swiped && Date.now() - window.swiped < 250) return; // 넘기기 직후 클릭 무시
-  const li = e.target.closest('li[data-id]'); if (li) return toggle(li.dataset.id);
+  const li = e.target.closest('li[data-id]'); if (li) return toggle(li.dataset.k, li.dataset.id, li.dataset.d);
   const c = e.target.closest('.c[data-d]'); if (c) { sel = c.dataset.d; renderCal(); }
 });
 $('#mPrev').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); renderCal(); };

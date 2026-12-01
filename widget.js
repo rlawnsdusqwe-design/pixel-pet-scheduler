@@ -29,7 +29,7 @@ function renderCalendar() {
 // ---------- 데일리 ----------
 function renderDaily() {
   const d = today(), now = new Date(), nowHM = S.hm(now);
-  const todos = D.todos.filter((t) => t.date === d).sort((a, b) => a.done - b.done);
+  const todos = S.dayItems(D, d);
   const done = todos.filter((t) => t.done).length, pct = todos.length ? Math.round(done / todos.length * 100) : 0;
   const evs = S.eventsOn(S.visibleEvents(D), d), next = evs.find((e) => e.time && e.time >= nowHM && !e.isDone);
   const R = 36, Cc = 2 * Math.PI * R;
@@ -47,21 +47,19 @@ function renderDaily() {
   if (evs.length && !nowPlaced) tl += `<div class="now"><span>지금 ${nowHM}</span></div>`;
   $('#main').innerHTML = `
     <div class="top">
-      <div class="date"><b>${now.getMonth() + 1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</b><span>${next ? `다음 일정 · ${esc(next.title)} (${until})` : '남은 일정이 없어요'}</span></div>
+      <div class="date"><b>${now.getMonth() + 1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</b><span>${next ? `다음 · ${next.time} ${esc(next.title)} (${until})` : todos.length - done ? `남은 할 일 ${todos.length - done}개` : '오늘 할 일 끝! 🎉'}</span></div>
       <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" stroke="var(--line)" stroke-width="8" fill="none"/>
         <circle cx="42" cy="42" r="${R}" stroke="var(--accent)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * (1 - pct / 100)}"/></svg>
         <div><span><b>${pct}%</b>${done}/${todos.length}</span></div></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${todos.length - done}</b><span>남은 할 일</span></div>
-      <div class="stat"><b>${evs.filter((e) => !e.time || e.time >= nowHM).length}</b><span>남은 일정</span></div>
+      <div class="stat"><b>${done}</b><span>완료</span></div>
       <div class="stat"><b>${D.focus ? D.focus.todayCount : 0}</b><span>집중 완료</span></div>
     </div>
     <h3>오늘 할 일</h3>
-    <div id="todos">${todos.length ? todos.map((t) => `<label class="todo ${t.done ? 'd' : ''}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span></label>`).join('') : '<div class="empty">할 일이 없어요</div>'}</div>
+    <div id="todos">${todos.length ? todos.map((t) => `<label class="todo ${t.done ? 'd' : ''}"><input type="checkbox" data-k="${t.k}" data-id="${t.id}" ${t.done ? 'checked' : ''}>${t.k === 'ev' ? `<b class="tm">${t.time || '종일'}</b>` : ''}<span>${esc(t.title)}</span></label>`).join('') : '<div class="empty">할 일이 없어요</div>'}</div>
     <div class="add"><input id="addTodo" placeholder="할 일 추가 (Enter)"></div>
-    <h3>오늘 일정</h3>
-    <div class="tl">${tl || '<div class="empty">일정이 없어요</div>'}</div>
     <h3>최근 7일 완료</h3>
     <div class="bars">${days.map((ds, i) => `<div class="${ds === d ? 'today' : ''}">${counts[i]}<i style="height:${counts[i] / max * 44 + 2}px"></i>${DOW[S.parseYmd(ds).getDay()]}</div>`).join('')}</div>`;
 }
@@ -75,8 +73,10 @@ $('#main').addEventListener('click', (e) => {
 });
 $('#main').addEventListener('change', (e) => {
   const id = e.target.dataset.id; if (!id) return;
-  const t = D.todos.find((x) => x.id === id); t.done = e.target.checked; t.doneAt = t.done ? Date.now() : null;
-  api.saveTodos(D.todos).then((v) => { D.todos = v; render(); });
+  const r = S.toggleItem(D, e.target.dataset.k || 'td', id, today()); if (!r) return;
+  if (r === 'todos') api.saveTodos(D.todos).then((v) => { D.todos = v; render(); });
+  else if (r === 'events') api.saveEvents(D.events).then((v) => { D.events = v; render(); });
+  else api.gcalDone(r.google, r.done).then((v) => { D.gEvents = v; render(); });
 });
 $('#main').addEventListener('keydown', (e) => {
   if (e.target.id !== 'addTodo' || e.key !== 'Enter' || e.isComposing) return;

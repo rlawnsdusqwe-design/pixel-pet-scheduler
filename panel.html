@@ -33,17 +33,13 @@
     </div>
     <div class="cols">
       <div class="card grow">
-        <div class="card-head"><h2>할 일</h2><span class="muted" id="todayProgressText"></span></div>
+        <div class="card-head"><h2>오늘 할 일</h2><span class="muted" id="todayProgressText"></span><button class="small" id="todayAddEvent">시간 정해서 추가</button></div>
         <div class="progress"><i id="todayProgress"></i></div>
         <div id="carryNotice" class="notice" hidden></div>
         <div id="todayTodos" class="todo-box"></div>
         <div id="todayUpcoming" class="upcoming" hidden></div>
       </div>
       <div class="side">
-        <div class="card">
-          <div class="card-head"><h2>일정</h2><button class="small" id="todayAddEvent">새 일정</button></div>
-          <div id="todayEvents"></div>
-        </div>
         <div class="card">
           <div class="card-head"><h2>집중</h2><span class="muted" id="todayFocusCount"></span></div>
           <div class="row-gap"><button class="primary grow" id="todayFocusBtn">집중 시작</button><button id="todayFocusGo">타이머</button></div>
@@ -76,7 +72,7 @@
         <div id="dayEvents"></div>
         <h3>할 일</h3>
         <div id="dayTodos" class="todo-box"></div>
-        <h3 id="formTitle">새 일정</h3>
+        <h3 id="formTitle">시간 정해서 추가</h3>
         <form id="evForm" autocomplete="off">
           <input id="fTitle" placeholder="일정 제목" required>
           <div class="grid2">
@@ -247,7 +243,7 @@
 <div id="smartModal" class="modal" hidden>
   <div class="dialog smart">
     <div class="dialog-head">
-      <div><h2>문장으로 일정 만들기</h2><p class="sub">메모·메신저·메일 내용을 그대로 붙여넣으면 일정과 할 일로 정리하고, 시간이 정해지지 않은 작업은 빈 시간에 배치해요.</p></div>
+      <div><h2>문장으로 할 일 만들기</h2><p class="sub">메모·메신저·메일 내용을 그대로 붙여넣으면 할 일로 정리해요. 시간이 있으면 그 시간에, 걸리는 시간만 있으면 빈 시간에 넣어요.</p></div>
       <button class="icon-btn" id="smartClose">×</button>
     </div>
     <div id="smartInput">
@@ -257,7 +253,7 @@
         <div><b>분류</b> <code>[업무]</code> <code>#업무</code> <code>업무:</code> 처럼 태그를 쓰면 무조건 그 분류 (업무·개인·공부·운동·기타). 태그가 없으면 단어(회의·미팅·보고·홍보·자료…)로 추측하고, 그것도 없으면 아래 '기본 분류'.</div>
         <div><b>날짜</b> <code>12월 2일</code> <code>12/2(수)</code> <code>내일</code> <code>금요일</code> <code>다음주 화요일</code> → 그날 할 일 · 뒤에 <code>까지</code>를 붙이면 <b>마감일</b> (오늘 목록에 마감 표시와 함께 들어가요)</div>
         <div><b>기간</b> <code>12/1~12/5</code> <code>12월 1일부터 5일까지</code> <code>내일~금요일</code> → 시작~끝을 잇는 긴 막대로 달력에 표시</div>
-        <div><b>시간</b> <code>3시</code> <code>오전 10시 반</code> <code>14:00~15:30</code> 이 있으면 일정, 없으면 할 일. <code>2시간</code>처럼 걸리는 시간만 쓰면 빈 시간에 자동 배치.</div>
+        <div><b>시간</b> <code>3시</code> <code>오전 10시 반</code> <code>14:00~15:30</code> 이 있으면 그 시각에 넣고, 없으면 날짜만. <code>2시간</code>처럼 걸리는 시간만 쓰면 빈 시간에 자동 배치.</div>
         <div><b>메모</b> <code>( … )</code> 괄호 안 내용은 제목에서 빠지고 메모로 붙어요.</div>
         <div><b>기타</b> <code>중요</code> <code>!!</code> 중요 표시 · <code>매주 월요일</code> <code>평일</code> 반복 · <code>30분 전 알림</code></div>
       </div>

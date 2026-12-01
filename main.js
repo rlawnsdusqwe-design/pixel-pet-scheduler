@@ -40,7 +40,7 @@ function loadData() {
   settings.widgets = { calendar: { ...DEFAULT_SETTINGS.widgets.calendar, ...((d.settings || {}).widgets || {}).calendar }, daily: { ...DEFAULT_SETTINGS.widgets.daily, ...((d.settings || {}).widgets || {}).daily } };
   if (upgrade && settings.scale < 4) settings.scale = 4; // 고해상도 오소리로 바뀔 때 한 번만 크기 조정
   return {
-    events: d.events || [], gEvents: d.gEvents || [], todos: migrateDue(d.todos || [], settings),
+    events: d.events || [], gEvents: d.gEvents || [], gDone: d.gDone || {}, todos: migrateDue(d.todos || [], settings),
     character: fillFrames(upgrade ? JSON.parse(JSON.stringify(CHARS.list[0])) : d.character),
     myCharacters: d.myCharacters || [],
     settings,
@@ -138,6 +138,7 @@ async function syncGoogle() {
     } catch (e) { errors.push(`${u.name || '캘린더 ' + (i + 1)}: ${e.message || e}`); }
   }
   gSyncing = false;
+  for (const e of all) if (data.gDone[e.id] === 'r') e.doneDates = [e.date];
   if (!errors.length || all.length) { data.gEvents = all; broadcast('data:gevents', all); }
   g.status = { at: Date.now(), ok: !errors.length, count: all.length, error: errors.join('\n') };
   saveData(); broadcast('data:settings', data.settings);
@@ -545,7 +546,7 @@ function buildMenu() {
   const p = data.pet;
   const foods = S.FOODS.filter((f) => p.food[f.id] > 0).map((f) => ({ label: `${f.icon} ${f.name} (${p.food[f.id]})`, click: () => petAction('feed', f.id) }));
   return Menu.buildFromTemplate([
-    { label: '✨ 문장으로 일정 추가', click: () => openPanel('smart') },
+    { label: '✨ 문장으로 할 일 추가', click: () => openPanel('smart') },
     { label: '📝 오늘 할 일', click: () => openPanel('today') },
     { label: '📅 달력', click: () => openPanel('calendar') },
     { label: focus.state === 'idle' ? '🍅 집중 시작' : '⏹ 집중 타이머 멈추기', click: () => focusCmd(focus.state === 'idle' ? 'focus' : 'stop') },
@@ -599,7 +600,7 @@ ipcMain.handle('events:save', (_e, events) => {
     for (const d of ev.doneDates || []) if (!ev.rewardedDates.includes(d)) { ev.rewardedDates.push(d); n++; }
   }
   data.events = events; saveData(); broadcast('data:events', data.events);
-  if (n) { grant(10 * n, 3 * n); emote('✨', 4); jump('happy'); say('일정 완료! 꿀 +3 🍯', 3000); }
+  if (n) { grant(10 * n, 3 * n); emote('✨', 4); jump('happy'); say('완료! 꿀 +3 🍯', 3000); }
   return data.events;
 });
 ipcMain.handle('todos:save', (_e, todos) => {
@@ -646,6 +647,13 @@ ipcMain.on('pet:hop', () => jump('hop'));
 ipcMain.on('quick:toggle', () => toggleQuick());
 ipcMain.handle('shortcut:make', () => makeShortcut());
 ipcMain.handle('gcal:sync', () => syncGoogle());
+ipcMain.handle('gcal:done', (_e, id, done) => {
+  const g = data.gEvents.find((x) => x.id === id); if (!g) return data.gEvents;
+  g.doneDates = done ? [g.date] : [];
+  if (done) { if (data.gDone[id] === undefined) { grant(10, 3); emote('✨', 4); jump('happy'); say('완료! 꿀 +3 🍯', 3000); } data.gDone[id] = 'r'; }
+  else if (data.gDone[id]) data.gDone[id] = 0; // 0: 끈 기록(보상은 다시 안 줌)
+  saveData(); broadcast('data:gevents', data.gEvents); return data.gEvents;
+});
 ipcMain.handle('gcal:set', (_e, gcal) => { data.settings.gcal = { ...data.settings.gcal, ...gcal }; saveData(); return syncGoogle(); });
 ipcMain.on('quick:close', () => hideQuick());
 ipcMain.handle('widget:toggle', (_e, kind) => toggleWidget(kind));

@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   petMenu: () => ipcRenderer.send('pet:menu'),
   hop: () => ipcRenderer.send('pet:hop'),
   gcalSync: () => ipcRenderer.invoke('gcal:sync'),
+  gcalDone: (id, done) => ipcRenderer.invoke('gcal:done', id, done),
   gcalSet: (g) => ipcRenderer.invoke('gcal:set', g),
   onGEvents: on('data:gevents'),
   makeShortcut: () => ipcRenderer.invoke('shortcut:make'),

@@ -45,11 +45,17 @@ function loop(now) {
 }
 function draw() {
   g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(15,17,21,.18)'; g.fillRect(0, 0, W, H);            // 살짝 어둡게: 게임 중임을 표시
+  g.fillStyle = 'rgba(12,14,20,.62)'; g.fillRect(0, 0, W, H);            // 바탕화면을 충분히 어둡게 가려 간식이 잘 보이게
+  const grd = g.createLinearGradient(0, H - 200 * DPR, 0, H); grd.addColorStop(0, 'rgba(255,200,90,0)'); grd.addColorStop(1, 'rgba(255,200,90,.22)');
+  g.fillStyle = grd; g.fillRect(0, H - 200 * DPR, W, 200 * DPR);
   g.save(); if (st.shake) g.translate((Math.random() - 0.5) * 14, 0);
   g.font = `${Math.round(34 * DPR * 1.6)}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const o of st.items) { g.save(); g.translate(o.x, o.y); g.rotate(Math.sin(o.rot) * 0.3); g.fillText(o.it[0], 0, 0); g.restore(); }
-  const ch = D.character, anim = st.over ? 'cheer' : st.hurt ? (ch.rig || ch.sprite ? 'dizzy' : 'surprised') : st.moving ? (ch.rig || ch.sprite ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
+  for (const o of st.items) {
+    g.save(); g.translate(o.x, o.y);
+    g.beginPath(); g.arc(0, 0, 36 * DPR, 0, Math.PI * 2); g.fillStyle = o.it[1] < 0 ? 'rgba(255,90,90,.35)' : 'rgba(255,255,255,.9)'; g.fill(); // 간식 뒤 동그란 받침
+    g.rotate(Math.sin(o.rot) * 0.3); g.fillText(o.it[0], 0, 2 * DPR); g.restore();
+  }
+  const ch = D.character, anim = st.over || st.happy ? 'cheer' : st.hurt ? (ch.rig || ch.sprite ? 'dizzy' : 'surprised') : st.moving ? (ch.rig || ch.sprite ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
   Render.renderPet(sprite.getContext('2d'), ch, anim, { flip: st.dir < 0, acc: D.pet.equipped, t: st.t, px: scale });
   g.drawImage(sprite, Math.round(st.px - sprite.width / 2), H - sprite.height);
   g.font = `bold ${Math.round(22 * DPR)}px sans-serif`;
@@ -62,14 +68,24 @@ async function end() {
   const r = await api.action('gameReward', st.score);
   $('endTitle').textContent = `${st.score}점!`;
   $('endText').textContent = r && r.ok ? `꿀 +${r.coins} · 경험치 +${r.xp}` : '수고했어요';
+  $('again').dataset.mode = 'fruit';
   $('end').hidden = false;
 }
 addEventListener('mousemove', (e) => { if (st && !st.over) st.target = e.clientX * DPR; });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') return api.gameClose(); if (st) st.keys[e.key] = true; });
 addEventListener('keyup', (e) => { if (st) st.keys[e.key] = false; });
-$('go').onclick = start; $('again').onclick = start;
+$('go').onclick = start;
+$('again').onclick = () => { if ($('again').dataset.mode === 'typing') Typing.start(); else { st.idle = false; start(); } };
+$('goType').onclick = () => { $('start').hidden = true; st.px = st.target = W / 2; Typing.start(); };
 $('quit1').onclick = $('quit2').onclick = () => api.gameClose();
 api.getData().then((d) => { D = d; st = { score: 0, time: DURATION, items: [], pops: [], px: W / 2, target: W / 2, dir: 1, last: performance.now(), keys: {}, over: false, shake: 0, t: 0, idle: true };
-  (function idleLoop(now) { if (!st.idle) return; st.t = now / 1000; draw(); requestAnimationFrame(idleLoop); })(performance.now());
+  let lastI = performance.now();
+  (function idleLoop(now) {
+    if (!st.idle) return; const dt = Math.min(0.05, (now - lastI) / 1000); lastI = now;
+    st.t = now / 1000; st.hurt = Math.max(0, (st.hurt || 0) - dt); st.happy = Math.max(0, (st.happy || 0) - dt);
+    draw(); requestAnimationFrame(idleLoop);
+  })(performance.now());
+  // 타자 게임 중 릴리 반응
+  window.Typing && (Typing.onWord = (ok) => { if (ok) st.happy = 0.45; else st.hurt = 0.6; });
   $('go').addEventListener('click', () => { st.idle = false; }, { once: true });
 });

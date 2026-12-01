@@ -1,7 +1,7 @@
 // 문장으로 일정 만들기: 붙여넣기 → 분석 → 미리보기/수정 → 추가
 const Smart = (() => {
   let items = [];
-  const KIND = { event: '일정', todo: '할 일', auto: '자동 배치' };
+  const KIND = { event: '시간 지정', todo: '날짜만', auto: '빈 시간 배치' };
   const EXAMPLE = `[업무] 디자인 시안 수정 내일
 12월 5일(금)까지 견적서 발송 (김대리 확인 후 메일로)
 내일 오후 3시 팀 회의 10분 전 알림
@@ -38,7 +38,7 @@ const Smart = (() => {
   $('#smartHelpBtn').onclick = () => { $('#smartHelp').hidden = !$('#smartHelp').hidden; };
   const catOpts = (v) => S.CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${c.label}</option>`).join('');
   function renderRows() {
-    const head = `<div class="srow head"><span></span><span>종류</span><span>제목</span><span>날짜 / 마감</span><span>시간</span><span>소요</span><span>분류</span></div>`;
+    const head = `<div class="srow head"><span></span><span>시간</span><span>제목</span><span>날짜 / 마감</span><span>시간</span><span>소요</span><span>분류</span></div>`;
     $('#smartRows').innerHTML = head + items.map((it, i) => {
       const isTodo = it.kind === 'todo';
       const extra = [
@@ -51,7 +51,7 @@ const Smart = (() => {
       ].filter(Boolean).join(' · ');
       return `<div class="srow ${it.on ? '' : 'off'}" data-i="${i}">
         <input type="checkbox" data-k="on" ${it.on ? 'checked' : ''}>
-        <select data-k="kind"><option value="event" ${!isTodo ? 'selected' : ''}>${it.kind === 'auto' ? '자동 배치' : '일정'}</option><option value="todo" ${isTodo ? 'selected' : ''}>할 일</option></select>
+        <select data-k="kind"><option value="event" ${!isTodo ? 'selected' : ''}>${it.kind === 'auto' ? '빈 시간 배치' : '시간 지정'}</option><option value="todo" ${isTodo ? 'selected' : ''}>날짜만</option></select>
         <input data-k="title" value="${esc(it.title)}">
         ${it.span ? `<span class="drange"><input type="date" data-k="start" value="${it.start}" title="시작"><input type="date" data-k="due" value="${it.due}" title="끝" class="due"></span>` : `<input type="date" data-k="${it.due ? 'due' : 'date'}" value="${it.due || it.date || ''}" title="${it.due ? '마감일' : '날짜'}" class="${it.due ? 'due' : ''}">`}
         <input type="time" data-k="time" value="${it.time || ''}" ${isTodo ? 'disabled' : ''}>
@@ -62,7 +62,7 @@ const Smart = (() => {
     }).join('');
     const on = items.filter((i) => i.on);
     const ev = on.filter((i) => i.kind !== 'todo').length, td = on.length - ev, auto = on.filter((i) => i.autoPlaced && i.kind !== 'todo').length;
-    $('#smartSummary').textContent = `일정 ${ev}개${auto ? ` (자동 배치 ${auto})` : ''} · 할 일 ${td}개`;
+    $('#smartSummary').textContent = `할 일 ${ev + td}개${ev ? ` · 시간 지정 ${ev}` : ''}${auto ? ` (빈 시간 배치 ${auto})` : ''}`;
   }
   $('#smartRows').addEventListener('change', (e) => {
     const row = e.target.closest('.srow'); if (!row || row.classList.contains('head')) return;
@@ -93,7 +93,7 @@ const Smart = (() => {
     if (nt) await App.saveTodos();
     if (ne) await App.saveEvents();
     close(); $('#smartText').value = '';
-    toast(`일정 ${ne}개, 할 일 ${nt}개를 추가했어요`);
+    toast(`할 일 ${ne + nt}개를 추가했어요`);
   }
   $('#smartParse').onclick = analyze;
   $('#smartText').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') analyze(); });

@@ -293,3 +293,17 @@ body.cal-big #dayClose{display:block}
 .gcal-row input,.gcal-row select{min-width:0}
 
 .upcoming .upck{margin:0;flex:none;cursor:pointer;accent-color:var(--ok)}
+
+/* ---- 통일된 할 일 목록 (할 일·일정·구글 모두 체크) ---- */
+.todos li{cursor:pointer}
+.todos li:hover{background:var(--surface-2)}
+.todos li .ck,.upcoming .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:transparent;font-size:12px;font-weight:900;transition:all .15s;cursor:pointer}
+.todos li:hover .ck,.upcoming .up:hover .ck{border-color:var(--ok);color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.todos li.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.todos li.done .text{text-decoration:line-through;color:var(--muted)}
+.todos li.done .itm{color:var(--muted);text-decoration:line-through}
+.todos .itm{flex:none;min-width:46px;font-weight:700;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;line-height:1.2}
+.todos .itm small{font-weight:500;color:var(--muted);font-size:11px}
+.card-head #todayAddEvent{margin-left:8px}
+.chip .dueflag{font-style:normal;color:var(--warn);font-weight:800;margin-right:2px}
+.chip.done{text-decoration:line-through;opacity:.5}

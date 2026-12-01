@@ -14,15 +14,48 @@
   .card h2{margin:0 0 6px;font-size:22px}.card p{margin:0 0 18px;color:#5d6470}
   .card button{font:inherit;font-size:14px;border-radius:10px;padding:10px 18px;border:1px solid #d5d9e0;background:#fff;cursor:pointer;margin:0 4px}
   .card button.p{background:#4f5bd5;border-color:#4f5bd5;color:#fff;font-weight:600}
+  .modes{display:flex;gap:12px;margin:0 0 16px}
+  .card button.mode{display:flex;flex-direction:column;gap:6px;align-items:center;width:190px;padding:18px 14px;border-radius:14px;border:2px solid #e2e5ea;margin:0;background:#fff;transition:all .15s}
+  .card button.mode:hover{border-color:#4f5bd5;background:#f4f5fe;transform:translateY(-2px)}
+  .card button.mode b{font-size:17px}.card button.mode span{font-size:12.5px;color:#5d6470;line-height:1.5}
+  body.typing-on .hud{display:none}
+  body.typing-on canvas{cursor:default}
+  #typing{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(620px,92vw);background:#fff;color:#14161a;border-radius:22px;padding:24px 30px 20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.45);text-align:center}
+  .ty-top{display:flex;justify-content:space-between;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:#3d434d}
+  .ty-top span:nth-child(3){color:#4f5bd5}
+  .ty-bar{height:8px;border-radius:8px;background:#eef0f4;margin:10px 0 18px;overflow:hidden}.ty-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5b83d,#4f5bd5);transition:width .2s}
+  .ty-word{font-size:54px;font-weight:800;letter-spacing:.02em;min-height:72px;line-height:72px}
+  .ty-word.ok{animation:okp .25s ease-out}@keyframes okp{0%{transform:scale(.85);color:#1f9d6b}100%{transform:none}}
+  .ty-next{font-size:17px;color:#9aa1ad;min-height:26px;margin:4px 0 16px;white-space:pre}
+  .ty-box input{width:100%;box-sizing:border-box;font:inherit;font-size:24px;text-align:center;padding:12px 16px;border-radius:14px;border:2px solid #d5d9e0;outline:none}
+  .ty-box input:focus{border-color:#4f5bd5;box-shadow:0 0 0 4px rgba(79,91,213,.15)}
+  .ty-box.bad input{border-color:#e5484d;animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .ty-foot{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .ty-foot button{font:inherit;font-size:13px;border-radius:9px;padding:7px 14px;border:1px solid #d5d9e0;background:#fff;cursor:pointer}
   [hidden]{display:none!important}
 </style></head>
 <body>
   <canvas id="cv"></canvas>
   <div class="hud"><span id="score">0점</span><span>·</span><span id="time">45초</span><small>마우스·← → 로 움직이기 · ESC 종료</small></div>
-  <div class="card" id="start"><h2>간식 받기</h2><p>바탕화면 위로 떨어지는 간식을 받아요.<br>⭐ +5점 · 💣 -5점</p><button class="p" id="go">시작</button><button id="quit1">닫기</button></div>
+  <div class="card" id="start"><h2>미니게임</h2><p>하고 싶은 게임을 골라요</p>
+    <div class="modes">
+      <button class="mode" id="go"><b>🍓 간식 받기</b><span>떨어지는 간식을 받아요<br>⭐ +5점 · 💣 -5점</span></button>
+      <button class="mode" id="goType"><b>⌨️ 타자 속도전</b><span>랜덤 단어 100개를<br>누가 더 빨리 칠까?</span></button>
+    </div>
+    <button id="quit1">닫기</button></div>
+  <div id="typing" hidden>
+    <div class="ty-top"><span id="tyCount">0 / 100</span><span id="tyTime">0.0초</span><span id="tyCpm">0타</span><span id="tyAcc">100%</span></div>
+    <div class="ty-bar"><i id="tyBar"></i></div>
+    <div id="tyWord" class="ty-word"></div>
+    <div id="tyNext" class="ty-next"></div>
+    <div id="tyBox" class="ty-box"><input id="tyIn" autocomplete="off" spellcheck="false" placeholder="단어를 치고 Space 또는 Enter"></div>
+    <div class="ty-foot"><button id="tyRestart">처음부터</button><button id="tyQuit">닫기 (Esc)</button></div>
+  </div>
   <div class="card" id="end" hidden><h2 id="endTitle"></h2><p id="endText"></p><button class="p" id="again">다시 하기</button><button id="quit2">닫기</button></div>
   <script src="shared.js"></script>
   <script src="render.js"></script>
   <script src="sound.js"></script>
   <script src="game.js"></script>
+  <script src="typing.js"></script>
 </body></html>

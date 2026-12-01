@@ -35,6 +35,8 @@
   li.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
   li.pop .ck{animation:ckpop .35s ease-out}
   @keyframes ckpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+  li .tm{flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);min-width:38px;font-size:12.5px;margin-top:1px}
+  li.done .tm{color:var(--muted);text-decoration:line-through}
   li .t{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
   li.done .t{text-decoration:line-through;color:var(--muted)}
   li.ev{cursor:default}

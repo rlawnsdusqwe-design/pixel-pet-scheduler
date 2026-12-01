@@ -101,7 +101,25 @@
   // 보기 선택: mine(내 일정) / google / both
   const visibleEvents = (d) => { const src = (d.settings && d.settings.calSource) || 'both', g = d.gEvents || [];
     return src === 'mine' ? d.events : src === 'google' ? g : g.length ? [...d.events, ...g] : d.events; };
-  root.Shared = { visibleEvents, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
+  // 할 일·일정·구글 일정을 한 목록으로: 모두 체크 가능, 시간 있는 건 시간 순
+  const isSpanTodo = (t) => t.start && t.due && t.start < t.due;
+  function dayItems(d, ds) {
+    const evs = eventsOn(visibleEvents(d), ds).map((e) => ({ k: 'ev', id: e.id, title: e.title, time: e.time || '', dur: e.dur, done: e.isDone, category: e.category,
+      repeat: e.repeat, google: !!e.google, auto: !!e.auto, ref: e }));
+    const tds = (d.todos || []).filter((t) => t.date === ds).map((t) => ({ k: 'td', id: t.id, title: t.text, time: '', done: !!t.done, category: t.category,
+      due: t.due, start: t.start, span: isSpanTodo(t), important: t.important, carried: t.carried, note: t.note, order: t.order || 0, ref: t }));
+    const rank = (x) => (x.time ? 0 : x.k === 'ev' ? 1 : 2);
+    return [...evs, ...tds].sort((a, b) => (a.done - b.done) || (rank(a) - rank(b)) || (a.time || '').localeCompare(b.time || '') || (b.important ? 1 : 0) - (a.important ? 1 : 0) || (a.order || 0) - (b.order || 0));
+  }
+  // 체크 토글: 데이터를 바꾸고 무엇을 저장해야 하는지 돌려줌 ('todos' | 'events' | { google, done })
+  function toggleItem(d, k, id, ds) {
+    if (k === 'td') { const t = d.todos.find((x) => x.id === id); if (!t) return null; t.done = !t.done; t.doneAt = t.done ? Date.now() : null; return 'todos'; }
+    const ev = d.events.find((x) => x.id === id);
+    if (ev) { ev.doneDates = ev.doneDates || []; if (ev.doneDates.includes(ds)) ev.doneDates = ev.doneDates.filter((x) => x !== ds); else ev.doneDates.push(ds); return 'events'; }
+    const g = (d.gEvents || []).find((x) => x.id === id); if (!g) return null;
+    const done = !(g.doneDates || []).length; g.doneDates = done ? [g.date] : []; return { google: id, done };
+  }
+  root.Shared = { visibleEvents, dayItems, toggleItem, isSpanTodo, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
     CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, needsOf };
   if (typeof module !== 'undefined') module.exports = root.Shared;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -22,7 +22,7 @@ const Cal = (() => {
     if (t.gap) return '<span class="chip span gap">&nbsp;</span>';
     if (t.seg) return spanChip(t);
     const c = S.catOf(t.category).color;
-    return `<span class="chip todo ${t.done ? 'done' : ''} ${t.due === t.date ? 'due' : ''}" data-td="${t.id}" title="할 일${t.due ? ' · 마감 ' + t.due.slice(5).replace('-', '/') : ''} · ${esc(t.text)}" style="border-color:${c}"><i>${t.done ? '✓' : t.due === t.date ? '⚑' : '·'}</i>${esc(t.text)}</span>`;
+    return `<span class="chip ${t.done ? 'done' : ''}" data-td="${t.id}" title="${t.due ? '마감 ' + t.due.slice(5).replace('-', '/') + ' · ' : ''}${esc(t.text)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${t.due === t.date && !t.done ? '<i class="dueflag">⚑</i>' : ''}${esc(t.text)}</span>`;
   }
   const isSpan = (t) => t.start && t.due && t.start < t.due;
   // 기간 할 일은 시작~끝 모든 칸에 이어진 막대로, 나머지는 해당 날짜에
@@ -51,7 +51,7 @@ const Cal = (() => {
   }
   const weekStartOf = (ds) => { const d = S.parseYmd(ds); d.setDate(d.getDate() - d.getDay()); return S.ymd(d); };
   function todoCount(ds) {
-    const t = App.d.todos.filter((x) => x.date === ds && !isSpan(x)); if (!t.length) return '';
+    const t = S.dayItems(App.d, ds); if (!t.length) return '';
     return `<span class="tc">${t.filter((x) => x.done).length}/${t.length}</span>`;
   }
   function renderGrid() {
@@ -89,16 +89,7 @@ const Cal = (() => {
   }
   function renderDay() {
     $('#dayTitle').textContent = fmtDate(sel) + (sel === today() ? ' · 오늘' : '');
-    const evs = S.eventsOn(S.visibleEvents(App.d), sel);
-    $('#dayEvents').innerHTML = evs.length ? evs.map((e) => `
-      <div class="ev ${e.isDone ? 'done' : ''}" data-id="${e.id}">
-        <span class="bar" style="background:${S.catOf(e.category).color}"></span>
-        <input type="checkbox" data-act="done" ${e.isDone ? 'checked' : ''}>
-        <span class="time">${e.time || '종일'}${e.dur ? `<small>~${endHM(e.time, e.dur)}</small>` : ''}</span>
-        <span class="title">${esc(e.title)}${e.google ? '<span class="tag gtag">구글</span>' : ''}${e.auto ? '<span class="tag">자동</span>' : ''}
-          ${e.repeat && e.repeat !== 'none' ? `<span class="tag">${S.REPEAT_LABEL[e.repeat]}</span>` : ''}
-          ${!e.google && (e.alarm || App.d.settings.defaultAlarm) === 'strong' && e.time ? '<span class="tag">알람</span>' : ''}</span>
-      </div>`).join('') : '<div class="empty">일정이 없습니다</div>';
+    $('#dayEvents').innerHTML = '';
     renderDayTodos();
     if (!editingId) $('#fDate').value = sel;
   }
@@ -114,7 +105,7 @@ const Cal = (() => {
   function resetForm() {
     editingId = null; $('#evForm').reset();
     $('#fDate').value = sel; $('#fRemind').value = '10'; $('#fAlarm').value = App.d.settings.defaultAlarm; $('#fCat').value = 'personal';
-    $('#formTitle').textContent = '새 일정'; $('#fSubmit').textContent = '추가'; $('#fDur').value = '';
+    $('#formTitle').textContent = '시간 정해서 추가'; $('#fSubmit').textContent = '추가'; $('#fDur').value = '';
     $('#fCancel').hidden = true; $('#fDelete').hidden = true;
   }
   function edit(id) {
@@ -123,7 +114,7 @@ const Cal = (() => {
     $('#fTitle').value = ev.title; $('#fDate').value = ev.date; $('#fTime').value = ev.time || '';
     $('#fRepeat').value = ev.repeat || 'none'; $('#fCat').value = ev.category || 'etc';
     $('#fRemind').value = String(ev.remind || 0); $('#fDur').value = ev.dur ? String(ev.dur) : ''; $('#fAlarm').value = ev.alarm || App.d.settings.defaultAlarm;
-    $('#formTitle').textContent = '일정 수정'; $('#fSubmit').textContent = '저장';
+    $('#formTitle').textContent = '수정'; $('#fSubmit').textContent = '저장';
     $('#fCancel').hidden = false; $('#fDelete').hidden = false;
     $('#fTitle').focus();
   }
@@ -168,7 +159,7 @@ const Cal = (() => {
   $('#fCancel').onclick = resetForm;
   $('#fDelete').onclick = () => {
     const ev = App.d.events.find((x) => x.id === editingId); if (!ev) return;
-    if (!confirm(`"${ev.title}" 일정을 삭제할까요?${ev.repeat && ev.repeat !== 'none' ? '\n(반복 일정 전체가 삭제돼요)' : ''}`)) return;
+    if (!confirm(`"${ev.title}" 삭제할까요?${ev.repeat && ev.repeat !== 'none' ? '\n(반복 항목 전체가 삭제돼요)' : ''}`)) return;
     App.d.events = App.d.events.filter((x) => x !== ev); resetForm(); App.saveEvents(); toast('삭제했어요');
   };
   $('#evForm').addEventListener('submit', (e) => {
@@ -178,7 +169,7 @@ const Cal = (() => {
     if (!v.title || !v.date) return;
     if (editingId) Object.assign(App.d.events.find((x) => x.id === editingId), v, { lastNotified: null, lastReminded: null });
     else App.d.events.push({ id: S.uid(), ...v, doneDates: [] });
-    toast(editingId ? '수정했어요' : '일정을 추가했어요');
+    toast(editingId ? '수정했어요' : '추가했어요');
     sel = v.date; resetForm(); App.saveEvents();
   });
   ['events', 'todos', 'settings', 'tab:calendar'].forEach((n) => App.on(n, render));
