@@ -46,7 +46,7 @@ function layout() {
   cssH = parseFloat(cv.style.height);
   chip.style.bottom = (cssH + 2) + 'px';
   giftEl.style.bottom = (cssH - 4) + 'px';
-  bubble.style.bottom = (cssH + 26) + 'px';
+  bubble.style.bottom = Math.round(cssH * (character.sprite ? 0.86 : 1) + 14) + 'px'; // 스프라이트는 머리 위 여백만큼 내림
 }
 function draw() {
   if (!character) return;

@@ -57,7 +57,7 @@ const widgetWins = {};
 function petSize() {
   const dpr = pet && !pet.isDestroyed() ? screen.getDisplayMatching(pet.getBounds()).scaleFactor : screen.getPrimaryDisplay().scaleFactor;
   const d = S.petDisplay(data.settings.scale, data.character.rig && data.character.rig.hd ? 0 : data.character.size, dpr), cssW = Math.ceil(d.cssW), cssH = Math.ceil(d.cssH);
-  return { w: Math.max(260, cssW + 60), h: cssH + 140, cssW, cssH };
+  return { w: Math.max(340, cssW + 60), h: cssH + 190, cssW, cssH };
 }
 const st = { x: 0, y: 0, vy: 0, dir: 1, mode: 'idle', timer: 60, jumpT: 0, sent: '', targetX: null, wokeUntil: 0, alarmActive: false };
 
