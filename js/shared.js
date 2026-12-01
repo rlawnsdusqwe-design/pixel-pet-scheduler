@@ -98,7 +98,10 @@
     const px = dev / 128;                                // 128 논리 좌표 → 실제 픽셀 배율
     return { px, smooth, cssW: dev / dpr, cssH: (168 * px) / dpr, backW: Math.round(128 * px), backH: Math.round(168 * px) };
   }
-  root.Shared = { petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
+  // 보기 선택: mine(내 일정) / google / both
+  const visibleEvents = (d) => { const src = (d.settings && d.settings.calSource) || 'both', g = d.gEvents || [];
+    return src === 'mine' ? d.events : src === 'google' ? g : g.length ? [...d.events, ...g] : d.events; };
+  root.Shared = { visibleEvents, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
     CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, needsOf };
   if (typeof module !== 'undefined') module.exports = root.Shared;
 })(typeof window !== 'undefined' ? window : globalThis);
