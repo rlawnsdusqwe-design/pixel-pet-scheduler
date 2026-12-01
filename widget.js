@@ -14,12 +14,12 @@ function renderCalendar() {
   let cells = '';
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
-    const evs = S.eventsOn(D.events, ds), max = Math.max(1, Math.floor((ch - 22) / 14));
+    const evs = S.eventsOn(S.visibleEvents(D), ds), max = Math.max(1, Math.floor((ch - 22) / 14));
     cells += `<div class="c ${d.getMonth() !== first.getMonth() ? 'o' : ''} ${ds === today() ? 't' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>
       ${evs.slice(0, max).map((e) => `<i style="background:color-mix(in srgb, ${S.catOf(e.category).color} 18%, transparent)">${esc(e.title)}</i>`).join('')}
       ${evs.length > max ? `<i style="color:var(--muted)">+${evs.length - max}</i>` : ''}</div>`;
   }
-  const up = S.upcoming(D.events, new Date(), 14, 4);
+  const up = S.upcoming(S.visibleEvents(D), new Date(), 14, 4);
   $('#main').innerHTML = `
     <div class="mhead"><h2>${first.getFullYear()}년 ${first.getMonth() + 1}월</h2><button data-m="-1">‹</button><button data-m="0">•</button><button data-m="1">›</button></div>
     <div class="grid" style="--ch:${ch}px">${DOW.map((d) => `<div class="dow">${d}</div>`).join('')}${cells}</div>
@@ -31,7 +31,7 @@ function renderDaily() {
   const d = today(), now = new Date(), nowHM = S.hm(now);
   const todos = D.todos.filter((t) => t.date === d).sort((a, b) => a.done - b.done);
   const done = todos.filter((t) => t.done).length, pct = todos.length ? Math.round(done / todos.length * 100) : 0;
-  const evs = S.eventsOn(D.events, d), next = evs.find((e) => e.time && e.time >= nowHM && !e.isDone);
+  const evs = S.eventsOn(S.visibleEvents(D), d), next = evs.find((e) => e.time && e.time >= nowHM && !e.isDone);
   const R = 36, Cc = 2 * Math.PI * R;
   // 최근 7일 완료한 할 일
   const days = [...Array(7)].map((_, i) => S.addDays(d, i - 6));
@@ -103,6 +103,8 @@ window.addEventListener('mousemove', (e) => {
 $('#title').textContent = KIND === 'calendar' ? '달력' : '오늘';
 api.onWidgetCfg(({ kind, cfg: c }) => { if (kind !== KIND) return; cfg = c; applyCfg(); if (!cfg.locked && ignoring) { ignoring = false; api.widgetIgnore(false); } });
 api.onEvents((v) => { D.events = v; render(); });
+api.onGEvents((v) => { D.gEvents = v; render(); });
+api.onSettings((v) => { D.settings = v; render(); });
 api.onTodos((v) => { D.todos = v; render(); });
 api.onFocus((v) => { D.focus = v; render(); });
 window.addEventListener('resize', () => KIND === 'calendar' && render());

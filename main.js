@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme, shell, net } = require('electron');
+const GCAL = require('./gcal.js');
 const path = require('path');
 const fs = require('fs');
 const S = require('./shared.js');
@@ -10,12 +11,14 @@ const DEFAULT_SETTINGS = {
   scale: 4, speed: 1.5, walking: true, chatter: true, openAtLogin: false, followCursor: false,
   sound: 'chime', volume: 0.6, sleepEnabled: true, sleepStart: '23:30', sleepEnd: '07:00',
   focusMin: 25, breakMin: 5, autoBreak: true, carryOver: true, defaultAlarm: 'strong', dayStart: '09:00', dayEnd: '21:00',
+  calSource: 'both', gcal: { urls: [], category: 'work', status: null },
   widgets: { calendar: { on: false, onTop: false, opacity: 1, locked: false }, daily: { on: false, onTop: false, opacity: 1, locked: false } },
 };
 const DEFAULT_PET = {
   hunger: 80, fun: 80, clean: 90, energy: 90, xp: 0, coins: 50, owned: [], equipped: null,
   food: { rice: 2, cookie: 1 }, lastSeen: Date.now(), lastFreeMeal: 0, lastWash: 0, lastPlay: 0, strokes: [],
 };
+const APP_ICON = path.join(__dirname, 'icon.ico');
 const WEB = { preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' };
 
 function fillFrames(ch) {
@@ -37,7 +40,7 @@ function loadData() {
   settings.widgets = { calendar: { ...DEFAULT_SETTINGS.widgets.calendar, ...((d.settings || {}).widgets || {}).calendar }, daily: { ...DEFAULT_SETTINGS.widgets.daily, ...((d.settings || {}).widgets || {}).daily } };
   if (upgrade && settings.scale < 4) settings.scale = 4; // 고해상도 오소리로 바뀔 때 한 번만 크기 조정
   return {
-    events: d.events || [], todos: migrateDue(d.todos || [], settings),
+    events: d.events || [], gEvents: d.gEvents || [], todos: migrateDue(d.todos || [], settings),
     character: fillFrames(upgrade ? JSON.parse(JSON.stringify(CHARS.list[0])) : d.character),
     myCharacters: d.myCharacters || [],
     settings,
@@ -77,7 +80,7 @@ function createPet() {
 function openPanel(tab = 'today') {
   if (panel) { if (panel.isMinimized()) panel.restore(); panel.show(); panel.focus(); panel.webContents.send('panel:tab', tab); return; }
   panel = new BrowserWindow({
-    width: 1200, height: 800, minWidth: 980, minHeight: 640, title: 'Pixel Pet Scheduler',
+    width: 1200, height: 800, minWidth: 980, minHeight: 640, title: 'Pixel Pet Scheduler', icon: APP_ICON,
     autoHideMenuBar: true, backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1115' : '#f5f6f8', webPreferences: WEB,
   });
   panel.loadFile('panel.html', { query: { tab } });
@@ -118,6 +121,29 @@ function toggleWidget(kind, force) {
 }
 const widgetState = () => ({ calendar: !!widgetWins.calendar || widgetCfg('calendar').on, daily: !!widgetWins.daily || widgetCfg('daily').on });
 
+// =============== 구글 캘린더 (읽기 전용, 비공개 iCal 주소) ===============
+let gSyncing = false;
+async function syncGoogle() {
+  const g = data.settings.gcal; if (!g || !g.urls || !g.urls.length) { if (data.gEvents.length) { data.gEvents = []; saveData(); broadcast('data:gevents', []); } return { ok: true, count: 0 }; }
+  if (gSyncing) return g.status; gSyncing = true;
+  const all = [], errors = [];
+  for (const [i, u] of g.urls.entries()) {
+    const url = String(u.url || '').trim().replace(/^webcal:\/\//i, 'https://');
+    try {
+      const r = await net.fetch(url, { headers: { Accept: 'text/calendar' } });
+      if (!r.ok) throw new Error(r.status === 404 ? '주소를 찾을 수 없어요 (404)' : `응답 오류 ${r.status}`);
+      const text = await r.text();
+      if (!/BEGIN:VCALENDAR/.test(text)) throw new Error('iCal 형식이 아니에요');
+      all.push(...GCAL.parseICS(text, { category: u.category || g.category || 'work', tag: 'g' + i }));
+    } catch (e) { errors.push(`${u.name || '캘린더 ' + (i + 1)}: ${e.message || e}`); }
+  }
+  gSyncing = false;
+  if (!errors.length || all.length) { data.gEvents = all; broadcast('data:gevents', all); }
+  g.status = { at: Date.now(), ok: !errors.length, count: all.length, error: errors.join('\n') };
+  saveData(); broadcast('data:settings', data.settings);
+  return g.status;
+}
+
 // =============== 바탕화면 바로가기 (Windows) ===============
 // 포터블 exe는 임시 폴더에서 실행되므로 원래 exe 경로(PORTABLE_EXECUTABLE_FILE)를 가리켜야 함
 const exePath = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
@@ -148,7 +174,7 @@ function makeShortcut() {
 
 // =============== 한 번 클릭 → 할 일 팝업 ===============
 let quickWin = null, quickHidAt = 0;
-const QW = 320, QH = 460;
+const QW = 320, QH = 500;
 function placeQuick() {
   const pb = pet.getBounds(), { cssH } = petSize();
   const wa = screen.getDisplayNearestPoint({ x: pb.x + pb.width / 2, y: pb.y + pb.height }).workArea;
@@ -619,6 +645,8 @@ ipcMain.on('pet:menu', () => { if (pet) buildMenu().popup({ window: pet }); });
 ipcMain.on('pet:hop', () => jump('hop'));
 ipcMain.on('quick:toggle', () => toggleQuick());
 ipcMain.handle('shortcut:make', () => makeShortcut());
+ipcMain.handle('gcal:sync', () => syncGoogle());
+ipcMain.handle('gcal:set', (_e, gcal) => { data.settings.gcal = { ...data.settings.gcal, ...gcal }; saveData(); return syncGoogle(); });
 ipcMain.on('quick:close', () => hideQuick());
 ipcMain.handle('widget:toggle', (_e, kind) => toggleWidget(kind));
 ipcMain.handle('widget:state', () => widgetState());
@@ -642,6 +670,7 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
   createPet();
   syncShortcut();
+  setTimeout(syncGoogle, 4000); setInterval(syncGoogle, 15 * 60000);
   for (const k of ['calendar', 'daily']) if (widgetCfg(k).on) openWidget(k);
   tray = new Tray(makeTrayIcon()); tray.setToolTip('도트 펫 스케줄러'); tray.on('click', () => openPanel()); refreshTray();
   setInterval(tick, 33);

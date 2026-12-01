@@ -28,7 +28,7 @@ const Smart = (() => {
     const s = App.d.settings;
     const defaultCategory = $('#smartDefCat').value;
     try { localStorage.setItem('smartDefCat', defaultCategory); } catch (e) {}
-    items = SmartParse.autoSchedule(SmartParse.parse(text, { defaultCategory }), App.d.events, { dayStart: s.dayStart, dayEnd: s.dayEnd });
+    items = SmartParse.autoSchedule(SmartParse.parse(text, { defaultCategory }), [...App.d.events, ...(App.d.gEvents || [])], { dayStart: s.dayStart, dayEnd: s.dayEnd });
     items.forEach((i) => (i.on = true));
     if (!items.length) { toast('인식된 항목이 없어요'); return; }
     renderRows();

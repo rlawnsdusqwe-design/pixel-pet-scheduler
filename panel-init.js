@@ -1,9 +1,10 @@
 // 패널 시작: 데이터 불러오고 실시간 동기화 연결
 api.onEvents((v) => { App.d.events = v; App.emit('events'); });
+api.onGEvents((v) => { App.d.gEvents = v; App.emit('events'); });
 api.onTodos((v) => { App.d.todos = v; App.emit('todos'); });
 api.onPet((v) => { App.d.pet = v; App.emit('pet'); });
 api.onCharacter((v) => { App.d.character = v; App.emit('character'); });
-api.onSettings((v) => { App.d.settings = v; App.emit('settings'); });
+api.onSettings((v) => { const src = App.d.settings && App.d.settings.calSource; App.d.settings = v; App.emit('settings'); if (src !== v.calSource) App.emit('events'); });
 api.onFocus((v) => { v.endsAt += Date.now() - v.now; App.d.focus = v; App.emit('focus'); });
 const openTab = (t) => { if (t === 'smart') { showTab('today'); Smart.open(); } else showTab(t); };
 api.onTab(openTab);

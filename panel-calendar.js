@@ -3,11 +3,20 @@ const Cal = (() => {
   let view = 'month', sel = today(), cursor = S.parseYmd(today()), editingId = null;
 
   $('#fCat').innerHTML = S.CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+  // 보기: 내 일정 / 구글 / 둘 다
+  const srcSeg = $('#calSrc');
+  const paintSrc = () => { const v = App.d.settings.calSource || 'both'; srcSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === v)); };
+  srcSeg.addEventListener('click', (e) => {
+    const s = e.target.dataset.s; if (!s) return;
+    if (s !== 'mine' && !((App.d.settings.gcal || {}).urls || []).length) { toast('설정 → 구글 캘린더에서 먼저 연결해 주세요'); showTab('settings'); return; }
+    api.saveSettings({ calSource: s }).then((v) => { App.d.settings = v; paintSrc(); App.emit('events'); });
+  });
+  App.on('settings', paintSrc);
   $('#calLegend').innerHTML = S.CATEGORIES.map((c) => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('') + '<span class="lg-todo">⚑ 마감 할 일</span>';
 
   function chip(e) {
     const c = S.catOf(e.category).color, showTime = view === 'week' && e.time;
-    return `<span class="chip ${e.isDone ? 'done' : ''}" data-ev="${e.id}" title="${e.time ? e.time + ' ' : ''}${esc(e.title)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${showTime ? `<b>${e.time}</b>` : ''}${esc(e.title)}</span>`;
+    return `<span class="chip ${e.isDone ? 'done' : ''}" data-ev="${e.id}" title="${e.time ? e.time + ' ' : ''}${esc(e.title)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${e.google ? '<i class="g">G</i>' : ''}${showTime ? `<b>${e.time}</b>` : ''}${esc(e.title)}</span>`;
   }
   function todoChip(t) {
     if (t.gap) return '<span class="chip span gap">&nbsp;</span>';
@@ -57,7 +66,7 @@ const Cal = (() => {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
         if (i % 7 === 0) layoutWeek(Array.from({ length: 7 }, (_, k) => S.ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + k))));
         const MAXC = document.body.classList.contains('cal-big') ? 6 : 3;
-        const evs = [...todosOn(ds).map((t) => ({ todo: t })), ...S.eventsOn(App.d.events, ds)], shown = evs.slice(0, MAXC);
+        const evs = [...todosOn(ds).map((t) => ({ todo: t })), ...S.eventsOn(S.visibleEvents(App.d), ds)], shown = evs.slice(0, MAXC);
         const cls = ['cell', d.getMonth() !== first.getMonth() && 'other', ds === tdy && 'today', ds === sel && 'sel'].filter(Boolean).join(' ');
         h += `<div class="${cls}" data-d="${ds}"><span class="num">${d.getDate()}</span>${todoCount(ds)}
           ${shown.map((e) => (e.todo ? todoChip(e.todo) : chip(e))).join('')}${evs.length > MAXC ? `<span class="chip-more">+${evs.length - MAXC}개 더</span>` : ''}</div>`;
@@ -73,22 +82,22 @@ const Cal = (() => {
         const d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i), ds = S.ymd(d);
         const cls = ['wcol', ds === tdy && 'today', ds === sel && 'sel'].filter(Boolean).join(' ');
         h += `<div class="${cls}" data-d="${ds}"><div class="wh">${DOW[i]}<b>${d.getDate()}</b></div>${todoCount(ds)}
-          ${todosOn(ds).map(todoChip).join('')}${S.eventsOn(App.d.events, ds).map(chip).join('')}</div>`;
+          ${todosOn(ds).map(todoChip).join('')}${S.eventsOn(S.visibleEvents(App.d), ds).map(chip).join('')}</div>`;
       }
       $('#calGrid').innerHTML = `<div class="wgrid">${h}</div>`;
     }
   }
   function renderDay() {
     $('#dayTitle').textContent = fmtDate(sel) + (sel === today() ? ' · 오늘' : '');
-    const evs = S.eventsOn(App.d.events, sel);
+    const evs = S.eventsOn(S.visibleEvents(App.d), sel);
     $('#dayEvents').innerHTML = evs.length ? evs.map((e) => `
       <div class="ev ${e.isDone ? 'done' : ''}" data-id="${e.id}">
         <span class="bar" style="background:${S.catOf(e.category).color}"></span>
         <input type="checkbox" data-act="done" ${e.isDone ? 'checked' : ''}>
         <span class="time">${e.time || '종일'}${e.dur ? `<small>~${endHM(e.time, e.dur)}</small>` : ''}</span>
-        <span class="title">${esc(e.title)}${e.auto ? '<span class="tag">자동</span>' : ''}
+        <span class="title">${esc(e.title)}${e.google ? '<span class="tag gtag">구글</span>' : ''}${e.auto ? '<span class="tag">자동</span>' : ''}
           ${e.repeat && e.repeat !== 'none' ? `<span class="tag">${S.REPEAT_LABEL[e.repeat]}</span>` : ''}
-          ${(e.alarm || App.d.settings.defaultAlarm) === 'strong' && e.time ? '<span class="tag">알람</span>' : ''}</span>
+          ${!e.google && (e.alarm || App.d.settings.defaultAlarm) === 'strong' && e.time ? '<span class="tag">알람</span>' : ''}</span>
       </div>`).join('') : '<div class="empty">일정이 없습니다</div>';
     renderDayTodos();
     if (!editingId) $('#fDate').value = sel;
@@ -109,7 +118,7 @@ const Cal = (() => {
     $('#fCancel').hidden = true; $('#fDelete').hidden = true;
   }
   function edit(id) {
-    const ev = App.d.events.find((x) => x.id === id); if (!ev) return;
+    const ev = App.d.events.find((x) => x.id === id); if (!ev) { if (String(id).startsWith('g')) toast('구글 캘린더 일정은 구글에서 수정해 주세요'); return; }
     editingId = id;
     $('#fTitle').value = ev.title; $('#fDate').value = ev.date; $('#fTime').value = ev.time || '';
     $('#fRepeat').value = ev.repeat || 'none'; $('#fCat').value = ev.category || 'etc';
@@ -129,6 +138,7 @@ const Cal = (() => {
   $('#dayEvents').addEventListener('click', (e) => {
     const row = e.target.closest('.ev'); if (!row) return;
     const ev = App.d.events.find((x) => x.id === row.dataset.id);
+    if (!ev) { e.target.checked = false; return toast('구글 캘린더 일정은 구글에서 수정해 주세요'); }
     if (e.target.dataset.act === 'done') {
       ev.doneDates = ev.doneDates || [];
       if (e.target.checked) ev.doneDates.push(sel); else ev.doneDates = ev.doneDates.filter((x) => x !== sel);

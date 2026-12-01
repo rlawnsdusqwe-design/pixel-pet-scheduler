@@ -62,7 +62,7 @@ function mountTodoBox(el, getDate) {
 const renderTodayTodos = mountTodoBox($('#todayTodos'), today);
 function renderToday() {
   const d = today(), todos = App.d.todos.filter((t) => t.date === d), done = todos.filter((t) => t.done).length;
-  const evCount = S.eventsOn(App.d.events, d).length;
+  const evCount = S.eventsOn(S.visibleEvents(App.d), d).length;
   $('#todayTitle').textContent = fmtDate(d);
   $('#todaySub').textContent = `할 일 ${todos.length - done}개 남음 · 일정 ${evCount}개`;
   $('#todayProgressText').textContent = todos.length ? `${done} / ${todos.length} 완료` : '';
@@ -77,13 +77,13 @@ function renderToday() {
     const dd = Math.round((S.parseYmd(t.date) - S.parseYmd(d)) / 86400000);
     return `<div class="up" data-d="${t.date}"><span class="dday ${dd <= 1 ? 'warn' : ''}">D-${dd}</span><span class="ut">${esc(t.text)}</span>${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}<span class="muted">${t.start && t.start < t.due ? `${t.start.slice(5).replace('-', '/')}~${t.due.slice(5).replace('-', '/')}` : t.date.slice(5).replace('-', '/') + (t.due === t.date ? ' 마감' : '')}</span></div>`;
   }).join('') : '';
-  const now = S.hm(new Date()), evs = S.eventsOn(App.d.events, d);
+  const now = S.hm(new Date()), evs = S.eventsOn(S.visibleEvents(App.d), d);
   const nextId = (evs.find((e) => !e.isDone && e.time && e.time >= now) || {}).id;
   $('#todayEvents').innerHTML = evs.length ? evs.map((e) => `
     <div class="ev ${e.isDone ? 'done' : ''} ${e.time && e.time < now ? 'past' : ''} ${e.id === nextId ? 'next' : ''}" data-id="${e.id}">
       <span class="bar" style="background:${S.catOf(e.category).color}"></span>
       <input type="checkbox" data-act="done" ${e.isDone ? 'checked' : ''}>
-      <span class="time">${e.time || '종일'}${e.dur ? `<small>~${endHM(e.time, e.dur)}</small>` : ''}</span><span class="title">${esc(e.title)}${e.auto ? '<span class="tag">자동</span>' : ''}</span>
+      <span class="time">${e.time || '종일'}${e.dur ? `<small>~${endHM(e.time, e.dur)}</small>` : ''}</span><span class="title">${esc(e.title)}${e.google ? '<span class="tag gtag">구글</span>' : ''}${e.auto ? '<span class="tag">자동</span>' : ''}</span>
       ${e.id === nextId ? '<span class="tag">다음</span>' : ''}
     </div>`).join('') : '<div class="empty">오늘 일정이 없습니다</div>';
   const f = App.d.focus;
@@ -99,7 +99,7 @@ $('#carryNotice').addEventListener('click', (e) => {
 });
 $('#todayEvents').addEventListener('click', (e) => {
   const row = e.target.closest('.ev'); if (!row) return;
-  const ev = App.d.events.find((x) => x.id === row.dataset.id); if (!ev) return;
+  const ev = App.d.events.find((x) => x.id === row.dataset.id); if (!ev) { e.target.checked = false; return toast('구글 캘린더 일정은 구글에서 수정해 주세요'); }
   if (e.target.dataset.act === 'done') {
     ev.doneDates = ev.doneDates || [];
     if (e.target.checked) ev.doneDates.push(today()); else ev.doneDates = ev.doneDates.filter((x) => x !== today());

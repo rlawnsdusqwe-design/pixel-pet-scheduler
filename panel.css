@@ -283,3 +283,11 @@ body.cal-big .day-panel.open{transform:none}
 body.cal-big #dayClose{display:block}
 #calExpand.on,.wbtn.on{background:var(--accent-2);color:var(--accent);border-color:var(--accent)}
 .lg-todo{color:var(--warn)}
+
+.chip .g{font-style:normal;font-weight:800;font-size:9.5px;color:#fff;background:#4285f4;border-radius:3px;padding:0 3px;margin-right:3px}
+.tag.gtag{color:#2f6fe0;background:#e8f0fe;margin-left:4px}
+#calSrc button{white-space:nowrap}
+.gcal-box{display:grid;gap:8px;padding:4px 0 10px}
+.gcal-box .hint{margin:0;line-height:1.65}
+.gcal-row{display:grid;grid-template-columns:120px 1fr 80px 32px;gap:6px}
+.gcal-row input,.gcal-row select{min-width:0}
