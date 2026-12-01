@@ -75,7 +75,7 @@ function renderToday() {
   const ub = $('#todayUpcoming'); ub.hidden = !up.length;
   ub.innerHTML = up.length ? `<h3>다가오는 할 일 · 마감 <small>2주</small></h3>` + up.map((t) => {
     const dd = Math.round((S.parseYmd(t.date) - S.parseYmd(d)) / 86400000);
-    return `<div class="up" data-d="${t.date}"><span class="dday ${dd <= 1 ? 'warn' : ''}">D-${dd}</span><span class="ut">${esc(t.text)}</span>${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}<span class="muted">${t.start && t.start < t.due ? `${t.start.slice(5).replace('-', '/')}~${t.due.slice(5).replace('-', '/')}` : t.date.slice(5).replace('-', '/') + (t.due === t.date ? ' 마감' : '')}</span></div>`;
+    return `<div class="up" data-d="${t.date}" data-id="${t.id}"><input type="checkbox" class="upck" title="완료"><span class="dday ${dd <= 1 ? 'warn' : ''}">D-${dd}</span><span class="ut">${esc(t.text)}</span>${t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : ''}<span class="muted">${t.start && t.start < t.due ? `${t.start.slice(5).replace('-', '/')}~${t.due.slice(5).replace('-', '/')}` : t.date.slice(5).replace('-', '/') + (t.due === t.date ? ' 마감' : '')}</span></div>`;
   }).join('') : '';
   const now = S.hm(new Date()), evs = S.eventsOn(S.visibleEvents(App.d), d);
   const nextId = (evs.find((e) => !e.isDone && e.time && e.time >= now) || {}).id;
@@ -91,7 +91,9 @@ function renderToday() {
   $('#todayFocusBtn').textContent = f.state === 'idle' ? `${App.d.settings.focusMin}분 집중 시작` : '진행 중 · 중지';
   $('#todayStats').innerHTML = statBars(App.d.pet);
 }
-$('#todayUpcoming').addEventListener('click', (e) => { const r = e.target.closest('.up'); if (r) { showTab('calendar'); Cal.select(r.dataset.d); } });
+$('#todayUpcoming').addEventListener('click', (e) => {
+  if (e.target.classList.contains('upck')) { const t = App.d.todos.find((x) => x.id === e.target.closest('.up').dataset.id); if (t) { t.done = true; t.doneAt = Date.now(); App.saveTodos(); toast('완료했어요 ✨'); } return; }
+  const r = e.target.closest('.up'); if (r) { showTab('calendar'); Cal.select(r.dataset.d); } });
 $('#carryNotice').addEventListener('click', (e) => {
   if (e.target.id !== 'carryBtn') return;
   App.d.todos.forEach((t) => { if (!t.done && t.date < today()) { t.date = today(); t.carried = true; } });

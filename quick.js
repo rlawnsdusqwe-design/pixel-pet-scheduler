@@ -6,8 +6,9 @@ const md = (ds) => ds.slice(5).replace('-', '/').replace(/^0/, '');
 let D = { todos: [], events: [] }, page = 0, sel = S.ymd(new Date()), cursor = new Date(), justDone = null;
 const isSpan = (t) => t.start && t.due && t.start < t.due;
 
-function todoLI(t, td) {
+function todoLI(t, td, dday) {
   const tags = [
+    dday != null ? `<span class="tag ${dday <= 1 ? 'warn' : ''}">D-${dday}</span>` : '',
     t.category ? `<span class="tag cat" style="background:${S.catOf(t.category).color}">${S.catOf(t.category).label}</span>` : '',
     t.important && !t.done ? '<span class="tag warn">중요</span>' : '',
     t.due && !t.done ? `<span class="tag${t.due <= td ? ' warn' : ''}">${isSpan(t) ? `${md(t.start)}~${md(t.due)}` : t.due === td ? '오늘 마감' : '마감 ' + md(t.due)}</span>` : '',
@@ -24,11 +25,13 @@ function renderTodo() {
   $('#prog').style.width = list.length ? (done / list.length * 100) + '%' : '0%';
   $('#list').innerHTML = list.length ? list.map((t) => todoLI(t, td)).join('') : '<div class="empty">오늘 할 일이 없어요. 아래에 바로 적어 보세요 ✏️</div>';
   const lim = S.addDays(td, 14);
-  const dues = D.todos.filter((t) => !t.done && t.date > td && t.date <= lim).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 4);
-  $('#dues').innerHTML = dues.length ? '<h2>다가오는 할 일 · 마감</h2>' + dues.map((t) => {
+  // 다가오는 할 일도 한 번 클릭으로 완료 (방금 끝낸 건 잠깐 남겨 둠)
+  const recent = (t) => t.done && t.doneAt && Date.now() - t.doneAt < 8000;
+  const dues = D.todos.filter((t) => (!t.done || recent(t)) && t.date > td && t.date <= lim).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, 8);
+  $('#dues').innerHTML = dues.length ? '<h2>다가오는 할 일 · 마감 <small>눌러서 완료</small></h2><ul>' + dues.map((t) => {
     const dd = Math.round((S.parseYmd(t.date) - S.parseYmd(td)) / 86400000);
-    return `<div class="row"><span class="k ${dd <= 1 ? 'warn' : ''}">D-${dd}</span><span class="x">${esc(t.text)}</span></div>`;
-  }).join('') : '';
+    return todoLI(t, td, dd);
+  }).join('') + '</ul>' : '';
   const evs = S.upcoming(S.visibleEvents(D), now, 2, 3);
   $('#evs').innerHTML = evs.length ? '<h2>다음 일정</h2>' + evs.map((e) => {
     const day = e.occDate && e.occDate !== td ? '내일 ' : '';
@@ -122,6 +125,7 @@ async function toggle(id) {
   t.done = !t.done; t.doneAt = t.done ? Date.now() : null; justDone = t.done ? id : null;
   render();
   D.todos = await api.saveTodos(D.todos); setTimeout(() => (justDone = null), 400); render();
+  setTimeout(render, 8500); // 다가오는 목록에서 끝낸 항목 정리
 }
 document.addEventListener('click', (e) => {
   if (window.swiped && Date.now() - window.swiped < 250) return; // 넘기기 직후 클릭 무시

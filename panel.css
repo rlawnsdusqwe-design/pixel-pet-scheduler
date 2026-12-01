@@ -291,3 +291,5 @@ body.cal-big #dayClose{display:block}
 .gcal-box .hint{margin:0;line-height:1.65}
 .gcal-row{display:grid;grid-template-columns:120px 1fr 80px 32px;gap:6px}
 .gcal-row input,.gcal-row select{min-width:0}
+
+.upcoming .upck{margin:0;flex:none;cursor:pointer;accent-color:var(--ok)}
