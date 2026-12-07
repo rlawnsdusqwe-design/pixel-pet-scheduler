@@ -13,9 +13,10 @@ function itemTags(it, td) {
 }
 function itemRow(it, td) {
   const tags = itemTags(it, td);
-  const tm = it.k === 'ev' ? `<span class="itm">${it.time || '종일'}${it.dur && it.time ? `<small>~${endHM(it.time, it.dur)}</small>` : ''}</span>` : '';
+  const tm = it.k === 'ev' ? `<span class="itm">${it.time || '종일'}${it.dur && it.time ? `<small>~${endHM(it.time, it.dur)}</small>` : ''}</span>`
+    : it.time ? `<span class="itm tclk" data-act="time" title="눌러서 시간 바꾸기">${it.time}</span>` : '';
   const btns = it.k === 'td'
-    ? `${!it.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}<button class="ghost" data-act="del" title="지우기">🗑️</button>`
+    ? `${!it.done && !it.time ? '<button class="ghost" data-act="time" title="세부 시간 정하기">⏰</button>' : ''}${!it.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}<button class="ghost" data-act="del" title="지우기">🗑️</button>`
     : it.google ? '' : '<button class="ghost" data-act="edit" title="시간·반복 수정">✏️</button>';
   return `<li data-k="${it.k}" data-id="${it.id}" class="${it.done ? 'done' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}">
       <span class="ck" data-act="toggle">✓</span>${tm}
@@ -25,7 +26,7 @@ function itemRow(it, td) {
 }
 function todoListHTML(date) {
   const items = S.dayItems(App.d, date), td = today();
-  return `<div class="todo-add"><input placeholder="할 일 추가 (Enter) · '3시 회의'처럼 시간을 쓰면 시간 지정" maxlength="120"><button class="small" data-act="add">추가</button></div>
+  return `<div class="todo-add"><input placeholder="할 일 추가 (Enter) · '3시 보고서'처럼 쓰면 시간도 정해져요" maxlength="120"><button class="small" data-act="add">추가</button></div>
     <ul class="todos">${items.map((it) => itemRow(it, td)).join('') || '<div class="empty">할 일이 없습니다</div>'}</ul>`;
 }
 // 체크 공통: 할 일·내 일정·구글 일정
@@ -45,7 +46,10 @@ function mountTodoBox(el, getDate) {
     const inp = $('.todo-add input', el), text = inp.value.trim(); if (!text) return;
     inp.value = '';
     const p = (SmartParse.parse(text) || [])[0];
-    if (p && p.time) { // 시간이 있으면 시간 지정 항목
+    if (p && p.time && (!p.repeat || p.repeat === 'none') && !p.dur) { // 시간만 있으면 시간 정한 할 일
+      App.d.todos.push({ id: S.uid(), text: p.title || text, date: getDate(), time: p.time, done: false, order: Date.now(), category: p.catBy ? p.category : undefined });
+      App.saveTodos(); toast(`${p.time} · ${p.title || text} 추가`);
+    } else if (p && p.time) { // 반복·길이가 있으면 일정
       App.d.events.push({ id: S.uid(), title: p.title || text, date: getDate(), time: p.time, dur: p.dur || null, repeat: p.repeat || 'none', category: p.category || 'etc',
         remind: p.remind != null ? p.remind : 10, alarm: App.d.settings.defaultAlarm, doneDates: [] });
       App.saveEvents(); toast(`${p.time} · ${p.title || text} 추가`);
@@ -61,7 +65,7 @@ function mountTodoBox(el, getDate) {
   let textTimer = null;
   el.addEventListener('click', (e) => {
     if (e.target.dataset.act === 'add') return add();
-    const li = e.target.closest('li[data-id]'); if (!li || e.target.closest('[contenteditable=true]')) return;
+    const li = e.target.closest('li[data-id]'); if (!li || e.target.closest('[contenteditable=true], .tpick')) return;
     const k = li.dataset.k, id = li.dataset.id, act = e.target.closest('[data-act]') ? e.target.closest('[data-act]').dataset.act : 'toggle';
     if (act === 'toggle') {
       // 제목 글자는 더블클릭(수정)과 구분하려고 잠깐 기다림
@@ -70,10 +74,30 @@ function mountTodoBox(el, getDate) {
     }
     if (act === 'edit') { showTab('calendar'); Cal.select(getDate()); Cal.edit(id); return; }
     const t = App.d.todos.find((x) => x.id === id); if (!t) return;
+    if (act === 'time') return pickTime(li, t);
     if (act === 'del') App.d.todos = App.d.todos.filter((x) => x !== t);
     if (act === 'tomorrow') { t.date = S.addDays(t.date < today() ? today() : t.date, 1); t.carried = false; toast('내일로 옮겼어요'); }
     App.saveTodos();
   });
+  // 할 일 세부 시간: 줄 안에서 바로 시간 고르기 (비우면 시간 없음)
+  function pickTime(li, t) {
+    if ($('.tpick', li)) return;
+    const box = document.createElement('span'); box.className = 'tpick';
+    const nx = new Date(Date.now() + 3600000), def = t.time || `${S.pad(nx.getHours())}:00`;
+    box.innerHTML = `<input type="time" value="${def}" step="300"><button class="small primary" data-t="ok">확인</button>${t.time ? '<button class="small ghost" data-t="clr">시간 빼기</button>' : ''}`;
+    $('.tmain', li).after(box);
+    const inp = $('input', box); inp.focus(); try { inp.showPicker(); } catch {}
+    let closed = false;
+    const done = (v) => {
+      if (closed) return; closed = true;
+      if (v === undefined) return render();
+      t.time = v || undefined; delete t.lastNotified;
+      App.saveTodos(); toast(v ? `${v}에 하기로 했어요 · 그때 알려줄게요 ⏰` : '시간을 뺐어요');
+    };
+    box.addEventListener('click', (e) => { e.stopPropagation(); const k = e.target.dataset.t; if (k === 'ok') done(inp.value); if (k === 'clr') done(''); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(inp.value); } if (e.key === 'Escape') { e.stopPropagation(); done(undefined); } });
+    box.addEventListener('focusout', () => setTimeout(() => { if (!box.contains(document.activeElement)) done(inp.value === (t.time || '') || (!t.time && inp.value === def) ? undefined : inp.value); }, 150));
+  }
   el.addEventListener('dblclick', (e) => {
     const span = e.target.closest('li[data-k=td] .text'); if (!span) return;
     clearTimeout(textTimer);

@@ -36,6 +36,10 @@
   function renderCooldowns() {
     if (App.tab !== 'pet') return;
     $('#cdFree').textContent = cdText('free'); $('#cdWash').textContent = cdText('wash'); $('#cdPlay').textContent = cdText('play');
+    const p = App.d.pet, nap = p.nap && p.nap.until > Date.now();
+    $('#napLbl').textContent = p.asleep ? '깨우기' : '낮잠 재우기';
+    $('#napBtn span').textContent = p.asleep ? '🌞' : '💤';
+    $('#cdNap').textContent = p.asleep ? (nap ? `${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음` : '자는 중') : `기운 ${Math.round(p.energy)} · 분당 +4`;
   }
   setInterval(renderCooldowns, 5000);
 
@@ -47,6 +51,7 @@
     const b = e.target.closest('[data-care]'); if (!b) return;
     const k = b.dataset.care;
     if (k === 'game') return Game.open();
+    if (k === 'nap') return act(App.d.pet.asleep ? 'wake' : 'nap');
     act(k === 'free' ? 'feed' : k, k === 'free' ? 'free' : undefined);
   });
   $('#pet').addEventListener('click', (e) => {
@@ -56,6 +61,7 @@
     if (t.dataset.equip !== undefined) act('equip', t.dataset.equip || null);
   });
   ['pet', 'character', 'tab:pet'].forEach((n) => App.on(n, render));
+  App.on('pet', renderCooldowns);
   window.addEventListener('rig-ready', render);
 })();
 

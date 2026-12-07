@@ -9,7 +9,7 @@ const CHARS = require('./characters.js');
 const DATA_FILE = () => path.join(app.getPath('userData'), 'pet-data.json');
 const DEFAULT_SETTINGS = {
   scale: 4, speed: 1.5, walking: true, chatter: true, openAtLogin: false, followCursor: false,
-  sound: 'chime', volume: 0.6, sleepEnabled: true, sleepStart: '23:30', sleepEnd: '07:00',
+  sound: 'chime', volume: 0.6, sleepEnabled: true, sleepStart: '23:30', sleepEnd: '07:00', autoNap: true, napLow: 30,
   focusMin: 25, breakMin: 5, autoBreak: true, carryOver: true, defaultAlarm: 'strong', dayStart: '09:00', dayEnd: '21:00',
   calSource: 'both', gcal: { urls: [], category: 'work', status: null },
   widgets: { calendar: { on: false, onTop: false, opacity: 1, locked: false }, daily: { on: false, onTop: false, opacity: 1, locked: false } },
@@ -241,7 +241,38 @@ function isNight() {
   const t = S.hm(new Date()), a = data.settings.sleepStart, b = data.settings.sleepEnd;
   return a > b ? (t >= a || t < b) : (t >= a && t < b);
 }
-const shouldSleep = () => focus.state !== 'focus' && Date.now() > st.wokeUntil && (isNight() || data.pet.energy < 12);
+// ---- 낮잠: 기운이 빨리 차요 (분당 +4). 기운이 다 차거나 정한 시간이 지나면 저절로 깸 ----
+const NAP_RATE = 4;
+const napping = () => !!(data.pet.nap && Date.now() < data.pet.nap.until);
+function startNap(auto = false, minutes) {
+  const p = data.pet;
+  if (focus.state === 'focus') return { ok: false, msg: '집중하는 중이라 지금은 못 자요' };
+  if (st.alarmActive) return { ok: false, msg: '알람이 울리는 중이에요' };
+  if (p.energy >= 98 && !minutes) return { ok: false, msg: '기운이 넘쳐서 잠이 안 와! 💪' };
+  const need = Math.ceil((100 - p.energy) / NAP_RATE);
+  const min = Math.max(5, Math.min(40, minutes || need));
+  p.nap = { start: Date.now(), until: Date.now() + min * 60000, from: p.energy, auto };
+  st.wokeUntil = 0;
+  if (!busy()) st.mode = 'sleep';
+  say(auto ? `기운이 없어서… 잠깐 낮잠 잘게 💤\n(${min}분 뒤 일어날게)` : `낮잠 잘게~ ${min}분 뒤 깨워줄게 💤`, 4000);
+  pushPet(); refreshTray(); return { ok: true, minutes: min };
+}
+function endNap(silent) {
+  const p = data.pet; if (!p.nap) return;
+  const gained = Math.max(0, Math.round(p.energy - (p.nap.from || 0)));
+  p.nap = null;
+  if (!silent) { say(`낮잠 잘 잤다! 기운 +${gained} 🌞`, 3500); emote('✨', 3); act('proud', 2000); }
+  pushPet(); refreshTray();
+}
+const shouldSleep = () => focus.state !== 'focus' && (napping() || (Date.now() > st.wokeUntil && (isNight() || data.pet.energy < 12)));
+// 기운이 낮으면 알아서 낮잠 (설정에서 끌 수 있음)
+function maybeAutoNap() {
+  const s = data.settings, p = data.pet;
+  if (p.nap && !napping()) { st.mode = 'idle'; st.timer = 60; endNap(); return; }
+  if (!s.autoNap || napping() || st.mode === 'sleep' || busy() || st.alarmActive || focus.state === 'focus' || gameWin) return;
+  if (Date.now() < st.wokeUntil) return;
+  if (p.energy < (s.napLow || 30)) startNap(true);
+}
 
 function pickNext() {
   if (focus.state === 'focus') { st.mode = 'focus'; return; }
@@ -286,6 +317,7 @@ function tick() {
       break;
     case 'sleep':
       st.y = floor;
+      if (data.pet.nap && (!napping() || data.pet.energy >= 100)) { st.mode = 'idle'; st.timer = 60; endNap(); break; }
       if (!shouldSleep()) { st.mode = 'idle'; st.timer = 60; say('잘 잤다~ 🌞', 3000); }
       break;
     case 'focus':
@@ -310,7 +342,11 @@ function tick() {
   }
   if (st.mode !== 'drag') pet.setPosition(Math.round(st.x), Math.round(st.y));
   const sig = st.mode + st.dir;
-  if (sig !== st.sent) { st.sent = sig; toPet('pet:state', { mode: st.mode, dir: st.dir }); }
+  if (sig !== st.sent) {
+    st.sent = sig; toPet('pet:state', { mode: st.mode, dir: st.dir });
+    const asleep = st.mode === 'sleep';
+    if (asleep !== !!data.pet.asleep) { data.pet.asleep = asleep; broadcast('pet:data', data.pet); refreshTray(); }
+  }
 }
 
 // =============== 펫 상태 / 보상 ===============
@@ -319,7 +355,7 @@ function decay(minutes, rate = 1) {
   p.hunger = S.clamp(p.hunger - 0.3 * minutes * rate);
   p.fun = S.clamp(p.fun - (sleeping ? 0.08 : 0.35) * minutes * rate);
   p.clean = S.clamp(p.clean - 0.12 * minutes * rate);
-  p.energy = S.clamp(p.energy + (sleeping ? 1.2 : -0.2) * minutes * rate);
+  p.energy = S.clamp(p.energy + (sleeping ? (p.nap ? NAP_RATE : 1.2) : -0.2) * minutes * rate);
 }
 function pushPet() { saveData(); broadcast('pet:data', data.pet); }
 function grant(xp, coins) {
@@ -338,7 +374,7 @@ function cooldownLeft(key, last) { return Math.max(0, last + COOLDOWN[key] * 600
 function petAction(type, arg) {
   const p = data.pet, now = Date.now();
   const fail = (msg) => { say(msg, 2500); return { ok: false, msg }; };
-  if (st.mode === 'sleep' && !['wake', 'buy', 'equip', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; }
+  if (st.mode === 'sleep' && !['wake', 'nap', 'buy', 'equip', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true); }
   switch (type) {
     case 'feed': {
       let food;
@@ -379,8 +415,13 @@ function petAction(type, arg) {
       say(['헤헤 간지러워~', '기분 좋아 ❤️', '더 쓰다듬어줘!', '골골골…'][Math.floor(Math.random() * 4)], 2000);
       pushPet(); return { ok: true };
     }
-    case 'wake':
-      st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; say('으음… 깼어 🥱', 2500); act('dizzy', 1500); return { ok: true };
+    case 'wake': {
+      const wasNap = !!p.nap;
+      st.wokeUntil = now + 20 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true);
+      say(wasNap ? `으음… 깼어 🥱 기운 ${Math.round(p.energy)}` : '으음… 깼어 🥱', 2500); act('dizzy', 1500); pushPet(); refreshTray(); return { ok: true };
+    }
+    case 'nap':
+      return startNap(false, Number(arg) || 0);
     case 'gift': {
       if (!gift) return { ok: false };
       gift = null; toPet('pet:gift', false);
@@ -490,6 +531,18 @@ function checkReminders() {
       else lightAlarm(`지금: ${e.title}`, `${e.time} 일정 시간이에요!`);
     }
   }
+  let tdChanged = false;
+  for (const t of data.todos) {
+    if (!t.time || t.done || t.date !== today) continue;
+    const [hh, mm] = t.time.split(':').map(Number), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm).getTime(), key = `${today} ${t.time}`;
+    if (now >= at && now - at < 10 * 60000 && t.lastNotified !== key) {
+      t.lastNotified = key; tdChanged = true;
+      if (st.mode === 'sleep') { st.wokeUntil = Date.now() + 10 * 60000; endNap(true); st.mode = 'idle'; st.timer = 60; }
+      if (data.settings.defaultAlarm === 'strong') strongAlarm({ title: t.text, time: t.time, category: t.category });
+      else lightAlarm(`지금 할 시간: ${t.text}`, `${t.time}에 하기로 한 할 일이에요`);
+    }
+  }
+  if (tdChanged) { saveData(); broadcast('data:todos', data.todos); }
   const due = data.snoozes.filter((s) => Date.now() >= s.at);
   if (due.length) { data.snoozes = data.snoozes.filter((s) => Date.now() < s.at); changed = true; due.forEach((s) => strongAlarm({ title: s.title, time: s.time, category: s.category, snoozed: true })); }
   if (changed) { saveData(); broadcast('data:events', data.events); }
@@ -554,6 +607,8 @@ function buildMenu() {
     { label: '🍚 밥 주기', submenu: [{ label: '🥣 기본 밥 (무료)', click: () => petAction('feed', 'free') }, ...foods] },
     { label: '🛁 씻기기', click: () => petAction('wash') },
     { label: '🎾 놀아주기', click: () => petAction('play') },
+    st.mode === 'sleep' ? { label: `🌞 깨우기${p.nap ? ` (낮잠 ${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음)` : ''}`, click: () => petAction('wake') }
+      : { label: `💤 낮잠 재우기 (기운 ${Math.round(p.energy)})`, click: () => petAction('nap') },
     { label: '🐾 돌보기 · 상점', click: () => openPanel('pet') },
     { label: '🎮 바탕화면 미니게임', click: () => openGame() },
     { type: 'separator' },
@@ -681,6 +736,7 @@ app.whenReady().then(() => {
   setTimeout(syncGoogle, 4000); setInterval(syncGoogle, 15 * 60000);
   for (const k of ['calendar', 'daily']) if (widgetCfg(k).on) openWidget(k);
   tray = new Tray(makeTrayIcon()); tray.setToolTip('도트 펫 스케줄러'); tray.on('click', () => openPanel()); refreshTray();
+  if (data.pet.nap && !napping()) data.pet.nap = null; // 앱이 꺼진 사이 끝난 낮잠
   setInterval(tick, 33);
   // 감시: Win+D·화면 잠금·모니터 변경 뒤 캐릭터 창이 숨겨진 채 남지 않도록
   setInterval(() => {
@@ -694,7 +750,7 @@ app.whenReady().then(() => {
   screen.on('display-removed', () => { const wa = screen.getPrimaryDisplay().workArea; st.x = wa.x + wa.width * 0.6; resizePet(); });
   setInterval(focusTick, 1000);
   setInterval(checkReminders, 10000);
-  setInterval(() => { decay(1); data.pet.lastSeen = Date.now(); pushPet(); maybeGift(); dayCheck(); }, 60000);
+  setInterval(() => { decay(1); data.pet.lastSeen = Date.now(); pushPet(); maybeGift(); dayCheck(); maybeAutoNap(); }, 60000);
   setInterval(chatter, 4 * 60 * 1000);
   setTimeout(() => { checkReminders(); dayCheck(); }, 2000);
 });

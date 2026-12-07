@@ -82,6 +82,15 @@
   .pager{display:flex;justify-content:center;gap:6px;padding:4px 0 0}
   .pager i{width:6px;height:6px;border-radius:50%;background:var(--line);cursor:pointer}
   .pager i.on{background:var(--accent);width:16px;border-radius:3px}
+  .nap{display:flex;align-items:center;gap:8px;margin:0 4px 6px;padding:6px 8px 6px 10px;border-radius:10px;background:var(--bg2);font-size:12.5px}
+  .nap:empty{display:none}
+  .nap.zz{background:color-mix(in srgb,#6b7bd8 16%,var(--bg))}
+  .nap.low{background:color-mix(in srgb,var(--warn) 14%,var(--bg))}
+  .nap .eb{flex:1;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .nap .eb i{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden;max-width:90px}
+  .nap .eb i b{display:block;height:100%;border-radius:6px}
+  .nap button{border:none;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap}
+  .nap button.sub{background:var(--bg);color:var(--text2)}
   footer{display:flex;gap:6px;padding:6px 10px 10px}
   footer button{flex:1;border:none;border-radius:9px;padding:8px;font:inherit;font-weight:600;cursor:pointer}
   #full{background:var(--accent);color:#fff}
@@ -95,9 +104,10 @@
   <div class="viewport" id="vp">
     <div class="pages" id="pages">
       <div class="page" id="p0">
+        <div class="nap" id="nap"></div>
         <div class="prog"><i id="prog"></i></div>
         <ul id="list"></ul>
-        <div class="add"><input id="addIn" placeholder="+ 할 일 추가 (Enter)" maxlength="120"></div>
+        <div class="add"><input id="addIn" placeholder="+ 할 일 추가 · '3시 보고서'처럼 시간도 OK" maxlength="120"></div>
         <div id="dues"></div>
         <div id="evs"></div>
       </div>
@@ -115,5 +125,6 @@
 </div>
 <div class="tail"></div>
 <script src="shared.js"></script>
+<script src="parse.js"></script>
 <script src="quick.js"></script>
 </body></html>

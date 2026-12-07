@@ -193,7 +193,8 @@ label.check{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--tex
 .stats .stat .progress{flex:1;margin:0}
 .stats .stat b{width:28px;text-align:right;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .stats.compact .stat{margin:5px 0}
-.care{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.care{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.care button em{font-style:normal}
 .care button{display:flex;flex-direction:column;align-items:center;padding:12px 4px;gap:2px;font-weight:500}
 .care button span{font-size:22px}
 .care small{font-size:11px;opacity:.7;min-height:15px;font-weight:400}
@@ -307,3 +308,8 @@ body.cal-big #dayClose{display:block}
 .card-head #todayAddEvent{margin-left:8px}
 .chip .dueflag{font-style:normal;color:var(--warn);font-weight:800;margin-right:2px}
 .chip.done{text-decoration:line-through;opacity:.5}
+
+.todos .itm.tclk{cursor:pointer;border-radius:6px}
+.todos .itm.tclk:hover{background:var(--accent2)}
+.todos .tpick{display:flex;gap:4px;align-items:center;flex:none}
+.todos .tpick input{width:auto;padding:3px 6px;font:inherit;font-size:12.5px}

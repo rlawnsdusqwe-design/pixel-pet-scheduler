@@ -137,7 +137,7 @@ window.addEventListener('mouseup', () => {
     const n = clickCount; clickCount = 0;
     if (n >= 2) { api.quickClose(); return api.openPanel('today'); }
     if (giftEl.style.display === 'block') return api.action('gift');
-    if (mode === 'sleep') api.action('wake'); else api.hop();
+    if (mode !== 'sleep') api.hop();
     api.quickToggle();
   }, 260);
 });

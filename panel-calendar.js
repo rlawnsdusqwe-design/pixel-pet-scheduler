@@ -22,7 +22,7 @@ const Cal = (() => {
     if (t.gap) return '<span class="chip span gap">&nbsp;</span>';
     if (t.seg) return spanChip(t);
     const c = S.catOf(t.category).color;
-    return `<span class="chip ${t.done ? 'done' : ''}" data-td="${t.id}" title="${t.due ? '마감 ' + t.due.slice(5).replace('-', '/') + ' · ' : ''}${esc(t.text)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${t.due === t.date && !t.done ? '<i class="dueflag">⚑</i>' : ''}${esc(t.text)}</span>`;
+    return `<span class="chip ${t.done ? 'done' : ''}" data-td="${t.id}" title="${t.due ? '마감 ' + t.due.slice(5).replace('-', '/') + ' · ' : ''}${esc(t.text)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${t.due === t.date && !t.done ? '<i class="dueflag">⚑</i>' : ''}${t.time ? `<b>${t.time}</b>` : ''}${esc(t.text)}</span>`;
   }
   const isSpan = (t) => t.start && t.due && t.start < t.due;
   // 기간 할 일은 시작~끝 모든 칸에 이어진 막대로, 나머지는 해당 날짜에

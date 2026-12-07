@@ -16,7 +16,7 @@ function itemLI(it, td, ds, dday) {
     it.important && !it.done ? '<span class="tag warn">중요</span>' : '',
     it.due && !it.done ? `<span class="tag${it.due <= td ? ' warn' : ''}">${it.span ? `${md(it.start)}~${md(it.due)}` : it.due === td ? '오늘 마감' : '마감 ' + md(it.due)}</span>` : '',
   ].join('');
-  const tm = it.k === 'ev' ? `<span class="tm">${it.time || '종일'}</span>` : '';
+  const tm = it.k === 'ev' ? `<span class="tm">${it.time || '종일'}</span>` : it.time ? `<span class="tm">${it.time}</span>` : '';
   return `<li data-k="${it.k}" data-id="${it.id}" data-d="${ds}" class="${it.done ? 'done' : ''} ${justDone === it.id ? 'pop' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}"><span class="ck">✓</span>${tm}<div class="t">${esc(it.title)}${tags ? `<div class="meta">${tags}</div>` : ''}</div></li>`;
 }
 // 다가오는 항목(2주): 할 일 + 반복 아닌 일정, 방금 끝낸 건 잠깐 남김
@@ -30,7 +30,24 @@ function upcoming(td) {
 }
 const justDoneAt = {};
 
+function renderNap() {
+  const p = D.pet; if (!p) { $('#nap').innerHTML = ''; return; }
+  const e = Math.round(p.energy), col = e < 30 ? '#e2504c' : e < 60 ? '#e3a04a' : '#3cc28d';
+  const bar = `<span class="eb">⚡ 기운 <i><b style="width:${e}%;background:${col}"></b></i> ${e}</span>`;
+  const nap = p.nap && p.nap.until > Date.now();
+  const el = $('#nap');
+  el.className = 'nap' + (p.asleep ? ' zz' : e < 40 ? ' low' : '');
+  if (p.asleep) el.innerHTML = `<span class="eb">💤 ${nap ? `낮잠 ${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음` : '자는 중'} · ⚡${e}</span><button class="sub" data-nap="wake">🌞 깨우기</button>`;
+  else el.innerHTML = `${bar}<button data-nap="nap" title="기운이 분당 4씩 차요">💤 낮잠</button>`;
+}
+$('#nap').addEventListener('click', async (e) => {
+  const k = e.target.dataset.nap; if (!k) return;
+  const r = await api.action(k === 'wake' ? 'wake' : 'nap');
+  D = await api.getData(); render();
+  if (r && r.ok && k === 'nap') setTimeout(() => api.quickClose(), 900);
+});
 function renderTodo() {
+  renderNap();
   const now = new Date(), td = S.ymd(now);
   const list = S.dayItems(D, td), done = list.filter((t) => t.done).length;
   $('#cnt').textContent = page === 0 && list.length ? `${done}/${list.length}` : '';
@@ -145,7 +162,15 @@ $('#addIn').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.isComposing) return;
   const text = e.target.value.trim(); if (!text) return;
   e.target.value = '';
-  D.todos.push({ id: S.uid(), text, date: S.ymd(new Date()), done: false, order: Date.now() });
+  let p = null; try { p = window.SmartParse && (SmartParse.parse(text) || [])[0]; } catch {}
+  const t = { id: S.uid(), text, date: S.ymd(new Date()), done: false, order: Date.now() };
+  if (p) {
+    if (p.time || p.date || p.due) t.text = p.title || text;
+    if (p.time) t.time = p.time;
+    if (p.date) t.date = p.date; else if (p.due) { t.date = p.due; t.due = p.due; }
+    if (p.catBy) t.category = p.category; if (p.important) t.important = true;
+  }
+  D.todos.push(t);
   api.saveTodos(D.todos).then((v) => { D.todos = v; render(); });
 });
 $('#close').onclick = () => api.quickClose();
@@ -161,6 +186,7 @@ api.onTodos((v) => { D.todos = v; render(); });
 api.onEvents((v) => { D.events = v; render(); });
 api.onGEvents((v) => { D.gEvents = v; render(); });
 api.onSettings((v) => { D.settings = v; render(); });
+if (api.onPet) api.onPet((p) => { D.pet = p; if (page === 0) renderNap(); });
 api.onQuickShow(({ tail }) => {
   document.documentElement.style.setProperty('--tail', tail + 'px');
   sel = S.ymd(new Date()); cursor = new Date();
