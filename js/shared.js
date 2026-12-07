@@ -106,7 +106,7 @@
   function dayItems(d, ds) {
     const evs = eventsOn(visibleEvents(d), ds).map((e) => ({ k: 'ev', id: e.id, title: e.title, time: e.time || '', dur: e.dur, done: e.isDone, category: e.category,
       repeat: e.repeat, google: !!e.google, auto: !!e.auto, ref: e }));
-    const tds = (d.todos || []).filter((t) => t.date === ds).map((t) => ({ k: 'td', id: t.id, title: t.text, time: '', done: !!t.done, category: t.category,
+    const tds = (d.todos || []).filter((t) => t.date === ds).map((t) => ({ k: 'td', id: t.id, title: t.text, time: t.time || '', done: !!t.done, category: t.category,
       due: t.due, start: t.start, span: isSpanTodo(t), important: t.important, carried: t.carried, note: t.note, order: t.order || 0, ref: t }));
     const rank = (x) => (x.time ? 0 : x.k === 'ev' ? 1 : 2);
     return [...evs, ...tds].sort((a, b) => (a.done - b.done) || (rank(a) - rank(b)) || (a.time || '').localeCompare(b.time || '') || (b.important ? 1 : 0) - (a.important ? 1 : 0) || (a.order || 0) - (b.order || 0));
