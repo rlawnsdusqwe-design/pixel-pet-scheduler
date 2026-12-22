@@ -1,5 +1,5 @@
 {
-  "version": 5.2,
+  "version": 6.1,
   "tiers": {
     "high": {
       "fps": 24,
@@ -116,6 +116,272 @@
             "count": 36
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_idle.webp",
+            "x": 102,
+            "y": 22,
+            "w": 86,
+            "h": 32,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_bud_idle.webp",
+            "x": 51,
+            "y": 11,
+            "w": 43,
+            "h": 16,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_idle.webp",
+            "x": 94,
+            "y": 18,
+            "w": 100,
+            "h": 46,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_berry_idle.webp",
+            "x": 47,
+            "y": 9,
+            "w": 50,
+            "h": 23,
+            "count": 36,
+            "cols": 5,
+            "rows": 8
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_idle.webp",
+            "x": 96,
+            "y": 18,
+            "w": 100,
+            "h": 46,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_regent_idle.webp",
+            "x": 48,
+            "y": 9,
+            "w": 50,
+            "h": 23,
+            "count": 36,
+            "cols": 5,
+            "rows": 8
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_idle.webp",
+            "x": 84,
+            "y": 28,
+            "w": 120,
+            "h": 42,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_skipper_idle.webp",
+            "x": 42,
+            "y": 14,
+            "w": 60,
+            "h": 21,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_idle.webp",
+            "x": 62,
+            "y": 86,
+            "w": 152,
+            "h": 58,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_round_idle.webp",
+            "x": 31,
+            "y": 43,
+            "w": 76,
+            "h": 29,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_idle.webp",
+            "x": 100,
+            "y": 170,
+            "w": 88,
+            "h": 28,
+            "count": 72,
+            "cols": 5,
+            "rows": 15
+          },
+          "eco": {
+            "file": "eco/l6_bow_idle.webp",
+            "x": 50,
+            "y": 85,
+            "w": 44,
+            "h": 14,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_idle.webp",
+            "x": 98,
+            "y": 178,
+            "w": 90,
+            "h": 36,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_luna_idle.webp",
+            "x": 49,
+            "y": 89,
+            "w": 45,
+            "h": 18,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_idle.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 88,
+            "count": 72,
+            "cols": 8,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_baker_idle.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 44,
+            "count": 36,
+            "cols": 6,
+            "rows": 6
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_idle.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 88,
+            "count": 72,
+            "cols": 8,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_parcel_idle.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 44,
+            "count": 36,
+            "cols": 6,
+            "rows": 6
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_idle.webp",
+            "x": 92,
+            "y": 156,
+            "w": 114,
+            "h": 88,
+            "count": 72,
+            "cols": 8,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_suit_idle.webp",
+            "x": 46,
+            "y": 78,
+            "w": 57,
+            "h": 44,
+            "count": 36,
+            "cols": 6,
+            "rows": 6
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_idle.webp",
+            "x": 82,
+            "y": 14,
+            "w": 124,
+            "h": 54,
+            "count": 72,
+            "cols": 6,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_astro_idle.webp",
+            "x": 41,
+            "y": 7,
+            "w": 62,
+            "h": 27,
+            "count": 36,
+            "cols": 4,
+            "rows": 9
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_idle.webp",
+            "x": 92,
+            "y": 156,
+            "w": 114,
+            "h": 88,
+            "count": 72,
+            "cols": 8,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_idle.webp",
+            "x": 46,
+            "y": 78,
+            "w": 57,
+            "h": 44,
+            "count": 36,
+            "cols": 6,
+            "rows": 6
+          }
+        }
       }
     },
     "joy": {
@@ -189,6 +455,272 @@
             "cols": 4,
             "rows": 6,
             "count": 21
+          }
+        }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_joy.webp",
+            "x": 92,
+            "y": 16,
+            "w": 100,
+            "h": 38,
+            "count": 42,
+            "cols": 4,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_bud_joy.webp",
+            "x": 46,
+            "y": 8,
+            "w": 50,
+            "h": 19,
+            "count": 21,
+            "cols": 3,
+            "rows": 7
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_joy.webp",
+            "x": 84,
+            "y": 16,
+            "w": 114,
+            "h": 52,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_berry_joy.webp",
+            "x": 42,
+            "y": 8,
+            "w": 57,
+            "h": 26,
+            "count": 21,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_joy.webp",
+            "x": 82,
+            "y": 14,
+            "w": 118,
+            "h": 52,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_regent_joy.webp",
+            "x": 41,
+            "y": 7,
+            "w": 59,
+            "h": 26,
+            "count": 21,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_joy.webp",
+            "x": 76,
+            "y": 24,
+            "w": 130,
+            "h": 50,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_skipper_joy.webp",
+            "x": 38,
+            "y": 12,
+            "w": 65,
+            "h": 25,
+            "count": 21,
+            "cols": 3,
+            "rows": 7
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_joy.webp",
+            "x": 58,
+            "y": 72,
+            "w": 158,
+            "h": 74,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_round_joy.webp",
+            "x": 29,
+            "y": 36,
+            "w": 79,
+            "h": 37,
+            "count": 21,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_joy.webp",
+            "x": 96,
+            "y": 162,
+            "w": 106,
+            "h": 36,
+            "count": 42,
+            "cols": 4,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_bow_joy.webp",
+            "x": 48,
+            "y": 81,
+            "w": 53,
+            "h": 18,
+            "count": 21,
+            "cols": 3,
+            "rows": 7
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_joy.webp",
+            "x": 94,
+            "y": 162,
+            "w": 108,
+            "h": 54,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_luna_joy.webp",
+            "x": 47,
+            "y": 81,
+            "w": 54,
+            "h": 27,
+            "count": 21,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_joy.webp",
+            "x": 88,
+            "y": 146,
+            "w": 120,
+            "h": 96,
+            "count": 42,
+            "cols": 6,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_baker_joy.webp",
+            "x": 44,
+            "y": 73,
+            "w": 60,
+            "h": 48,
+            "count": 21,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_joy.webp",
+            "x": 92,
+            "y": 144,
+            "w": 114,
+            "h": 98,
+            "count": 42,
+            "cols": 7,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_parcel_joy.webp",
+            "x": 46,
+            "y": 72,
+            "w": 57,
+            "h": 49,
+            "count": 21,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_joy.webp",
+            "x": 90,
+            "y": 148,
+            "w": 116,
+            "h": 96,
+            "count": 42,
+            "cols": 6,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suit_joy.webp",
+            "x": 45,
+            "y": 74,
+            "w": 58,
+            "h": 48,
+            "count": 21,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_joy.webp",
+            "x": 72,
+            "y": 10,
+            "w": 138,
+            "h": 60,
+            "count": 42,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_astro_joy.webp",
+            "x": 36,
+            "y": 5,
+            "w": 69,
+            "h": 30,
+            "count": 21,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_joy.webp",
+            "x": 90,
+            "y": 148,
+            "w": 116,
+            "h": 96,
+            "count": 42,
+            "cols": 6,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_joy.webp",
+            "x": 45,
+            "y": 74,
+            "w": 58,
+            "h": 48,
+            "count": 21,
+            "cols": 5,
+            "rows": 5
           }
         }
       }
@@ -266,6 +798,272 @@
             "count": 22
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_annoyed.webp",
+            "x": 82,
+            "y": 22,
+            "w": 112,
+            "h": 36,
+            "count": 44,
+            "cols": 4,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_bud_annoyed.webp",
+            "x": 41,
+            "y": 11,
+            "w": 56,
+            "h": 18,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_annoyed.webp",
+            "x": 76,
+            "y": 18,
+            "w": 122,
+            "h": 52,
+            "count": 44,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_berry_annoyed.webp",
+            "x": 38,
+            "y": 9,
+            "w": 61,
+            "h": 26,
+            "count": 22,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_annoyed.webp",
+            "x": 70,
+            "y": 18,
+            "w": 132,
+            "h": 50,
+            "count": 44,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_regent_annoyed.webp",
+            "x": 35,
+            "y": 9,
+            "w": 66,
+            "h": 25,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_annoyed.webp",
+            "x": 66,
+            "y": 28,
+            "w": 142,
+            "h": 50,
+            "count": 44,
+            "cols": 4,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_skipper_annoyed.webp",
+            "x": 33,
+            "y": 14,
+            "w": 71,
+            "h": 25,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_annoyed.webp",
+            "x": 48,
+            "y": 86,
+            "w": 170,
+            "h": 68,
+            "count": 44,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_round_annoyed.webp",
+            "x": 24,
+            "y": 43,
+            "w": 85,
+            "h": 34,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_annoyed.webp",
+            "x": 92,
+            "y": 166,
+            "w": 106,
+            "h": 32,
+            "count": 44,
+            "cols": 4,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_bow_annoyed.webp",
+            "x": 46,
+            "y": 83,
+            "w": 53,
+            "h": 16,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_annoyed.webp",
+            "x": 90,
+            "y": 160,
+            "w": 110,
+            "h": 54,
+            "count": 44,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_luna_annoyed.webp",
+            "x": 45,
+            "y": 80,
+            "w": 55,
+            "h": 27,
+            "count": 22,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_annoyed.webp",
+            "x": 92,
+            "y": 152,
+            "w": 116,
+            "h": 90,
+            "count": 44,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_baker_annoyed.webp",
+            "x": 46,
+            "y": 76,
+            "w": 58,
+            "h": 45,
+            "count": 22,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_annoyed.webp",
+            "x": 92,
+            "y": 150,
+            "w": 114,
+            "h": 92,
+            "count": 44,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_parcel_annoyed.webp",
+            "x": 46,
+            "y": 75,
+            "w": 57,
+            "h": 46,
+            "count": 22,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_annoyed.webp",
+            "x": 92,
+            "y": 156,
+            "w": 114,
+            "h": 88,
+            "count": 44,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suit_annoyed.webp",
+            "x": 46,
+            "y": 78,
+            "w": 57,
+            "h": 44,
+            "count": 22,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_annoyed.webp",
+            "x": 64,
+            "y": 14,
+            "w": 146,
+            "h": 58,
+            "count": 44,
+            "cols": 5,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_astro_annoyed.webp",
+            "x": 32,
+            "y": 7,
+            "w": 73,
+            "h": 29,
+            "count": 22,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_annoyed.webp",
+            "x": 92,
+            "y": 156,
+            "w": 114,
+            "h": 88,
+            "count": 44,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_annoyed.webp",
+            "x": 46,
+            "y": 78,
+            "w": 57,
+            "h": 44,
+            "count": 22,
+            "cols": 5,
+            "rows": 5
+          }
+        }
       }
     },
     "surprise": {
@@ -339,6 +1137,272 @@
             "cols": 3,
             "rows": 6,
             "count": 16
+          }
+        }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_surprise.webp",
+            "x": 106,
+            "y": 20,
+            "w": 86,
+            "h": 34,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_bud_surprise.webp",
+            "x": 53,
+            "y": 10,
+            "w": 43,
+            "h": 17,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_surprise.webp",
+            "x": 96,
+            "y": 18,
+            "w": 102,
+            "h": 50,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_berry_surprise.webp",
+            "x": 48,
+            "y": 9,
+            "w": 51,
+            "h": 25,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_surprise.webp",
+            "x": 96,
+            "y": 16,
+            "w": 104,
+            "h": 50,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_regent_surprise.webp",
+            "x": 48,
+            "y": 8,
+            "w": 52,
+            "h": 25,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_surprise.webp",
+            "x": 88,
+            "y": 26,
+            "w": 118,
+            "h": 48,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_skipper_surprise.webp",
+            "x": 44,
+            "y": 13,
+            "w": 59,
+            "h": 24,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_surprise.webp",
+            "x": 62,
+            "y": 66,
+            "w": 154,
+            "h": 82,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_round_surprise.webp",
+            "x": 31,
+            "y": 33,
+            "w": 77,
+            "h": 41,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_surprise.webp",
+            "x": 96,
+            "y": 160,
+            "w": 106,
+            "h": 40,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_bow_surprise.webp",
+            "x": 48,
+            "y": 80,
+            "w": 53,
+            "h": 20,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_surprise.webp",
+            "x": 96,
+            "y": 168,
+            "w": 106,
+            "h": 48,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_luna_surprise.webp",
+            "x": 48,
+            "y": 84,
+            "w": 53,
+            "h": 24,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_surprise.webp",
+            "x": 88,
+            "y": 148,
+            "w": 122,
+            "h": 94,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_baker_surprise.webp",
+            "x": 44,
+            "y": 74,
+            "w": 61,
+            "h": 47,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_surprise.webp",
+            "x": 92,
+            "y": 144,
+            "w": 114,
+            "h": 98,
+            "count": 32,
+            "cols": 6,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_parcel_surprise.webp",
+            "x": 46,
+            "y": 72,
+            "w": 57,
+            "h": 49,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_surprise.webp",
+            "x": 90,
+            "y": 150,
+            "w": 116,
+            "h": 94,
+            "count": 32,
+            "cols": 6,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_suit_surprise.webp",
+            "x": 45,
+            "y": 75,
+            "w": 58,
+            "h": 47,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_surprise.webp",
+            "x": 84,
+            "y": 12,
+            "w": 124,
+            "h": 58,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_astro_surprise.webp",
+            "x": 42,
+            "y": 6,
+            "w": 62,
+            "h": 29,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_surprise.webp",
+            "x": 90,
+            "y": 150,
+            "w": 116,
+            "h": 94,
+            "count": 32,
+            "cols": 6,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_surprise.webp",
+            "x": 45,
+            "y": 75,
+            "w": 58,
+            "h": 47,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
           }
         }
       }
@@ -416,6 +1480,272 @@
             "count": 30
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_sleepy.webp",
+            "x": 134,
+            "y": 22,
+            "w": 76,
+            "h": 48,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_bud_sleepy.webp",
+            "x": 67,
+            "y": 11,
+            "w": 38,
+            "h": 24,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_sleepy.webp",
+            "x": 120,
+            "y": 18,
+            "w": 92,
+            "h": 70,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_berry_sleepy.webp",
+            "x": 60,
+            "y": 9,
+            "w": 46,
+            "h": 35,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_sleepy.webp",
+            "x": 124,
+            "y": 18,
+            "w": 92,
+            "h": 70,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_regent_sleepy.webp",
+            "x": 62,
+            "y": 9,
+            "w": 46,
+            "h": 35,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_sleepy.webp",
+            "x": 114,
+            "y": 28,
+            "w": 106,
+            "h": 76,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_skipper_sleepy.webp",
+            "x": 57,
+            "y": 14,
+            "w": 53,
+            "h": 38,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_sleepy.webp",
+            "x": 74,
+            "y": 76,
+            "w": 148,
+            "h": 100,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_round_sleepy.webp",
+            "x": 37,
+            "y": 38,
+            "w": 74,
+            "h": 50,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_sleepy.webp",
+            "x": 100,
+            "y": 170,
+            "w": 88,
+            "h": 36,
+            "count": 60,
+            "cols": 5,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_bow_sleepy.webp",
+            "x": 50,
+            "y": 85,
+            "w": 44,
+            "h": 18,
+            "count": 30,
+            "cols": 4,
+            "rows": 8
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_sleepy.webp",
+            "x": 98,
+            "y": 178,
+            "w": 90,
+            "h": 44,
+            "count": 60,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_luna_sleepy.webp",
+            "x": 49,
+            "y": 89,
+            "w": 45,
+            "h": 22,
+            "count": 30,
+            "cols": 4,
+            "rows": 8
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_sleepy.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 94,
+            "count": 60,
+            "cols": 8,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_baker_sleepy.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 47,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_sleepy.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 96,
+            "count": 60,
+            "cols": 8,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_parcel_sleepy.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 48,
+            "count": 30,
+            "cols": 6,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_sleepy.webp",
+            "x": 90,
+            "y": 156,
+            "w": 116,
+            "h": 94,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_suit_sleepy.webp",
+            "x": 45,
+            "y": 78,
+            "w": 58,
+            "h": 47,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_sleepy.webp",
+            "x": 108,
+            "y": 14,
+            "w": 114,
+            "h": 82,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_astro_sleepy.webp",
+            "x": 54,
+            "y": 7,
+            "w": 57,
+            "h": 41,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_sleepy.webp",
+            "x": 90,
+            "y": 156,
+            "w": 116,
+            "h": 94,
+            "count": 60,
+            "cols": 7,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_sleepy.webp",
+            "x": 45,
+            "y": 78,
+            "w": 58,
+            "h": 47,
+            "count": 30,
+            "cols": 5,
+            "rows": 6
+          }
+        }
       }
     },
     "curious": {
@@ -489,6 +1819,272 @@
             "cols": 4,
             "rows": 6,
             "count": 23
+          }
+        }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_curious.webp",
+            "x": 54,
+            "y": 22,
+            "w": 152,
+            "h": 48,
+            "count": 46,
+            "cols": 4,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_bud_curious.webp",
+            "x": 27,
+            "y": 11,
+            "w": 76,
+            "h": 24,
+            "count": 23,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_curious.webp",
+            "x": 52,
+            "y": 18,
+            "w": 156,
+            "h": 70,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_berry_curious.webp",
+            "x": 26,
+            "y": 9,
+            "w": 78,
+            "h": 35,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_curious.webp",
+            "x": 44,
+            "y": 18,
+            "w": 170,
+            "h": 68,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_regent_curious.webp",
+            "x": 22,
+            "y": 9,
+            "w": 85,
+            "h": 34,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_curious.webp",
+            "x": 42,
+            "y": 26,
+            "w": 176,
+            "h": 68,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_skipper_curious.webp",
+            "x": 21,
+            "y": 13,
+            "w": 88,
+            "h": 34,
+            "count": 23,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_curious.webp",
+            "x": 48,
+            "y": 78,
+            "w": 172,
+            "h": 84,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_round_curious.webp",
+            "x": 24,
+            "y": 39,
+            "w": 86,
+            "h": 42,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_curious.webp",
+            "x": 96,
+            "y": 170,
+            "w": 92,
+            "h": 34,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_bow_curious.webp",
+            "x": 48,
+            "y": 85,
+            "w": 46,
+            "h": 17,
+            "count": 23,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_curious.webp",
+            "x": 98,
+            "y": 156,
+            "w": 92,
+            "h": 64,
+            "count": 46,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_luna_curious.webp",
+            "x": 49,
+            "y": 78,
+            "w": 46,
+            "h": 32,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_curious.webp",
+            "x": 90,
+            "y": 152,
+            "w": 116,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_baker_curious.webp",
+            "x": 45,
+            "y": 76,
+            "w": 58,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_curious.webp",
+            "x": 90,
+            "y": 148,
+            "w": 116,
+            "h": 98,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_parcel_curious.webp",
+            "x": 45,
+            "y": 74,
+            "w": 58,
+            "h": 49,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_curious.webp",
+            "x": 90,
+            "y": 154,
+            "w": 116,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suit_curious.webp",
+            "x": 45,
+            "y": 77,
+            "w": 58,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_curious.webp",
+            "x": 42,
+            "y": 12,
+            "w": 176,
+            "h": 82,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_astro_curious.webp",
+            "x": 21,
+            "y": 6,
+            "w": 88,
+            "h": 41,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_curious.webp",
+            "x": 90,
+            "y": 154,
+            "w": 116,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_curious.webp",
+            "x": 45,
+            "y": 77,
+            "w": 58,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
           }
         }
       }
@@ -566,6 +2162,272 @@
             "count": 23
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_proud.webp",
+            "x": 124,
+            "y": 22,
+            "w": 68,
+            "h": 32,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_bud_proud.webp",
+            "x": 62,
+            "y": 11,
+            "w": 34,
+            "h": 16,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_proud.webp",
+            "x": 110,
+            "y": 18,
+            "w": 88,
+            "h": 48,
+            "count": 46,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_berry_proud.webp",
+            "x": 55,
+            "y": 9,
+            "w": 44,
+            "h": 24,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_proud.webp",
+            "x": 114,
+            "y": 16,
+            "w": 86,
+            "h": 50,
+            "count": 46,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_regent_proud.webp",
+            "x": 57,
+            "y": 8,
+            "w": 43,
+            "h": 25,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_proud.webp",
+            "x": 104,
+            "y": 24,
+            "w": 102,
+            "h": 48,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_skipper_proud.webp",
+            "x": 52,
+            "y": 12,
+            "w": 51,
+            "h": 24,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_proud.webp",
+            "x": 74,
+            "y": 62,
+            "w": 152,
+            "h": 84,
+            "count": 46,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_round_proud.webp",
+            "x": 37,
+            "y": 31,
+            "w": 76,
+            "h": 42,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_proud.webp",
+            "x": 96,
+            "y": 162,
+            "w": 100,
+            "h": 38,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_bow_proud.webp",
+            "x": 48,
+            "y": 81,
+            "w": 50,
+            "h": 19,
+            "count": 23,
+            "cols": 3,
+            "rows": 8
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_proud.webp",
+            "x": 94,
+            "y": 170,
+            "w": 100,
+            "h": 46,
+            "count": 46,
+            "cols": 5,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_luna_proud.webp",
+            "x": 47,
+            "y": 85,
+            "w": 50,
+            "h": 23,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_proud.webp",
+            "x": 92,
+            "y": 148,
+            "w": 114,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_baker_proud.webp",
+            "x": 46,
+            "y": 74,
+            "w": 57,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_proud.webp",
+            "x": 92,
+            "y": 146,
+            "w": 114,
+            "h": 96,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_parcel_proud.webp",
+            "x": 46,
+            "y": 73,
+            "w": 57,
+            "h": 48,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_proud.webp",
+            "x": 92,
+            "y": 150,
+            "w": 114,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suit_proud.webp",
+            "x": 46,
+            "y": 75,
+            "w": 57,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_proud.webp",
+            "x": 102,
+            "y": 12,
+            "w": 108,
+            "h": 60,
+            "count": 46,
+            "cols": 6,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_astro_proud.webp",
+            "x": 51,
+            "y": 6,
+            "w": 54,
+            "h": 30,
+            "count": 23,
+            "cols": 4,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_proud.webp",
+            "x": 92,
+            "y": 150,
+            "w": 114,
+            "h": 94,
+            "count": 46,
+            "cols": 7,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_proud.webp",
+            "x": 46,
+            "y": 75,
+            "w": 57,
+            "h": 47,
+            "count": 23,
+            "cols": 5,
+            "rows": 5
+          }
+        }
       }
     },
     "sad": {
@@ -639,6 +2501,272 @@
             "cols": 4,
             "rows": 7,
             "count": 28
+          }
+        }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_sad.webp",
+            "x": 104,
+            "y": 22,
+            "w": 88,
+            "h": 40,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_bud_sad.webp",
+            "x": 52,
+            "y": 11,
+            "w": 44,
+            "h": 20,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_sad.webp",
+            "x": 94,
+            "y": 18,
+            "w": 102,
+            "h": 58,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_berry_sad.webp",
+            "x": 47,
+            "y": 9,
+            "w": 51,
+            "h": 29,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_sad.webp",
+            "x": 96,
+            "y": 18,
+            "w": 104,
+            "h": 58,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_regent_sad.webp",
+            "x": 48,
+            "y": 9,
+            "w": 52,
+            "h": 29,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_sad.webp",
+            "x": 86,
+            "y": 28,
+            "w": 120,
+            "h": 60,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_skipper_sad.webp",
+            "x": 43,
+            "y": 14,
+            "w": 60,
+            "h": 30,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_sad.webp",
+            "x": 62,
+            "y": 84,
+            "w": 154,
+            "h": 78,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_round_sad.webp",
+            "x": 31,
+            "y": 42,
+            "w": 77,
+            "h": 39,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_sad.webp",
+            "x": 98,
+            "y": 170,
+            "w": 94,
+            "h": 36,
+            "count": 56,
+            "cols": 5,
+            "rows": 12
+          },
+          "eco": {
+            "file": "eco/l6_bow_sad.webp",
+            "x": 49,
+            "y": 85,
+            "w": 47,
+            "h": 18,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_sad.webp",
+            "x": 98,
+            "y": 178,
+            "w": 90,
+            "h": 44,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_luna_sad.webp",
+            "x": 49,
+            "y": 89,
+            "w": 45,
+            "h": 22,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_sad.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 94,
+            "count": 56,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_baker_sad.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 47,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_sad.webp",
+            "x": 92,
+            "y": 154,
+            "w": 114,
+            "h": 94,
+            "count": 56,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_parcel_sad.webp",
+            "x": 46,
+            "y": 77,
+            "w": 57,
+            "h": 47,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_sad.webp",
+            "x": 90,
+            "y": 156,
+            "w": 116,
+            "h": 94,
+            "count": 56,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suit_sad.webp",
+            "x": 45,
+            "y": 78,
+            "w": 58,
+            "h": 47,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_sad.webp",
+            "x": 82,
+            "y": 14,
+            "w": 126,
+            "h": 66,
+            "count": 56,
+            "cols": 6,
+            "rows": 10
+          },
+          "eco": {
+            "file": "eco/l6_astro_sad.webp",
+            "x": 41,
+            "y": 7,
+            "w": 63,
+            "h": 33,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_sad.webp",
+            "x": 90,
+            "y": 156,
+            "w": 116,
+            "h": 94,
+            "count": 56,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_sad.webp",
+            "x": 45,
+            "y": 78,
+            "w": 58,
+            "h": 47,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
           }
         }
       }
@@ -738,6 +2866,272 @@
             "count": 16
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_pull.webp",
+            "x": 84,
+            "y": 20,
+            "w": 60,
+            "h": 36,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_bud_pull.webp",
+            "x": 42,
+            "y": 10,
+            "w": 30,
+            "h": 18,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_pull.webp",
+            "x": 72,
+            "y": 18,
+            "w": 92,
+            "h": 52,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_berry_pull.webp",
+            "x": 36,
+            "y": 9,
+            "w": 46,
+            "h": 26,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_pull.webp",
+            "x": 68,
+            "y": 16,
+            "w": 94,
+            "h": 54,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_regent_pull.webp",
+            "x": 34,
+            "y": 8,
+            "w": 47,
+            "h": 27,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_pull.webp",
+            "x": 52,
+            "y": 26,
+            "w": 118,
+            "h": 54,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_skipper_pull.webp",
+            "x": 26,
+            "y": 13,
+            "w": 59,
+            "h": 27,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_pull.webp",
+            "x": 36,
+            "y": 92,
+            "w": 116,
+            "h": 64,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_round_pull.webp",
+            "x": 18,
+            "y": 46,
+            "w": 58,
+            "h": 32,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_pull.webp",
+            "x": 80,
+            "y": 164,
+            "w": 78,
+            "h": 38,
+            "count": 32,
+            "cols": 4,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_bow_pull.webp",
+            "x": 40,
+            "y": 82,
+            "w": 39,
+            "h": 19,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_pull.webp",
+            "x": 86,
+            "y": 172,
+            "w": 76,
+            "h": 46,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_luna_pull.webp",
+            "x": 43,
+            "y": 86,
+            "w": 38,
+            "h": 23,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_pull.webp",
+            "x": 88,
+            "y": 156,
+            "w": 118,
+            "h": 90,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_baker_pull.webp",
+            "x": 44,
+            "y": 78,
+            "w": 59,
+            "h": 45,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_pull.webp",
+            "x": 84,
+            "y": 154,
+            "w": 122,
+            "h": 92,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_parcel_pull.webp",
+            "x": 42,
+            "y": 77,
+            "w": 61,
+            "h": 46,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_pull.webp",
+            "x": 84,
+            "y": 156,
+            "w": 120,
+            "h": 92,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suit_pull.webp",
+            "x": 42,
+            "y": 78,
+            "w": 60,
+            "h": 46,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_pull.webp",
+            "x": 62,
+            "y": 12,
+            "w": 112,
+            "h": 62,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_astro_pull.webp",
+            "x": 31,
+            "y": 6,
+            "w": 56,
+            "h": 31,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_pull.webp",
+            "x": 84,
+            "y": 156,
+            "w": 120,
+            "h": 92,
+            "count": 32,
+            "cols": 5,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_pull.webp",
+            "x": 42,
+            "y": 78,
+            "w": 60,
+            "h": 46,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          }
+        }
       }
     },
     "grab": {
@@ -835,6 +3229,272 @@
             "count": 8
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_grab.webp",
+            "x": 98,
+            "y": 22,
+            "w": 90,
+            "h": 34,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_bud_grab.webp",
+            "x": 49,
+            "y": 11,
+            "w": 45,
+            "h": 17,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_grab.webp",
+            "x": 82,
+            "y": 18,
+            "w": 112,
+            "h": 50,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_berry_grab.webp",
+            "x": 41,
+            "y": 9,
+            "w": 56,
+            "h": 25,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_grab.webp",
+            "x": 80,
+            "y": 18,
+            "w": 116,
+            "h": 48,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_regent_grab.webp",
+            "x": 40,
+            "y": 9,
+            "w": 58,
+            "h": 24,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_grab.webp",
+            "x": 62,
+            "y": 28,
+            "w": 142,
+            "h": 48,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_skipper_grab.webp",
+            "x": 31,
+            "y": 14,
+            "w": 71,
+            "h": 24,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_grab.webp",
+            "x": 42,
+            "y": 86,
+            "w": 172,
+            "h": 66,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_round_grab.webp",
+            "x": 21,
+            "y": 43,
+            "w": 86,
+            "h": 33,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_grab.webp",
+            "x": 82,
+            "y": 170,
+            "w": 106,
+            "h": 32,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_bow_grab.webp",
+            "x": 41,
+            "y": 85,
+            "w": 53,
+            "h": 16,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_grab.webp",
+            "x": 88,
+            "y": 178,
+            "w": 100,
+            "h": 40,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_luna_grab.webp",
+            "x": 44,
+            "y": 89,
+            "w": 50,
+            "h": 20,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_grab.webp",
+            "x": 88,
+            "y": 156,
+            "w": 118,
+            "h": 90,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_baker_grab.webp",
+            "x": 44,
+            "y": 78,
+            "w": 59,
+            "h": 45,
+            "count": 8,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_grab.webp",
+            "x": 86,
+            "y": 154,
+            "w": 120,
+            "h": 92,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_parcel_grab.webp",
+            "x": 43,
+            "y": 77,
+            "w": 60,
+            "h": 46,
+            "count": 8,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_grab.webp",
+            "x": 88,
+            "y": 156,
+            "w": 118,
+            "h": 92,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_suit_grab.webp",
+            "x": 44,
+            "y": 78,
+            "w": 59,
+            "h": 46,
+            "count": 8,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_grab.webp",
+            "x": 72,
+            "y": 14,
+            "w": 134,
+            "h": 56,
+            "count": 16,
+            "cols": 3,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_astro_grab.webp",
+            "x": 36,
+            "y": 7,
+            "w": 67,
+            "h": 28,
+            "count": 8,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_grab.webp",
+            "x": 88,
+            "y": 156,
+            "w": 118,
+            "h": 92,
+            "count": 16,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_grab.webp",
+            "x": 44,
+            "y": 78,
+            "w": 59,
+            "h": 46,
+            "count": 8,
+            "cols": 3,
+            "rows": 3
+          }
+        }
       }
     },
     "turn": {
@@ -908,6 +3568,272 @@
             "cols": 2,
             "rows": 4,
             "count": 7
+          }
+        }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_turn.webp",
+            "x": 126,
+            "y": 20,
+            "w": 62,
+            "h": 34,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_bud_turn.webp",
+            "x": 63,
+            "y": 10,
+            "w": 31,
+            "h": 17,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_turn.webp",
+            "x": 108,
+            "y": 16,
+            "w": 86,
+            "h": 50,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_berry_turn.webp",
+            "x": 54,
+            "y": 8,
+            "w": 43,
+            "h": 25,
+            "count": 7,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_turn.webp",
+            "x": 108,
+            "y": 16,
+            "w": 88,
+            "h": 48,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_regent_turn.webp",
+            "x": 54,
+            "y": 8,
+            "w": 44,
+            "h": 24,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_turn.webp",
+            "x": 84,
+            "y": 26,
+            "w": 120,
+            "h": 44,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_skipper_turn.webp",
+            "x": 42,
+            "y": 13,
+            "w": 60,
+            "h": 22,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_turn.webp",
+            "x": 54,
+            "y": 84,
+            "w": 160,
+            "h": 60,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_round_turn.webp",
+            "x": 27,
+            "y": 42,
+            "w": 80,
+            "h": 30,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_turn.webp",
+            "x": 82,
+            "y": 164,
+            "w": 116,
+            "h": 36,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_bow_turn.webp",
+            "x": 41,
+            "y": 82,
+            "w": 58,
+            "h": 18,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_turn.webp",
+            "x": 88,
+            "y": 156,
+            "w": 114,
+            "h": 60,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_luna_turn.webp",
+            "x": 44,
+            "y": 78,
+            "w": 57,
+            "h": 30,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_turn.webp",
+            "x": 88,
+            "y": 152,
+            "w": 118,
+            "h": 90,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_baker_turn.webp",
+            "x": 44,
+            "y": 76,
+            "w": 59,
+            "h": 45,
+            "count": 7,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_turn.webp",
+            "x": 88,
+            "y": 152,
+            "w": 118,
+            "h": 90,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_parcel_turn.webp",
+            "x": 44,
+            "y": 76,
+            "w": 59,
+            "h": 45,
+            "count": 7,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_turn.webp",
+            "x": 88,
+            "y": 154,
+            "w": 118,
+            "h": 92,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_suit_turn.webp",
+            "x": 44,
+            "y": 77,
+            "w": 59,
+            "h": 46,
+            "count": 7,
+            "cols": 3,
+            "rows": 3
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_turn.webp",
+            "x": 96,
+            "y": 10,
+            "w": 110,
+            "h": 58,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          },
+          "eco": {
+            "file": "eco/l6_astro_turn.webp",
+            "x": 48,
+            "y": 5,
+            "w": 55,
+            "h": 29,
+            "count": 7,
+            "cols": 2,
+            "rows": 4
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_turn.webp",
+            "x": 88,
+            "y": 154,
+            "w": 118,
+            "h": 92,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_turn.webp",
+            "x": 44,
+            "y": 77,
+            "w": 59,
+            "h": 46,
+            "count": 7,
+            "cols": 3,
+            "rows": 3
           }
         }
       }
@@ -985,6 +3911,506 @@
             "count": 14
           }
         }
+      },
+      "extras": {
+        "bud": {
+          "high": {
+            "file": "high/l6_bud_walk.webp",
+            "x": 120,
+            "y": 18,
+            "w": 46,
+            "h": 36,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_bud_walk.webp",
+            "x": 60,
+            "y": 9,
+            "w": 23,
+            "h": 18,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "berry": {
+          "high": {
+            "file": "high/l6_berry_walk.webp",
+            "x": 102,
+            "y": 14,
+            "w": 80,
+            "h": 52,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_berry_walk.webp",
+            "x": 51,
+            "y": 7,
+            "w": 40,
+            "h": 26,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "regent": {
+          "high": {
+            "file": "high/l6_regent_walk.webp",
+            "x": 104,
+            "y": 14,
+            "w": 80,
+            "h": 50,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_regent_walk.webp",
+            "x": 52,
+            "y": 7,
+            "w": 40,
+            "h": 25,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "skipper": {
+          "high": {
+            "file": "high/l6_skipper_walk.webp",
+            "x": 80,
+            "y": 24,
+            "w": 108,
+            "h": 48,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_skipper_walk.webp",
+            "x": 40,
+            "y": 12,
+            "w": 54,
+            "h": 24,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "round": {
+          "high": {
+            "file": "high/l6_round_walk.webp",
+            "x": 50,
+            "y": 80,
+            "w": 114,
+            "h": 66,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_round_walk.webp",
+            "x": 25,
+            "y": 40,
+            "w": 57,
+            "h": 33,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_walk.webp",
+            "x": 82,
+            "y": 162,
+            "w": 116,
+            "h": 38,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_bow_walk.webp",
+            "x": 41,
+            "y": 81,
+            "w": 58,
+            "h": 19,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_walk.webp",
+            "x": 86,
+            "y": 154,
+            "w": 116,
+            "h": 62,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_luna_walk.webp",
+            "x": 43,
+            "y": 77,
+            "w": 58,
+            "h": 31,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_walk.webp",
+            "x": 88,
+            "y": 152,
+            "w": 118,
+            "h": 92,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_baker_walk.webp",
+            "x": 44,
+            "y": 76,
+            "w": 59,
+            "h": 46,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_walk.webp",
+            "x": 86,
+            "y": 152,
+            "w": 120,
+            "h": 92,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_parcel_walk.webp",
+            "x": 43,
+            "y": 76,
+            "w": 60,
+            "h": 46,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_walk.webp",
+            "x": 86,
+            "y": 154,
+            "w": 118,
+            "h": 92,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_suit_walk.webp",
+            "x": 43,
+            "y": 77,
+            "w": 59,
+            "h": 46,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_walk.webp",
+            "x": 90,
+            "y": 10,
+            "w": 102,
+            "h": 58,
+            "count": 28,
+            "cols": 4,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_astro_walk.webp",
+            "x": 45,
+            "y": 5,
+            "w": 51,
+            "h": 29,
+            "count": 14,
+            "cols": 3,
+            "rows": 5
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_walk.webp",
+            "x": 86,
+            "y": 154,
+            "w": 118,
+            "h": 92,
+            "count": 28,
+            "cols": 5,
+            "rows": 6
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_walk.webp",
+            "x": 43,
+            "y": 77,
+            "w": 59,
+            "h": 46,
+            "count": 14,
+            "cols": 4,
+            "rows": 4
+          }
+        }
+      }
+    },
+    "encore": {
+      "title": "별빛 커튼콜",
+      "first": 489,
+      "last": 540,
+      "peak": 23,
+      "loop": false,
+      "requires": {
+        "head": "astro"
+      },
+      "layers": {
+        "base": {
+          "high": {
+            "file": "high/encore_base.webp",
+            "x": 2,
+            "y": 24,
+            "w": 274,
+            "h": 278,
+            "cols": 8,
+            "rows": 7,
+            "count": 52
+          },
+          "eco": {
+            "file": "eco/encore_base.webp",
+            "x": 1,
+            "y": 12,
+            "w": 137,
+            "h": 139,
+            "cols": 6,
+            "rows": 5,
+            "count": 26
+          }
+        },
+        "scarf": {
+          "high": {
+            "file": "high/encore_scarf.webp",
+            "x": 90,
+            "y": 150,
+            "w": 118,
+            "h": 68,
+            "cols": 6,
+            "rows": 9,
+            "count": 52
+          },
+          "eco": {
+            "file": "eco/encore_scarf.webp",
+            "x": 45,
+            "y": 75,
+            "w": 59,
+            "h": 34,
+            "cols": 4,
+            "rows": 7,
+            "count": 26
+          }
+        }
+      },
+      "extras": {
+        "round": {
+          "high": {
+            "file": "high/l6_round_encore.webp",
+            "x": 64,
+            "y": 68,
+            "w": 166,
+            "h": 110,
+            "count": 52,
+            "cols": 6,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_round_encore.webp",
+            "x": 32,
+            "y": 34,
+            "w": 83,
+            "h": 55,
+            "count": 26,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "bow": {
+          "high": {
+            "file": "high/l6_bow_encore.webp",
+            "x": 92,
+            "y": 162,
+            "w": 114,
+            "h": 52,
+            "count": 52,
+            "cols": 5,
+            "rows": 11
+          },
+          "eco": {
+            "file": "eco/l6_bow_encore.webp",
+            "x": 46,
+            "y": 81,
+            "w": 57,
+            "h": 26,
+            "count": 26,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "luna": {
+          "high": {
+            "file": "high/l6_luna_encore.webp",
+            "x": 92,
+            "y": 160,
+            "w": 116,
+            "h": 70,
+            "count": 52,
+            "cols": 6,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_luna_encore.webp",
+            "x": 46,
+            "y": 80,
+            "w": 58,
+            "h": 35,
+            "count": 26,
+            "cols": 4,
+            "rows": 7
+          }
+        },
+        "baker": {
+          "high": {
+            "file": "high/l6_baker_encore.webp",
+            "x": 86,
+            "y": 146,
+            "w": 124,
+            "h": 110,
+            "count": 52,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_baker_encore.webp",
+            "x": 43,
+            "y": 73,
+            "w": 62,
+            "h": 55,
+            "count": 26,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "parcel": {
+          "high": {
+            "file": "high/l6_parcel_encore.webp",
+            "x": 90,
+            "y": 144,
+            "w": 116,
+            "h": 112,
+            "count": 52,
+            "cols": 8,
+            "rows": 7
+          },
+          "eco": {
+            "file": "eco/l6_parcel_encore.webp",
+            "x": 45,
+            "y": 72,
+            "w": 58,
+            "h": 56,
+            "count": 26,
+            "cols": 6,
+            "rows": 5
+          }
+        },
+        "suit": {
+          "high": {
+            "file": "high/l6_suit_encore.webp",
+            "x": 90,
+            "y": 148,
+            "w": 118,
+            "h": 108,
+            "count": 52,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suit_encore.webp",
+            "x": 45,
+            "y": 74,
+            "w": 59,
+            "h": 54,
+            "count": 26,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "astro": {
+          "high": {
+            "file": "high/l6_astro_encore.webp",
+            "x": 98,
+            "y": 10,
+            "w": 126,
+            "h": 86,
+            "count": 52,
+            "cols": 6,
+            "rows": 9
+          },
+          "eco": {
+            "file": "eco/l6_astro_encore.webp",
+            "x": 49,
+            "y": 5,
+            "w": 63,
+            "h": 43,
+            "count": 26,
+            "cols": 5,
+            "rows": 6
+          }
+        },
+        "suitPlain": {
+          "high": {
+            "file": "high/l6_suitPlain_encore.webp",
+            "x": 90,
+            "y": 148,
+            "w": 118,
+            "h": 108,
+            "count": 52,
+            "cols": 7,
+            "rows": 8
+          },
+          "eco": {
+            "file": "eco/l6_suitPlain_encore.webp",
+            "x": 45,
+            "y": 74,
+            "w": 59,
+            "h": 54,
+            "count": 26,
+            "cols": 5,
+            "rows": 6
+          }
+        }
       }
     }
   },
@@ -1021,5 +4447,107 @@
       "pull",
       "grab.reverse"
     ]
+  },
+  "wardrobe": {
+    "items": [
+      {
+        "id": "bud",
+        "name": "아침 이슬 새싹",
+        "slot": "head",
+        "grade": "일반"
+      },
+      {
+        "id": "berry",
+        "name": "딸기 생크림",
+        "slot": "head",
+        "grade": "희귀"
+      },
+      {
+        "id": "regent",
+        "name": "꿀방울 왕관",
+        "slot": "head",
+        "grade": "에픽"
+      },
+      {
+        "id": "skipper",
+        "name": "항구의 선장",
+        "slot": "head",
+        "grade": "희귀"
+      },
+      {
+        "id": "round",
+        "name": "밤샘 독서 안경",
+        "slot": "face",
+        "grade": "일반"
+      },
+      {
+        "id": "bow",
+        "name": "체리 나비넥타이",
+        "slot": "neck",
+        "grade": "일반"
+      },
+      {
+        "id": "luna",
+        "name": "달빛 펜던트",
+        "slot": "neck",
+        "grade": "에픽"
+      },
+      {
+        "id": "baker",
+        "name": "꿀빵집 앞치마",
+        "slot": "body",
+        "grade": "희귀"
+      },
+      {
+        "id": "parcel",
+        "name": "새벽 배송 조끼",
+        "slot": "body",
+        "grade": "희귀"
+      },
+      {
+        "id": "suit",
+        "name": "첫 출근 정장",
+        "slot": "body",
+        "grade": "일반",
+        "priceHoney": 5,
+        "whenNeckEquipped": "suitPlain"
+      },
+      {
+        "id": "astro",
+        "name": "별밤 마술사",
+        "slot": "head",
+        "grade": "레전드리",
+        "priceHoney": 250,
+        "exclusiveClip": "encore"
+      }
+    ],
+    "order": [
+      "base",
+      "body",
+      "neck",
+      "head",
+      "face"
+    ],
+    "mode": "3D",
+    "effect": null,
+    "legendary": {
+      "astro": {
+        "clip": "encore",
+        "trigger": [
+          "equip",
+          "manual"
+        ],
+        "moving": "queueUntilIdle"
+      },
+      "cart": {
+        "clips": [
+          "grab",
+          "pull"
+        ],
+        "trigger": [
+          "movement"
+        ]
+      }
+    }
   }
 }

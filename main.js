@@ -5,6 +5,8 @@ const fs = require('fs');
 const S = require('./shared.js');
 const CHARS = require('./characters.js');
 const V5M = require('./v5/manifest.json');
+// 창 좌표: -0.4 같은 값은 Math.round가 -0을 돌려줘 Electron이 오류를 냄 → 항상 정수 0으로
+const ri = (n) => Math.round(Number(n) || 0) || 0;
 const WS = require('./workstats.js');
 
 // =============== 데이터 ===============
@@ -46,8 +48,11 @@ function loadData() {
   const settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
   settings.widgets = { calendar: { ...DEFAULT_SETTINGS.widgets.calendar, ...((d.settings || {}).widgets || {}).calendar }, daily: { ...DEFAULT_SETTINGS.widgets.daily, ...((d.settings || {}).widgets || {}).daily } };
   if (upgrade && settings.scale < 4) settings.scale = 4; // 고해상도 오소리로 바뀔 때 한 번만 크기 조정
-  settings.v5Migrated = true;
-  pet.wear = { ...(pet.wear || {}) };
+  settings.v5Migrated = true; settings.v6Migrated = true;
+  pet.wear = S.normWear(pet.wear);
+  for (const k of Object.keys(pet.wear)) if (pet.wear[k] && !(pet.owned || []).includes(pet.wear[k])) pet.wear[k] = null;
+  pet.presets = Array.isArray(pet.presets) ? pet.presets.slice(0, 6) : [];
+  if (!(d.settings && d.settings.v6Migrated) && d.pet) backupData('before-v6');
   return {
     events: d.events || [], gEvents: d.gEvents || [], gDone: d.gDone || {}, todos: migrateDue(d.todos || [], settings),
     character: fillFrames(JSON.parse(JSON.stringify(upgrade ? CHARS.list[0] : refChar || d.character))),
@@ -143,10 +148,19 @@ function v5Stop() {
 function v5Cut() { const v = st.v; if (v.phase !== 'idle') { v.phase = 'idle'; v.wear = { ...data.pet.wear }; v5Send(); } }
 // 감정 표현: 한 번 재생 후 idle 복귀. 겹치면 마지막 요청 하나만 보관. 걷는 중이면 이번 걸음 마치고 멈춘 뒤 재생
 const V5_ACT = { dizzy: 'surprise', gift: 'joy', idea: 'curious', play: 'joy', proud: 'proud', question: 'curious', stroke: 'joy', wash: 'joy' };
+const ITEM3D = (id) => S.V5_ITEMS.find((x) => x.id === id);
+// 레전드리는 전용 동작이 manifest에 있어야 판매·착용 가능 (없으면 목록에서 빼고 기록)
+function legendaryOk(it) { return !!it && (it.grade !== 'legendary' || (Array.isArray(it.motion) && it.motion.length > 0 && it.motion.every((c) => V5M.clips[c]))); }
+for (const it of S.V5_ITEMS) if (!legendaryOk(it)) console.error(`[아이템 검사] 레전드리 "${it.name}"(${it.id})에 전용 동작이 없어 판매에서 제외합니다`);
+const hasAstro = () => data.pet.wear && data.pet.wear.head === 'lily6/astro';
 function v5Emote(id) {
   if (!isV5() || !V5M.clips[id]) return;
   const v = st.v;
   if (st.mode === 'sleep' || paused) return;
+  if (id === 'encore') {
+    if (!hasAstro()) return;
+    if ((v.emo && v.emo.id === 'encore' && Date.now() < v.emoUntil) || v.pend === 'encore') return; // 이미 공연 중·예약됨
+  } else if (v.pend === 'encore') return; // 예약된 공연을 다른 감정이 덮지 않음
   if (v.phase !== 'idle' || ['drag', 'fall', 'hop', 'eat'].includes(st.mode) || (v.emo && Date.now() < v.emoUntil)) { v.pend = id; v5Stop(); return; }
   const g = v5geom(), t0 = Date.now() + 120; // 시트 준비 여유
   v.emo = { id, t0 }; v.emoUntil = t0 + v5Dur(g, id) + 250; v.pend = null;
@@ -158,9 +172,10 @@ function v5Loco(g, wa, floor) {
   switch (v.phase) {
     case 'idle': {
       if (v.emo && now >= v.emoUntil) { v.emo = null; v5Send(); }
+      if (v.emo && v.emo.id === 'encore' && !hasAstro()) { v.emo = null; v5Send(); } // 모자 벗으면 공연 중지
+      if (JSON.stringify(v.wear) !== JSON.stringify(data.pet.wear)) { v.wear = { ...data.pet.wear }; v5Send(); } // 감정 표현 중에도 착용 바로 반영
       if (v.emo) return;
       if (v.pend) { const p = v.pend; v.pend = null; v5Emote(p); return; }
-      if (JSON.stringify(v.wear) !== JSON.stringify(data.pet.wear)) { v.wear = { ...data.pet.wear }; v5Send(); }
       if (focus.state === 'focus' || shouldSleep()) { pickNext(); return; }
       if (data.settings.followCursor) {
         const c = screen.getCursorScreenPoint(), d = c.x - v5AnchorX(g);
@@ -346,7 +361,7 @@ function toggleQuick() {
     quickWin.on('closed', () => { quickWin = null; });
   }
   const { x, y, tail } = placeQuick();
-  quickWin.setBounds({ x, y, width: QW, height: QH });
+  quickWin.setBounds({ x: ri(x), y: ri(y), width: QW, height: QH });
   const show = () => { quickWin.webContents.send('quick:show', { tail }); quickWin.show(); quickWin.focus(); };
   if (quickWin.webContents.isLoading()) quickWin.webContents.once('did-finish-load', show); else show();
 }
@@ -371,12 +386,12 @@ function resizePet() {
     st.x = keep - g.left - v5A(g, st.dir) * g.k; v5Cut();
     const wa = screen.getDisplayNearestPoint({ x: Math.round(keep), y: Math.round(b.y + b.height - 10) }).workArea;
     st.y = Math.round(wa.y + wa.height - g.h + (g.T.size[1] - g.T.anchor[1]) * g.k);
-    pet.setBounds({ x: Math.round(st.x), y: Math.round(st.y), width: g.w, height: g.h }); v5Send(); return;
+    pet.setBounds({ x: ri(st.x), y: ri(st.y), width: g.w, height: g.h }); v5Send(); return;
   }
   const { w, h } = petSize();
   const wa = screen.getDisplayNearestPoint({ x: Math.round(st.x), y: Math.round(st.y) }).workArea;
   st.y = wa.y + wa.height - h;
-  pet.setBounds({ x: Math.round(st.x), y: Math.round(st.y), width: w, height: h });
+  pet.setBounds({ x: ri(st.x), y: ri(st.y), width: w, height: h });
 }
 function broadcast(ch, payload) {
   for (const win of [pet, panel, alarmWin, gameWin, quickWin, ...Object.values(widgetWins)]) if (win && !win.isDestroyed()) win.webContents.send(ch, payload);
@@ -518,7 +533,7 @@ function tick() {
       if (--st.timer <= 0) pickNext();
     }
   }
-  if (st.mode !== 'drag') pet.setPosition(Math.round(st.x), Math.round(st.y));
+  if (st.mode !== 'drag') pet.setPosition(ri(st.x), ri(st.y));
   st.lastAx = V ? v5AnchorX(g) : st.x + w / 2;
   const sig = st.mode + st.dir;
   const vv = V ? st.v : null;
@@ -556,7 +571,7 @@ function cooldownLeft(key, last) { return Math.max(0, last + COOLDOWN[key] * 600
 function petAction(type, arg) {
   const p = data.pet, now = Date.now();
   const fail = (msg) => { say(msg, 2500); return { ok: false, msg }; };
-  if (st.mode === 'sleep' && !['wake', 'nap', 'buy', 'equip', 'wear', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true); }
+  if (st.mode === 'sleep' && !['wake', 'nap', 'buy', 'equip', 'wear', 'unwearAll', 'outfit', 'preset', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true); }
   switch (type) {
     case 'feed': {
       let food;
@@ -611,23 +626,51 @@ function petAction(type, arg) {
       emote('🍯', 4); playSound('coin'); say(`선물 상자에서 꿀 ${c}개 발견! 개꿀 🍯`, 3500); act('gift', 2600);
       grant(3, c); return { ok: true, coins: c };
     }
-    case 'wear': { // V5 의상: 하나씩 켜고 끄기 (여러 개 동시 착용)
-      const it = S.V5_ITEMS.find((x) => x.id === arg);
+    case 'wear': { // 3D 옷장: 부위마다 하나. 같은 부위 다른 아이템은 바꿔 입고, 같은 아이템은 벗기
+      const it = ITEM3D(arg);
       if (!it || !p.owned.includes(it.id)) return { ok: false, msg: '아직 없는 아이템이에요' };
-      p.wear = { ...(p.wear || {}), [it.slot]: !(p.wear || {})[it.slot] };
+      if (!legendaryOk(it)) return { ok: false, msg: '전용 동작이 없어 쓸 수 없는 아이템이에요' };
+      const on = p.wear[it.slot] !== it.id;
+      p.wear = { ...p.wear, [it.slot]: on ? it.id : null };
       pushPet();
-      if (p.wear[it.slot]) { say(it.slot === 'cart' ? '구루마 준비 완료! 어디든 끌고 갈게 🛒' : `${it.name} 어때? 잘 어울려? ✨`, 3000); v5Emote(it.slot === 'cart' ? 'proud' : 'joy'); }
-      return { ok: true, on: p.wear[it.slot] };
+      if (on) wearReact(it); else if (it.id === 'lily6/astro') stopEncore();
+      return { ok: true, on };
+    }
+    case 'unwearAll': {
+      const hadAstro = hasAstro();
+      p.wear = S.normWear({}); pushPet(); if (hadAstro) stopEncore();
+      say('전부 벗었어! 가벼워 🍃', 2500); return { ok: true };
+    }
+    case 'outfit': { // 코디 한 번에 적용 (랜덤·프리셋). 가진 것만, 구루마는 그대로 둠
+      const want = S.normWear(arg || {}), hadAstro = hasAstro();
+      const next = { ...p.wear };
+      for (const s of S.SLOTS3D) if (s.id !== 'cart') { const id = want[s.id], it = ITEM3D(id); next[s.id] = it && p.owned.includes(id) && legendaryOk(it) ? id : null; }
+      p.wear = next; pushPet();
+      if (hasAstro() && !hadAstro) v5Emote('encore'); else if (!hasAstro() && hadAstro) stopEncore(); else v5Emote('joy');
+      return { ok: true, wear: p.wear };
+    }
+    case 'preset': { // {op:'save', name} | {op:'del', i}
+      const a = arg || {};
+      if (a.op === 'save') {
+        if (p.presets.length >= 6) return { ok: false, msg: '프리셋은 6개까지예요' };
+        p.presets.push({ name: String(a.name || `코디 ${p.presets.length + 1}`).slice(0, 20), wear: { ...p.wear, cart: null } });
+      } else if (a.op === 'del') p.presets.splice(Number(a.i), 1);
+      pushPet(); return { ok: true };
+    }
+    case 'encore': {
+      if (!hasAstro()) return { ok: false, msg: '별밤 마술사 실크해트를 쓰면 공연할 수 있어요' };
+      v5Emote('encore'); return { ok: true };
     }
     case 'buy': {
-      const v = S.V5_ITEMS.find((x) => x.id === arg);
+      const v = ITEM3D(arg);
       if (v) {
-        if (p.owned.includes(v.id)) return { ok: false, msg: '이미 가지고 있어요' };
+        if (p.owned.includes(v.id)) return { ok: false, msg: '이미 가지고 있어요' }; // 중복 구매·차감 방지
+        if (!legendaryOk(v)) return { ok: false, msg: '아직 판매하지 않는 아이템이에요' };
         if (p.coins < v.price) return { ok: false, msg: `꿀이 ${v.price - p.coins}개 부족해요` };
-        p.coins -= v.price; p.owned.push(v.id); p.wear = { ...(p.wear || {}), [v.slot]: true };
-        pushPet();
-        say(v.grade === 'legendary' ? `✨ 레전드리 ${v.name} 획득! ✨\n이제 이걸 끌고 다닐게!` : `${v.name} 샀다! 바로 써볼게 ✨`, 5000);
-        emote(v.grade === 'legendary' ? '🌟' : '✨', v.grade === 'legendary' ? 8 : 4); v5Emote('proud'); playSound('melody');
+        p.coins -= v.price; p.owned.push(v.id); p.wear = { ...p.wear, [v.slot]: v.id };
+        pushPet(); playSound('melody');
+        if (v.grade === 'legendary') { say(`✨ 레전드리 ${v.name} 획득! ✨`, 5000); emote('🌟', 8); } else { say(`${v.name} 샀다! 바로 입어볼게 ✨`, 4000); emote('✨', 4); }
+        wearReact(v, true);
         return { ok: true };
       }
       const f = S.FOODS.find((x) => x.id === arg), a = S.ACCESSORIES.find((x) => x.id === arg), item = f || a;
@@ -653,6 +696,16 @@ function petAction(type, arg) {
 }
 
 // 선물 이벤트
+// 입었을 때 반응: 실크해트는 바로 공연, 구루마는 뿌듯, 나머지는 기쁨
+function wearReact(it, bought) {
+  if (it.id === 'lily6/astro') { if (!bought) say('별밤의 마술사 등장! 🎩✨', 3000); v5Emote('encore'); return; }
+  if (!bought) say(it.slot === 'cart' ? '구루마 준비 완료! 어디든 끌고 갈게 🛒' : `${it.name} 어때? 잘 어울려? ✨`, 3000);
+  v5Emote(it.slot === 'cart' ? 'proud' : 'joy');
+}
+function stopEncore() {
+  const v = st.v; if (v.pend === 'encore') v.pend = null;
+  if (v.emo && v.emo.id === 'encore') { v.emo = null; v5Send(); }
+}
 let gift = null;
 function maybeGift() {
   if (gift && Date.now() > gift.until) { gift = null; toPet('pet:gift', false); }
@@ -813,6 +866,7 @@ function buildMenu() {
     { label: '🎾 놀아주기', click: () => petAction('play') },
     st.mode === 'sleep' ? { label: `🌞 깨우기${p.nap ? ` (낮잠 ${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음)` : ''}`, click: () => petAction('wake') }
       : { label: `💤 낮잠 재우기 (기운 ${Math.round(p.energy)})`, click: () => petAction('nap') },
+    ...(isV5() && hasAstro() ? [{ label: '🎩 별빛 커튼콜 공연', enabled: st.mode !== 'sleep', click: () => petAction('encore') }] : []),
     { label: '🐾 돌보기 · 상점', click: () => openPanel('pet') },
     { label: '🎮 바탕화면 미니게임', click: () => openGame() },
     { type: 'separator' },
@@ -920,7 +974,7 @@ ipcMain.on('alarm:snooze', (_e, min) => {
 ipcMain.on('alarm:test', () => strongAlarm({ title: '테스트 알람', time: S.hm(new Date()) }));
 ipcMain.on('pet:ignore', (_e, ignore) => { if (pet) pet.setIgnoreMouseEvents(ignore, { forward: true }); });
 ipcMain.on('pet:dragStart', () => { st.mode = 'drag'; hideQuick(); });
-ipcMain.on('pet:dragMove', (_e, { x, y }) => { if (!pet) return; st.x = x; st.y = y; pet.setPosition(Math.round(x), Math.round(y)); });
+ipcMain.on('pet:dragMove', (_e, { x, y }) => { if (!pet) return; st.x = x; st.y = y; pet.setPosition(ri(x), ri(y)); });
 ipcMain.on('pet:dragEnd', () => { st.mode = 'fall'; st.vy = 0; setTimeout(savePos, 1500); });
 function savePos() { if (st.lastAx != null) { data.settings.petPos = { x: Math.round(st.lastAx) }; saveData(); } }
 ipcMain.on('pet:openPanel', (_e, tab) => openPanel(tab));

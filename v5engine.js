@@ -1,13 +1,18 @@
-// 릴리 V5 (3D 렌더 스프라이트) 재생 엔진 — 바탕화면 캐릭터·패널 미리보기 공용
+// 릴리 3D (V5·V6 렌더 스프라이트) 재생 엔진 — 바탕화면 캐릭터·패널 미리보기 공용
 // - 실시간 3D 연산 없이 투명 WebP 시트를 잘라 그림
 // - 지금 필요한 시트만 디코딩해 메모리에 두고, 안 쓰는 시트는 바로 해제 (ImageBitmap.close)
 // - 시트 파일은 한 번만 읽음 (매 프레임 다시 읽지 않음)
 (function (root) {
   const M = root.V5_MANIFEST;
   const BASE = 'v5/';
-  // 착용 아이템: 레이어 이름(manifest.layers의 키) — 새 아이템은 여기에 한 줄 + manifest 레이어만 추가하면 됨
-  const WEAR_LAYERS = ['scarf', 'hat']; // 그리는 순서 (몸 → 스카프 → 모자)
+  const SH = root.Shared || {};
+  const ITEMS = SH.V5_ITEMS || [];
+  const item = (id) => id && ITEMS.find((x) => x.id === id);
+  // 부위 합성 순서 (manifest.wardrobe.order: base → body → neck → head → face)
+  const ORDER = ((M.wardrobe && M.wardrobe.order) || ['base', 'body', 'neck', 'head', 'face']).filter((p) => p !== 'base');
+  const WEAR_LAYERS = ORDER; // 예전 이름 호환
   const EMOTIONS = ['idle', 'joy', 'annoyed', 'surprise', 'sleepy', 'curious', 'proud', 'sad'];
+  const SPECIAL = ['encore']; // 전용 동작 (감정·랜덤 행동 목록에서 제외)
 
   const cache = new Map(); // file → { bmp, used, loading }
   let bytes = 0, onLoaded = null;
@@ -16,14 +21,31 @@
   const count = (tier, clip) => M.clips[clip].layers.base[tier].count;
   const fps = (tier) => M.tiers[tier].fps;
   const isMove = (clip) => clip === 'turn' || clip === 'walk' || clip === 'grab' || clip === 'pull';
+  const norm = (w) => (SH.normWear ? SH.normWear(w) : w || {});
+  // 레전드리는 전용 동작 클립이 manifest에 모두 있어야 함
+  const legendaryOk = (it) => !!it && (it.grade !== 'legendary' || (Array.isArray(it.motion) && it.motion.length > 0 && it.motion.every((c) => M.clips[c])));
 
+  // 아이템 하나가 이 동작에서 쓰는 시트 (없으면 null → 그리지 않음)
+  function sheetOf(c, it, wear, tier) {
+    if (!it) return null;
+    if (it.layer) return c.layers[it.layer] ? c.layers[it.layer][tier] : null;
+    const ex = c.extras || {};
+    let key = it.key;
+    if (key === 'suit' && wear.neck && ex.suitPlain) key = 'suitPlain'; // 목 장식이 있으면 넥타이 없는 정장
+    return ex[key] ? ex[key][tier] : null;
+  }
   // 이 동작에서 그릴 레이어 목록 [{a: 시트정보, part}]
-  function layers(tier, clip, wear = {}, opt = {}) {
-    const c = M.clips[clip], L = c.layers, out = [];
+  function layers(tier, clip, wear0 = {}, opt = {}) {
+    const c = M.clips[clip], L = c.layers, out = [], wear = norm(wear0);
     const cartClip = clip === 'grab' || clip === 'pull';
     if (!cartClip && !isMove(clip) && wear.cart && opt.park !== false && M.park) out.push({ a: M.park[tier], part: 'park' });
     out.push({ a: L.base[tier], part: 'base' });
-    for (const p of WEAR_LAYERS) if (wear[p] && L[p]) out.push({ a: L[p][tier], part: p });
+    for (const part of ORDER) {
+      let it = item(wear[part]);
+      if (clip === 'encore' && part === 'head') it = item('lily6/astro'); // 공연 중엔 실크해트만
+      const a = sheetOf(c, it, wear, tier);
+      if (a) out.push({ a, part });
+    }
     if (cartClip && L.cart) out.push({ a: L.cart[tier], part: 'cart' });
     return out;
   }
@@ -93,6 +115,6 @@
     surprised: 'surprise', alarm: 'surprise', drag: 'surprise', fall: 'surprise', dizzy: 'surprise', needy: 'sad', angry: 'annoyed', question: 'curious', idea: 'curious', sleep: 'sleep' };
   const clipName = (n) => (M.clips[n] ? n : ALIAS[n] || 'idle');
 
-  root.V5 = { M, EMOTIONS, WEAR_LAYERS, tierOf, count, fps, layers, need, release, files, draw, sleepFrame, clipName, isMove,
+  root.V5 = { M, EMOTIONS, SPECIAL, WEAR_LAYERS, ITEMS, item, legendaryOk, norm, tierOf, count, fps, layers, need, release, files, draw, sleepFrame, clipName, isMove,
     stats: () => ({ sheets: [...cache.values()].filter((e) => e.bmp).length, bytes }), set onLoaded(f) { onLoaded = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);

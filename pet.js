@@ -89,6 +89,7 @@ function v5Frame(now) {
   return { clip: 'idle', i: Math.floor(now / 1000 * fps) % N('idle') };
 }
 let v5Held = null, v5Released = 0;
+let v5WearSig = '';
 function drawV5() {
   const now = Date.now(), tier = v5s.tier, wear = v5s.wear || {};
   let { clip, i } = v5Frame(now);
@@ -102,7 +103,8 @@ function drawV5() {
   v5Key = key;
   V5.draw(ctx, tier, clip, i, wear, { scale: v5s.sp, flip, park });
   v5Draws++;
-  if (clip !== v5Held) { v5Held = clip; v5Trim(); }
+  const ws = JSON.stringify(wear);
+  if (clip !== v5Held || ws !== v5WearSig) { v5Held = clip; v5WearSig = ws; v5Trim(); }
 }
 // 메모리: 지금 동작 + 기본 자세 + (걷기 준비) 만 남기고 나머지 시트는 해제. 다음 이동 동작은 미리 디코딩
 function v5Trim() {
@@ -110,6 +112,8 @@ function v5Trim() {
   const keep = V5.files(tier, ['idle', v5Held, ...(settings && settings.walking ? (cart ? ['grab', 'pull'] : ['turn', 'walk']) : [])].filter(Boolean), wear);
   if (mode === 'sleep') for (const f of V5.files(tier, ['sleepy'], wear)) keep.add(f);
   if (settings && settings.walking && v5s.phase === 'idle') for (const c of cart ? ['grab', 'pull'] : ['turn', 'walk']) V5.need(tier, c, wear);
+  const astro = V5.norm(wear).head === 'lily6/astro'; // 실크해트: 공연 시트를 미리 준비해 두면 바로 시작
+  if (astro && mode !== 'sleep') { for (const f of V5.files(tier, ['encore'], wear)) keep.add(f); if (v5s.phase === 'idle') V5.need(tier, 'encore', wear); }
   V5.release(keep, 8000);
 }
 setInterval(() => { if (isV5() && v5Held) v5Trim(); }, 10000); // 다 쓴 감정 시트는 주기적으로 해제

@@ -194,8 +194,20 @@
       <div class="grow">
         <div class="card"><h2>가방</h2><div id="bag" class="items"></div></div>
         <div class="card"><h2>음식</h2><div id="shopFood" class="items"></div></div>
-        <div class="card" id="v5Shop"><h2>릴리 V5 의상 <small class="muted">여러 개 함께 착용 · 3D 릴리 전용</small></h2><div id="shopV5" class="items v5items"></div></div>
-        <div class="card"><h2 id="accTitle">액세서리</h2><div id="shopAcc" class="items acc"></div></div>
+        <div class="card" id="v5Shop">
+          <div class="card-head"><h2>3D 옷장 <small class="muted">부위마다 하나씩 · 3D 릴리 전용</small></h2></div>
+          <div class="fit">
+            <div class="fit-stage"><canvas id="fitCv" width="208" height="168"></canvas><div class="fit-tag" id="fitTag"></div></div>
+            <div class="fit-side">
+              <div class="fit-slots" id="fitSlots"></div>
+              <div class="row-gap fit-btns"><button id="fitRandom">🎲 랜덤 코디</button><button id="fitClear">전체 해제</button><button id="fitEncore" hidden>🎩 공연</button></div>
+              <div class="fit-presets"><div class="muted">코디 프리셋</div><div id="fitPresets"></div>
+                <div class="row-gap"><input id="fitPName" placeholder="지금 코디 이름" maxlength="20"><button id="fitPSave">저장</button></div></div>
+            </div>
+          </div>
+          <div id="shopV5"></div>
+        </div>
+        <div class="card"><h2 id="accTitle">액세서리</h2><p class="hint" id="accHint" hidden>도트 캐릭터(마크 1 등)에만 보여요. 한 번에 하나만 착용해요.</p><div id="shopAcc" class="items acc"></div></div>
       </div>
     </div>
     <div id="gameModal" class="modal" hidden>
