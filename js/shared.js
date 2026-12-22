@@ -67,19 +67,19 @@
   const SLOTS3D = [{ id: 'head', label: '머리' }, { id: 'face', label: '얼굴' }, { id: 'neck', label: '목' }, { id: 'body', label: '복장' }, { id: 'cart', label: '특수' }];
   const V5_ITEMS = [
     { id: 'lily6/suit', key: 'suit', slot: 'body', name: '첫 출근 정장', price: 5, grade: 'common', desc: '기본 넥타이가 달린 정장. 목 장식을 하면 넥타이를 빼고 입어요' },
-    { id: 'lily6/bud', key: 'bud', slot: 'head', name: '아침 이슬 새싹', price: 80, grade: 'common', desc: '이슬 맺힌 새싹 한 쌍' },
-    { id: 'lily6/round', key: 'round', slot: 'face', name: '밤샘 독서 안경', price: 80, grade: 'common', desc: '동그란 뿔테 독서 안경' },
-    { id: 'lily6/bow', key: 'bow', slot: 'neck', name: '체리 나비넥타이', price: 80, grade: 'common', desc: '체리빛 나비넥타이' },
+    { id: 'lily6/bud', key: 'bud', slot: 'head', name: '아침 이슬 새싹', price: 150, grade: 'common', desc: '이슬 맺힌 새싹 한 쌍' },
+    { id: 'lily6/round', key: 'round', slot: 'face', name: '밤샘 독서 안경', price: 150, grade: 'common', desc: '동그란 뿔테 독서 안경' },
+    { id: 'lily6/bow', key: 'bow', slot: 'neck', name: '체리 나비넥타이', price: 150, grade: 'common', desc: '체리빛 나비넥타이' },
     { id: 'lily6/berry', key: 'berry', slot: 'head', name: '딸기 생크림', price: 200, grade: 'rare', desc: '생크림 위에 딸기를 올린 머리 장식' },
     { id: 'lily6/skipper', key: 'skipper', slot: 'head', name: '항구의 선장', price: 200, grade: 'rare', desc: '항구를 누비는 선장 모자' },
     { id: 'lily6/baker', key: 'baker', slot: 'body', name: '꿀빵집 앞치마', price: 200, grade: 'rare', desc: '꿀빵집 일꾼의 앞치마' },
     { id: 'lily6/parcel', key: 'parcel', slot: 'body', name: '새벽 배송 조끼', price: 200, grade: 'rare', desc: '새벽 배송 기사의 형광 조끼' },
-    { id: 'v5_beret', layer: 'hat', slot: 'head', name: '단풍 베레모', price: 800, grade: 'epic', desc: '가을 단풍빛 베레모. 모든 동작에서 함께 흔들려요' },
-    { id: 'v5_scarf', layer: 'scarf', slot: 'neck', name: '물빛 스카프', price: 800, grade: 'epic', desc: '맑은 물빛 스카프. 별 배지가 달려 있어요' },
-    { id: 'lily6/regent', key: 'regent', slot: 'head', name: '꿀방울 왕관', price: 800, grade: 'epic', desc: '꿀방울이 맺힌 금빛 왕관' },
-    { id: 'lily6/luna', key: 'luna', slot: 'neck', name: '달빛 펜던트', price: 800, grade: 'epic', desc: '은은한 달빛 펜던트' },
-    { id: 'lily6/astro', key: 'astro', slot: 'head', name: '별밤 마술사 실크해트', price: 250, grade: 'legendary', motion: ['encore'], motionName: '별빛 커튼콜', desc: '착용하면 인사 → 양팔 펼치기 → 별 소환 → 윙크 공연 "별빛 커튼콜". 우클릭 메뉴에서 다시 공연' },
-    { id: 'v5_cart', slot: 'cart', name: '레전드리 구루마', price: 3000, grade: 'legendary', motion: ['grab', 'pull'], motionName: '구루마 끌기', desc: '물류 현장의 평판 끌차. 차면 걷기 대신 구루마를 끌고 다녀요' },
+    { id: 'v5_beret', layer: 'hat', slot: 'head', name: '단풍 베레모', price: 300, grade: 'epic', desc: '가을 단풍빛 베레모. 모든 동작에서 함께 흔들려요' },
+    { id: 'v5_scarf', layer: 'scarf', slot: 'neck', name: '물빛 스카프', price: 300, grade: 'epic', desc: '맑은 물빛 스카프. 별 배지가 달려 있어요' },
+    { id: 'lily6/regent', key: 'regent', slot: 'head', name: '꿀방울 왕관', price: 300, grade: 'epic', desc: '꿀방울이 맺힌 금빛 왕관' },
+    { id: 'lily6/luna', key: 'luna', slot: 'neck', name: '달빛 펜던트', price: 300, grade: 'epic', desc: '은은한 달빛 펜던트' },
+    { id: 'lily6/astro', key: 'astro', slot: 'head', name: '별밤 마술사 실크해트', price: 500, grade: 'legendary', motion: ['encore'], motionName: '별빛 커튼콜', desc: '착용하면 인사 → 양팔 펼치기 → 별 소환 → 윙크 공연 "별빛 커튼콜". 우클릭 메뉴에서 다시 공연' },
+    { id: 'v5_cart', slot: 'cart', name: '레전드리 구루마', price: 500, grade: 'legendary', motion: ['grab', 'pull'], motionName: '구루마 끌기', desc: '물류 현장의 평판 끌차. 차면 걷기 대신 구루마를 끌고 다녀요' },
   ];
   // 예전 저장 형식 {hat:true, scarf:true, cart:true} → 부위별 아이템 {head, face, neck, body, cart}
   function normWear(w) {
