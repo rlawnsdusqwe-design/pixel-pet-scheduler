@@ -3,358 +3,592 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="바탕화면을 걷는 도트 캐릭터 벌꿀오소리 릴리가 일정·할 일·알람을 챙겨주는 Windows 앱">
-<meta property="og:title" content="Pixel Pet Scheduler">
-<meta property="og:description" content="바탕화면을 걷는 도트 캐릭터가 일정을 챙겨드려요">
-<meta property="og:image" content="img/today.png">
-<title>Pixel Pet Scheduler</title>
+<meta name="description" content="바탕화면을 걸어 다니는 3D 벌꿀오소리 릴리가 일정·할 일·알람·업무 시간을 챙겨주는 Windows 앱">
+<meta property="og:title" content="벌꿀오소리 릴리 스케줄러">
+<meta property="og:description" content="바탕화면에 사는 일정 비서. 설치 없이 실행, 무료.">
+<meta property="og:image" content="img/og.png">
+<meta name="theme-color" content="#f7f3ea">
+<title>벌꿀오소리 릴리 스케줄러</title>
 <link rel="icon" href="img/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* Layout: 한 줄 기둥(960px) 위에 '바탕화면 미니어처' 히어로 → 기능 → 설치 단계 → 다운로드. 강조는 인디고, 꿀색은 포인트 한 곳에만. */
 :root{
-  --bg:#f3f4f7; --surface:#ffffff; --surface-2:#eceef3; --line:#dfe2e9;
-  --ink:#15171c; --ink-2:#434955; --muted:#767d8b;
-  --accent:#4a55cf; --accent-soft:#e7e9fb; --honey:#e8a92a; --ok:#1f9d6b; --warn:#c97a1e;
-  --desk:#cfd6e4; --desk-2:#b9c3d6; --taskbar:#e9edf4;
-  --f-display:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
-  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --bg:#f7f3ea; --surface:#fffdf8; --surface-2:#f0eadd; --line:#e6ddcb;
+  --ink:#1c1915; --ink-2:#4b443a; --muted:#8a8172;
+  --honey:#e3a21a; --honey-deep:#a86d06; --honey-soft:#fbefd2;
+  --g-common:#6f8a5c; --g-rare:#3b78c9; --g-epic:#8d55c4; --g-legend:#d48a07;
+  --desk-a:#efe4cf; --desk-b:#e4d4b6; --taskbar:#fbf7ef;
+  --shadow:0 1px 0 rgba(60,40,10,.04),0 12px 32px -12px rgba(60,40,10,.18);
+  --r:18px;
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e1014; --surface:#161920; --surface-2:#1d2129; --line:#2a2f39;
-  --ink:#eceef3; --ink-2:#c3c8d2; --muted:#8b92a0;
-  --accent:#8c95f4; --accent-soft:#242a4d; --honey:#f2c04f; --ok:#3cc28d; --warn:#e3a04a;
-  --desk:#2a3346; --desk-2:#222a3b; --taskbar:#1b2130; color-scheme:dark;
+  --bg:#14120e; --surface:#1c1914; --surface-2:#25211a; --line:#322c22;
+  --ink:#f3eee4; --ink-2:#cfc6b6; --muted:#968c7b;
+  --honey:#f0b93a; --honey-deep:#f5c862; --honey-soft:#3a2d12;
+  --g-common:#93ad7f; --g-rare:#6ea3ea; --g-epic:#b68ae6; --g-legend:#f0b93a;
+  --desk-a:#2a2419; --desk-b:#211c14; --taskbar:#1f1b15; --dl-bg:#2a2318; --dl-line:#3d3426;
+  --shadow:0 1px 0 rgba(0,0,0,.2),0 16px 40px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0e1014; --surface:#161920; --surface-2:#1d2129; --line:#2a2f39;
-  --ink:#eceef3; --ink-2:#c3c8d2; --muted:#8b92a0;
-  --accent:#8c95f4; --accent-soft:#242a4d; --honey:#f2c04f; --ok:#3cc28d; --warn:#e3a04a;
-  --desk:#2a3346; --desk-2:#222a3b; --taskbar:#1b2130; color-scheme:dark;
+  --bg:#14120e; --surface:#1c1914; --surface-2:#25211a; --line:#322c22;
+  --ink:#f3eee4; --ink-2:#cfc6b6; --muted:#968c7b;
+  --honey:#f0b93a; --honey-deep:#f5c862; --honey-soft:#3a2d12;
+  --g-common:#93ad7f; --g-rare:#6ea3ea; --g-epic:#b68ae6; --g-legend:#f0b93a;
+  --desk-a:#2a2419; --desk-b:#211c14; --taskbar:#1f1b15; --dl-bg:#2a2318; --dl-line:#3d3426;
+  color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1040px;margin:0 auto}
-h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.02em;margin:0}
-h1{font-size:clamp(34px,5.4vw,54px);line-height:1.12;font-weight:700}
-h2{font-size:clamp(24px,3.2vw,32px);line-height:1.25;font-weight:700}
-h3{font-size:18px;font-weight:600}
-p{margin:0}
-.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.lead{font-size:18px;color:var(--ink-2);max-width:34em}
-.muted{color:var(--muted)}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-button{font:inherit;cursor:pointer}
-.btn{display:inline-flex;align-items:center;gap:10px;border-radius:10px;padding:13px 20px;font-weight:700;font-size:15.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;transition:transform .12s,filter .15s}
-.btn:hover{filter:brightness(1.04)}.btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0e1014}}
-:root[data-theme="dark"] .btn.primary{color:#0e1014}
-.btn small{font:500 12px var(--f-mono);opacity:.8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--ink-2)}
+.nav nav a{text-decoration:none}
+.nav nav a:hover{color:var(--ink)}
+@media (max-width:760px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{background:color-mix(in srgb,var(--ink) 86%,var(--honey))}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
 .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-section{padding-block:72px}
-.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;max-width:640px}
+.btn[disabled]{opacity:.4;pointer-events:none}
 
-/* ---------- 히어로 ---------- */
-.hero{padding-block:56px 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
-.hero > *{min-width:0}
-.hero-copy{display:flex;flex-direction:column;gap:22px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 12.5px var(--f-mono);color:var(--muted)}
-.desk{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3.1;max-width:100%;
-  background:linear-gradient(180deg,var(--desk),var(--desk-2))}
-.desk .win{position:absolute;left:7%;top:9%;width:58%;height:52%;background:var(--surface);border-radius:10px;border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:7px}
-.desk .win i{display:block;height:8px;border-radius:4px;background:var(--surface-2)}
-.desk .win i:nth-child(1){width:40%;height:10px;background:var(--line)}
-.desk .win i.a{background:var(--accent-soft);width:80%}.desk .win i.h{background:color-mix(in srgb,var(--honey) 28%,transparent);width:55%}
-.desk .taskbar{position:absolute;left:0;right:0;bottom:0;height:9%;background:var(--taskbar);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 4%}
-.desk .taskbar b{width:16px;height:16px;border-radius:4px;background:var(--line)}
-.desk .taskbar span{margin-left:auto;font:500 11px var(--f-mono);color:var(--muted)}
-#deskCanvas{position:absolute;left:0;bottom:9%;width:100%;height:46%;image-rendering:pixelated}
-.bubble{position:absolute;bottom:52%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:13px;line-height:1.5;
-  box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:pre-line;max-width:62%;transform:translateX(-50%);transition:opacity .25s;pointer-events:none}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.hero{padding:72px 0 40px;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:40px}}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--honey-deep);background:var(--honey-soft);padding:6px 12px;border-radius:999px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--honey)}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.12;letter-spacing:-.035em;font-weight:800;margin:20px 0 18px}
+h1 em{font-style:normal;color:var(--honey-deep)}
+.lead{font-size:18px;color:var(--ink-2);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-size:14px;color:var(--muted)}
+.facts span::before{content:"✓";color:var(--honey);font-weight:700;margin-right:6px}
 
-/* ---------- 문장 데모 ---------- */
-.demo{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:stretch}
-.demo > *{min-width:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-.panel-label{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
-#demoText{width:100%;min-height:260px;resize:vertical;font:15px/1.8 var(--f-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
-#demoText:focus{border-color:var(--accent)}
-.rows{display:flex;flex-direction:column}
-.r{display:grid;grid-template-columns:78px 86px 1fr;gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
-.r:last-child{border-bottom:none}
-.k{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 0;text-align:center}
-.k.event{background:var(--accent-soft);color:var(--accent)}
-.k.todo{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
-.k.auto{background:color-mix(in srgb,var(--honey) 22%,transparent);color:var(--warn)}
-.when{font:500 12.5px/1.45 var(--f-mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
-.what{min-width:0}.what b{font-weight:600;overflow-wrap:anywhere}.what small{display:block;color:var(--muted);font-size:12.5px}
+.stage{position:relative;aspect-ratio:1.18;border-radius:28px;background:radial-gradient(120% 90% at 70% 10%,var(--desk-a),var(--desk-b));border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .icons{position:absolute;left:22px;top:22px;display:grid;gap:18px}
+.stage .icons i{display:block;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.stage .widget{position:absolute;right:22px;top:22px;width:min(46%,220px);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13px;box-shadow:var(--shadow)}
+.widget b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.widget ul{list-style:none;display:grid;gap:7px}
+.widget li{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.widget li::before{content:"";flex:none;width:14px;height:14px;border-radius:5px;border:1.5px solid var(--line)}
+.widget li.done{color:var(--muted);text-decoration:line-through}
+.widget li.done::before{background:var(--honey);border-color:var(--honey)}
+.widget .bar{margin-top:12px;height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.widget .bar i{display:block;height:100%;width:66%;background:var(--honey);border-radius:9px}
+.stage .taskbar{position:absolute;left:0;right:0;bottom:0;height:13%;background:color-mix(in srgb,var(--taskbar) 92%,transparent);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+.taskbar b{width:26px;height:26px;border-radius:7px;background:var(--surface-2)}
+.taskbar b:first-child{background:var(--honey)}
+.taskbar span{position:absolute;right:18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bubble{position:absolute;bottom:52%;transform:translateX(-50%);background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:var(--shadow);white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble.on{opacity:1}
+@media (max-width:600px){.stage .widget{display:none}.stage .icons{gap:12px}.stage .icons i{width:32px;height:32px}}
 
-/* ---------- 기능 ---------- */
-.features{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.feat{display:flex;flex-direction:column;gap:12px;min-width:0}
-.feat figure{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
-.feat img{display:block;width:100%;height:auto}
+section{padding:88px 0 0}
+.sec-head{max-width:640px;margin-bottom:36px}
+.kicker{font-size:14px;font-weight:700;color:var(--honey-deep);letter-spacing:.02em}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.2;letter-spacing:-.03em;font-weight:800;margin-top:10px}
+.sec-head p{color:var(--ink-2);margin-top:14px;font-size:17px}
+.muted{color:var(--muted)}
+
+.closet{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.closet{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.fit{padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:84px}
+@media (max-width:900px){.fit{position:static}}
+.fit-stage{position:relative;aspect-ratio:1.25;border-radius:14px;background:radial-gradient(90% 80% at 50% 30%,var(--surface),var(--surface-2));overflow:hidden}
+.fit-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.fit-stage .floor{position:absolute;left:12%;right:12%;bottom:7%;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,10,.16),transparent)}
+.fit-stage .note{position:absolute;left:12px;top:10px;font-size:12px;color:var(--muted)}
+.worn{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.worn span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.worn span.none{background:none;color:var(--muted);padding-left:0}
+.fit-actions{display:flex;flex-wrap:wrap;gap:8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--muted)}
+.total b{font-size:18px;color:var(--ink)}
+
+.grades{display:grid;gap:14px}
+.grade{padding:18px 18px 16px}
+.grade header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.grade header .gd{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;background:var(--gc)}
+.grade header .pr{font-size:14px;color:var(--muted)}
+.grade header .pr b{color:var(--ink);font-weight:700}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.item{position:relative;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;display:flex;flex-direction:column;gap:2px;min-height:68px}
+.item:hover{border-color:color-mix(in srgb,var(--gc) 60%,var(--line))}
+.item:active{transform:scale(.98)}
+.item b{font-size:15px;font-weight:650;line-height:1.35;padding-right:30px}
+.item small{font-size:12.5px;color:var(--muted)}
+.item[aria-pressed="true"]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
+.item[aria-pressed="true"]::after{content:"착용";position:absolute;right:10px;top:11px;font-size:11px;font-weight:700;color:var(--gc)}
+.item .mo{margin-top:4px;font-size:12px;font-weight:600;color:var(--gc)}
+.g-common{--gc:var(--g-common)} .g-rare{--gc:var(--g-rare)} .g-epic{--gc:var(--g-epic)} .g-legendary{--gc:var(--g-legend)}
+
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.feat{grid-column:span 2;padding:22px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.feat.w3{grid-column:span 3}
+.feat.w4{grid-column:span 4}
+@media (max-width:900px){.feat,.feat.w3,.feat.w4{grid-column:span 6}}
+.feat h3{font-size:19px;letter-spacing:-.02em;font-weight:700}
 .feat p{color:var(--ink-2);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{font-size:12.5px;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
-.wide{grid-column:1/-1;display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:center}
-.wide > *{min-width:0}
-.sprites{display:flex;flex-wrap:wrap;gap:6px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;justify-content:center}
-.sprites figure{margin:0;text-align:center;font:500 11px var(--f-mono);color:var(--muted)}
-.sprites canvas{width:96px;height:126px;display:block}
+.feat figure{margin:6px -22px -22px;border-top:1px solid var(--line);background:var(--surface-2);overflow:hidden}
+.feat figure.top{margin:-22px -22px 6px;border-top:0;border-bottom:1px solid var(--line)}
+.feat figure img{width:100%;height:auto}
+.feat .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--honey-soft);color:var(--honey-deep);margin-bottom:6px}
+.feat .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.week{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:auto;padding-top:14px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--muted)}
+.week i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--surface-2)}
+.week div.today i{background:var(--honey)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.chips span{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
 
-/* ---------- 설치 ---------- */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;padding:0;margin:0;counter-reset:s}
-.steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s;display:flex;flex-direction:column;gap:8px;min-width:0}
-.steps li::before{content:counter(s);font:600 13px var(--f-mono);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.steps p{font-size:14.5px;color:var(--ink-2)}
-kbd{font:500 12.5px var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.demo{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+@media (max-width:900px){.demo{grid-template-columns:1fr}}
+.panel{overflow:hidden;display:flex;flex-direction:column}
+.panel-label{display:flex;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.panel-label span:first-child{font-weight:700;color:var(--ink)}
+textarea{flex:1;min-height:280px;border:0;outline:0;resize:vertical;padding:16px 18px;font:inherit;font-size:15px;line-height:1.85;background:transparent;color:var(--ink)}
+.rows{padding:6px 10px 10px;max-height:420px;overflow:auto}
+.r{display:grid;grid-template-columns:64px 84px minmax(0,1fr);gap:10px;align-items:start;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.r:last-child{border-bottom:0}
+.r .k{font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.r .k.event{background:var(--honey-soft);color:var(--honey-deep)}
+.r .k.auto{background:color-mix(in srgb,var(--g-rare) 14%,transparent);color:var(--g-rare)}
+.r .when{color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:13px}
+.r small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 
-/* ---------- 다운로드 ---------- */
-.dl{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
-.dl > *{min-width:0}
-.dl-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch;min-width:260px}
-.btn.off{opacity:.45;pointer-events:none}
-.dl-actions .btn{justify-content:center}
-#dlStatus{font-size:13px;color:var(--muted);min-height:20px}
-.faq{margin-top:28px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 28px}
-.faq div{min-width:0}.faq b{display:block;font-weight:600;margin-bottom:2px}.faq p{color:var(--ink-2);font-size:14.5px}
-footer{padding-block:28px 48px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.steps li{padding:22px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;margin-bottom:14px}
+.steps h3{font-size:17px;margin-bottom:6px}
+.steps p{font-size:15px;color:var(--ink-2)}
+kbd{font:inherit;font-size:.9em;padding:1px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.tip{margin-top:16px;padding:16px 20px;border-radius:14px;background:var(--honey-soft);color:var(--ink-2);font-size:15px}
+.tip b{color:var(--ink)}
 
-@media (max-width:820px){
-  .hero,.demo,.wide,.dl{grid-template-columns:1fr}
-  .features,.faq{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
-  .dl-actions{min-width:0}
-  section{padding-block:52px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.dl{margin-top:88px;padding:40px 44px;border-radius:28px;background:var(--dl-bg,#1c1915);border:1px solid var(--dl-line,transparent);color:#f7f3ea;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+@media (max-width:860px){.dl{grid-template-columns:1fr;padding:32px 24px}}
+.dl canvas{width:150px;height:150px}
+@media (max-width:860px){.dl canvas{display:none}}
+.dl h2{color:#f7f3ea;margin-top:0}
+.dl p{color:#bdb4a4;margin-top:8px;font-size:15px}
+.dl .btn.primary{background:#f0b93a;color:#1c1915;border-color:#f0b93a;height:54px;padding:0 26px;font-size:16px}
+.dl .btn.ghost{background:transparent;color:#f7f3ea;border-color:#4a4337}
+.dl-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+
+.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;margin-top:56px}
+@media (max-width:760px){.faq{grid-template-columns:1fr}}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--muted);font-weight:400;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin-top:8px;color:var(--ink-2);font-size:15px}
+
+footer{margin-top:80px;padding:28px 0 48px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--muted)}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
 </style>
-
-<style>body{margin:0}</style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">Windows 데스크톱 앱 · v5.0</span>
-      <h1>바탕화면을 걷는 도트 캐릭터가 일정을 챙겨드려요</h1>
-      <p class="lead">메모를 붙여넣으면 일정과 할 일로 정리하고, 시간이 정해지지 않은 작업은 빈 시간에 배치합니다. 알람이 울리면 캐릭터가 화면 가운데로 달려와요.</p>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="">릴리 스케줄러</a>
+    <nav><a href="#closet">3D 옷장</a><a href="#features">기능</a><a href="#try">문장 일정</a><a href="#install">설치</a></nav>
+    <a class="btn sm primary" data-dl href="#download">받기</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <span class="tag"><i></i><span data-ver>Windows 앱</span> · 3D 릴리 업데이트</span>
+      <h1>바탕화면에 사는<br>일정 비서, <em>릴리</em></h1>
+      <p class="lead">작업 표시줄 위를 걸어 다니는 벌꿀오소리가 일정과 할 일을 챙기고, 알람이 울리면 놀라고, 다 끝내면 같이 기뻐해요. 업무 시간도 알아서 재 줍니다.</p>
       <div class="cta">
-        <a class="btn primary" href="#download"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Windows용 다운로드 <small>74 MB</small></a>
-        <a class="btn" href="#try">문장 분석 체험하기</a>
+        <a class="btn primary" data-dl href="#download"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Windows용 무료 받기</a>
+        <a class="btn" href="#closet">옷장 구경하기</a>
       </div>
-      <div class="meta"><span>Windows 10 / 11</span><span>설치 없이 실행</span><span>오프라인 동작</span><span>무료</span></div>
+      <div class="facts"><span>설치 없이 실행</span><span>인터넷 없이 동작</span><span>Windows 10 · 11</span></div>
     </div>
-    <div class="desk" aria-label="바탕화면 미리보기: 벌꿀오소리 캐릭터가 작업 표시줄 위를 걸어다님">
-      <div class="win"><i></i><i class="a"></i><i></i><i class="h"></i><i></i><i class="a"></i></div>
-      <canvas id="deskCanvas" width="480" height="168"></canvas>
-      <div class="bubble" id="deskBubble"></div>
-      <div class="taskbar"><b></b><b></b><b></b><span id="deskClock">09:41</span></div>
+    <div class="stage" id="stage" aria-label="바탕화면 미리보기: 릴리가 작업 표시줄 위를 걸어 다님">
+      <div class="icons"><i></i><i></i><i></i></div>
+      <div class="widget">
+        <b>오늘 할 일 · 2 / 3</b>
+        <ul><li class="done">주간 보고서 제출</li><li class="done">10:00 팀 회의</li><li>15:00 거래처 미팅</li></ul>
+        <div class="bar"><i></i></div>
+      </div>
+      <canvas id="heroCv"></canvas>
+      <div class="bubble" id="heroBubble"></div>
+      <div class="taskbar"><b></b><b></b><b></b><b></b><span id="clock">09:41</span></div>
     </div>
-  </header>
+  </div>
+
+  <section id="closet">
+    <div class="sec-head reveal">
+      <span class="kicker">3D 옷장 · 14종</span>
+      <h2>입혀 보고, 마음에 들면 꿀로</h2>
+      <p>할 일을 끝내고 모은 꿀로 옷을 사요. 머리·얼굴·목·복장·구루마 부위마다 하나씩, 겹쳐 입을 수 있어요. 아래에서 눌러 미리 입혀 보세요.</p>
+    </div>
+    <div class="closet">
+      <div class="card fit reveal">
+        <div class="fit-stage"><div class="floor"></div><canvas id="fitCv"></canvas><span class="note" id="fitNote">미리보기</span></div>
+        <div class="worn" id="worn"></div>
+        <div class="fit-actions">
+          <button class="btn sm" id="fitRandom" type="button">랜덤 코디</button>
+          <button class="btn sm" id="fitClear" type="button">전체 벗기</button>
+          <button class="btn sm" id="fitEncore" type="button" disabled>별빛 커튼콜 보기</button>
+        </div>
+        <div class="total"><span>이 코디 가격</span><span>꿀 <b id="fitTotal">0</b>개</span></div>
+      </div>
+      <div class="grades" id="grades"></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="sec-head reveal">
+      <span class="kicker">기능</span>
+      <h2>할 일은 깔끔하게, 하루는 덜 외롭게</h2>
+    </div>
+    <div class="bento">
+      <article class="card feat w4 reveal">
+        <h3>일정과 할 일을 한 곳에서</h3>
+        <p>체크하면 밑줄이 그어지고 완료돼요. 시간을 정하면 그 시간에 릴리가 알려 주고, 끝내지 못한 일은 다음 날로 넘어갑니다.</p>
+        <figure><img src="img/today.png" alt="오늘 화면: 할 일 목록과 오늘 일정" loading="lazy"></figure>
+      </article>
+      <article class="card feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+        <h3>업무 시간 기록</h3>
+        <p>출근 버튼이나 할 일 옆 ▶ 하나로 시작해요. 자리를 비운 시간은 알아서 빼고, 오래 앉아 있으면 스트레칭을 권해요.</p>
+        <div class="week" aria-label="이번 주 업무 시간 그래프 예시"><div><i style="height:62%"></i>월</div><div><i style="height:80%"></i>화</div><div><i style="height:55%"></i>수</div><div class="today"><i style="height:88%"></i>목</div><div><i style="height:8%"></i>금</div></div>
+      </article>
+      <article class="card feat reveal">
+        <figure class="top"><img src="img/alarm.png" alt="알람 창과 캐릭터" loading="lazy"></figure>
+        <h3>놓치지 않는 알람</h3>
+        <p>미리 알림, 소리, 5·10분 뒤 다시 알림. 알람은 애니메이션을 기다리지 않고 바로 떠요.</p>
+      </article>
+      <article class="card feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div>
+        <h3>기운 없으면 낮잠</h3>
+        <p>릴리 기운이 떨어지면 스스로 낮잠을 자고, 다 차면 혼자 일어나요. 버튼 한 번으로 재울 수도 있어요.</p>
+        <div class="chips"><span>감정 표현 8종</span><span>자연스러운 걷기</span></div>
+      </article>
+      <article class="card feat reveal">
+        <figure class="top"><img src="img/widgets.png" alt="바탕화면 달력 위젯과 데일리 위젯" loading="lazy"></figure>
+        <h3>바탕화면 위젯</h3>
+        <p>달력과 오늘 완료율 위젯을 띄워 두세요. 클릭 통과 잠금도 돼요.</p>
+      </article>
+      <article class="card feat w3 reveal">
+        <h3>달력과 구글 캘린더</h3>
+        <p>월간·주간 보기, 기간 일정, 반복 일정. 구글 캘린더와 연동해서 가져오고 보낼 수 있어요.</p>
+        <figure><img src="img/calendar-dark.png" alt="월간 캘린더 화면" loading="lazy"></figure>
+      </article>
+      <article class="card feat w3 reveal">
+        <h3>가볍게, 상시 실행용으로</h3>
+        <p>미리 구운 3D 이미지를 쓰기 때문에 실시간 3D 연산이 없어요. 지금 입은 옷과 지금 동작만 메모리에 올리고, 화면이 잠기면 멈춥니다. 절전 모드도 있어요.</p>
+        <div class="chips"><span>고화질 24fps</span><span>절전 12fps</span><span>업데이트 전 자동 백업</span><span>데이터는 내 PC에만</span></div>
+      </article>
+    </div>
+  </section>
 
   <section id="try">
-    <div class="sec-head">
-      <span class="eyebrow">문장으로 일정 만들기</span>
-      <h2>적어둔 그대로 붙여넣으면 끝</h2>
-      <p class="muted">아래 입력창을 고쳐 보세요. 앱에 들어 있는 분석기와 같은 코드가 이 페이지에서 바로 돌아갑니다. 날짜는 오늘 기준으로 계산돼요.</p>
+    <div class="sec-head reveal">
+      <span class="kicker">문장으로 일정 만들기</span>
+      <h2>적어 둔 그대로 붙여넣으면 끝</h2>
+      <p>왼쪽 글을 고쳐 보세요. 앱에 들어 있는 분석기와 같은 코드가 이 페이지에서 바로 돌아가요. 날짜는 오늘 기준이에요.</p>
     </div>
-    <div class="demo">
-      <div class="panel">
+    <div class="demo reveal">
+      <div class="card panel">
         <div class="panel-label"><span>입력</span><span>줄바꿈 · 쉼표로 구분</span></div>
         <textarea id="demoText" spellcheck="false" aria-label="일정 문장 입력">내일 오후 3시 팀 회의 10분 전 알림
 금요일까지 분기 보고서 작성 2시간
 매일 아침 8시 약 먹기
-평일 저녁 7시 헬스
 다음주 수요일 10시 반 치과
 영어 단어 외우기 30분
 장보기, 택배 보내기
 모레까지 과제 제출 중요!!</textarea>
       </div>
-      <div class="panel">
+      <div class="card panel">
         <div class="panel-label"><span>정리 결과</span><span id="demoCount"></span></div>
         <div class="rows" id="demoRows"></div>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="sec-head">
-      <span class="eyebrow">기능</span>
-      <h2>일정 관리는 깔끔하게, 캐릭터는 귀엽게</h2>
-    </div>
-    <div class="features">
-      <div class="feat">
-        <figure><img src="img/today.png" alt="오늘 화면: 할 일 목록, 오늘 일정, 집중 타이머, 펫 상태" loading="lazy"></figure>
-        <h3>오늘 할 일</h3>
-        <p>체크리스트와 진행률, 마감일 표시. 끝내지 못한 일은 다음 날로 자동 이월됩니다.</p>
-      </div>
-      <div class="feat">
-        <figure><img src="img/calendar-dark.png" alt="다크 모드 월간 캘린더와 날짜별 상세 패널" loading="lazy"></figure>
-        <h3>캘린더</h3>
-        <p>월간·주간 보기, 분류별 색상, 매일·평일·매주·매월 반복. 시스템 설정에 맞춰 다크 모드로 바뀌어요.</p>
-      </div>
-      <div class="feat">
-        <figure><img src="img/alarm.png" alt="집중 타이머 칩이 뜬 캐릭터와 알람 창" loading="lazy"></figure>
-        <h3>알람과 집중</h3>
-        <p>미리 알림, 알람 창과 소리, 5·10분 다시 알림. 뽀모도로 타이머가 돌아가는 동안 캐릭터가 옆에서 같이 공부합니다.</p>
-      </div>
-      <div class="feat">
-        <figure><img src="img/smart.png" alt="문장으로 일정 만들기 미리보기 표" loading="lazy"></figure>
-        <h3>자동 스케줄링</h3>
-        <p>"보고서 2시간"처럼 걸리는 시간만 적으면 기존 일정과 겹치지 않는 빈 시간을 찾아 배치해요. 추가 전에 표에서 고칠 수 있습니다.</p>
-      </div>
-      <div class="feat">
-        <figure><img src="img/widgets.png" alt="바탕화면에 띄운 달력 위젯과 데일리 위젯" loading="lazy"></figure>
-        <h3>바탕화면 위젯</h3>
-        <p>달력과 데일리 위젯을 바탕화면에 띄워 둘 수 있어요. 데일리 위젯은 오늘 할 일 완료율, 남은 일정 타임라인, 최근 7일 기록을 그래프로 보여줍니다. 항상 위·투명도·클릭 통과 잠금을 지원해요.</p>
-        <div class="chips"><span>달력 위젯</span><span>데일리 위젯</span><span>완료율 그래프</span><span>잠금 모드</span></div>
-      </div>
-      <div class="feat">
-        <h3>바탕화면 미니게임 · 큰 달력</h3>
-        <p>바탕화면 전체에 간식이 떨어지고, 릴리가 작업 표시줄 위를 달리며 받아요. 캘린더는 "크게 보기"로 창 전체를 달력으로 쓸 수 있습니다.</p>
-        <div class="chips"><span>45초 간식 받기</span><span>꿀 보상</span><span>달력 크게 보기</span></div>
-      </div>
-      <div class="wide">
-        <div class="feat">
-          <h3>벌꿀오소리 릴리</h3>
-          <p>128px 고해상도로 그린 릴리는 머리·팔·다리·꼬리가 따로 움직여요. 걷기, 공놀이, 씻기, 집중, 레벨업까지 행동마다 전용 모션과 표정이 있습니다. 할 일과 일정을 끝내면 꿀이 쌓이고, 모은 꿀로 모자와 리본을 사 줄 수 있어요. 기본 캐릭터 8종에, 그림 파일을 도트로 바꿔 나만의 캐릭터도 만들 수 있어요.</p>
-          <div class="chips"><span>배부름 · 기분 · 청결 · 기운</span><span>레벨업</span><span>미니게임</span><span>액세서리 7종</span><span>14가지 모션</span><span>13가지 표정</span><span>꿀 모으기</span><span>32/64/128 도트 편집기</span></div>
-        </div>
-        <div class="sprites" id="sprites" aria-label="벌꿀오소리 캐릭터의 동작 프레임"></div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sec-head"><span class="eyebrow">설치</span><h2>세 단계면 바로 실행</h2></div>
-    <ol class="steps">
-      <li><h3>내려받기</h3><p>아래 버튼으로 <kbd>PixelPetScheduler-win.zip</kbd>을 받아요.</p></li>
-      <li><h3>압축 풀기</h3><p>파일을 우클릭해 <kbd>압축 풀기</kbd>를 누르고, 원하는 폴더에 둡니다.</p></li>
-      <li><h3>실행</h3><p><kbd>PixelPetScheduler.exe</kbd>를 더블클릭해요. 파란 경고 창이 뜨면 <kbd>추가 정보</kbd> → <kbd>실행</kbd>을 누르세요.</p></li>
+  <section id="install">
+    <div class="sec-head reveal"><span class="kicker">설치</span><h2>세 단계면 바로 실행</h2></div>
+    <ol class="steps reveal">
+      <li class="card"><h3>내려받기</h3><p><kbd>PixelPetScheduler-win.zip</kbd> 파일을 받아요.</p></li>
+      <li class="card"><h3>차단 해제 후 압축 풀기</h3><p>zip을 우클릭 → <kbd>속성</kbd> → <kbd>차단 해제</kbd> 체크 → 확인. 그다음 압축을 풀어요.</p></li>
+      <li class="card"><h3>실행</h3><p><kbd>PixelPetScheduler.exe</kbd>를 더블클릭해요. 파란 창이 뜨면 <kbd>추가 정보</kbd> → <kbd>실행</kbd>을 누르세요.</p></li>
     </ol>
+    <p class="tip"><b>업데이트할 때는</b> 새 exe로 바꿔 끼우기만 하면 돼요. 일정·꿀·옷은 그대로 이어지고, 업데이트 전에 데이터가 자동으로 백업됩니다.</p>
   </section>
 
-  <section id="download">
-    <div class="dl">
+  <section id="download" style="padding-top:0">
+    <div class="dl reveal">
+      <canvas id="dlCv" width="300" height="300" aria-hidden="true"></canvas>
       <div>
-        <span class="eyebrow">다운로드</span>
-        <h2 style="margin-top:10px">Pixel Pet Scheduler 5.0</h2>
-        <p class="muted" style="margin-top:8px">Windows 10/11 64비트 · 단일 실행 파일 · 74.3 MB zip</p>
+        <h2>릴리를 바탕화면에 데려가세요</h2>
+        <p id="dlMeta">Windows 10 · 11 (64비트) · 단일 실행 파일 · 무료</p>
       </div>
       <div class="dl-actions">
-        <a class="btn primary" id="dlWin"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Windows용 받기</a>
-        <div id="dlStatus" role="status"></div>
-        <a class="btn" id="dlSrc">GitHub에서 소스 보기</a>
+        <a class="btn primary" data-dl href="#"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-dllabel>Windows용 받기</span></a>
+        <a class="btn ghost" href="https://github.com/rlawnsdusqwe-design/pixel-pet-scheduler" target="_blank" rel="noopener">소스 코드 보기</a>
       </div>
     </div>
     <div class="faq">
-      <div><b>Mac에서도 되나요?</b><p>지금은 Windows용 실행 파일만 있어요. Mac에서는 소스 코드를 받아 <kbd>npm install</kbd> → <kbd>npm start</kbd>로 실행할 수 있습니다.</p></div>
-      <div><b>데이터는 어디에 저장되나요?</b><p>내 컴퓨터의 <kbd>%APPDATA%\pixel-pet-scheduler</kbd>에만 저장되고, 인터넷으로 보내지지 않아요.</p></div>
-      <div><b>컴퓨터를 켤 때 자동으로 실행하려면?</b><p><kbd>Win + R</kbd> → <kbd>shell:startup</kbd>을 열고 exe의 바로가기를 넣어 두세요.</p></div>
-      <div><b>캐릭터는 어떻게 끄나요?</b><p>캐릭터나 작업 표시줄 아이콘을 우클릭해 <kbd>종료</kbd>를 누르면 됩니다.</p></div>
+      <details><summary>"Windows의 PC 보호" 창이 떠요</summary><p><kbd>추가 정보</kbd> → <kbd>실행</kbd>을 누르면 돼요. 스마트 앱 컨트롤이 막으면, 압축을 풀기 전에 zip 속성에서 <kbd>차단 해제</kbd>를 체크하세요.</p></details>
+      <details><summary>데이터는 어디에 저장되나요?</summary><p>내 컴퓨터의 <kbd>%APPDATA%\pixel-pet-scheduler</kbd>에만 저장돼요. 구글 캘린더 연동을 켠 경우에만 구글과 주고받아요.</p></details>
+      <details><summary>컴퓨터가 느려지지 않나요?</summary><p>릴리 창은 보통 CPU 2% 안팎을 써요. 더 가볍게 쓰려면 설정에서 절전 모드(12fps)를 고르세요. 화면이 잠기거나 가려지면 그리기를 멈춰요.</p></details>
+      <details><summary>컴퓨터를 켤 때 자동으로 실행하려면?</summary><p><kbd>Win + R</kbd> → <kbd>shell:startup</kbd>을 열고 exe 바로가기를 넣어 두세요.</p></details>
+      <details><summary>예전 도트 릴리도 쓸 수 있나요?</summary><p>네. 설정의 캐릭터 목록에서 도트 캐릭터로 바꿀 수 있고, 도트 액세서리도 그대로 남아 있어요.</p></details>
+      <details><summary>Mac에서도 되나요?</summary><p>지금은 Windows용 실행 파일만 있어요. Mac에서는 소스를 받아 <kbd>npm install</kbd> → <kbd>npm start</kbd>로 실행할 수 있어요.</p></details>
     </div>
   </section>
 
-  <footer><span>Pixel Pet Scheduler 5.0</span><span>v1 · v2 사용자 데이터는 그대로 이어집니다</span></footer>
-</div>
+  <footer><span>벌꿀오소리 릴리 스케줄러 <span data-ver></span></span><a href="https://github.com/rlawnsdusqwe-design/pixel-pet-scheduler/releases" target="_blank" rel="noopener">업데이트 내역</a></footer>
+</main>
 
 <script src="js/shared.js"></script>
-<script src="js/lily.js"></script>
-<script src="js/characters.js"></script>
-<script src="js/render.js"></script>
 <script src="js/parse.js"></script>
+<script src="img/lily3d/lily3d.js"></script>
 <script>
 (() => {
-  const S = window.Shared, ch = window.BuiltinCharacters.list[0];
+  const S = window.Shared, L = window.LILY3D, BASE = 'img/lily3d/';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ITEMS = S.V5_ITEMS, byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  const SLOT_LABEL = { head: '머리', face: '얼굴', neck: '목', body: '복장', cart: '구루마' };
+  const ORDER = ['body', 'neck', 'head', 'face'];
 
-  // ---------- 히어로: 작업 표시줄 위를 걷는 캐릭터 ----------
-  const cv = document.getElementById('deskCanvas'), g = cv.getContext('2d');
-  const sprite = document.createElement('canvas'); sprite.width = 128; sprite.height = 168;
-  const sctx = sprite.getContext('2d');
-  const bubble = document.getElementById('deskBubble');
-  const LINES = ['다음 일정은 15:00 팀 회의!', '할 일 3개 남았어. 같이 하자', '보고서 작성을 11:00에\n넣어뒀어', '물 한 잔 마셨어?', '집중 25분 시작!'];
-  let x = 300, dir = -1, t = 0, mode = 'walk', timer = 90, line = 0;
-  g.imageSmoothingEnabled = true;
-  function frame() {
-    t++;
-    if (mode === 'walk') {
-      x += dir * 1.1;
-      if (x < 40) { x = 40; dir = 1; } if (x > cv.width - 40) { x = cv.width - 40; dir = -1; }
-      if (--timer <= 0) { mode = 'talk'; timer = 150; bubble.textContent = LINES[line++ % LINES.length]; bubble.style.opacity = 1; }
-    } else if (--timer <= 0) { mode = 'walk'; timer = 120 + Math.random() * 100; bubble.style.opacity = 0; if (Math.random() < .4) dir *= -1; }
-    const f = mode === 'walk' ? 'walk' : (Math.floor(t / 60) % 4 === 3 ? 'wave' : 'idle');
-    Render.renderPet(sctx, ch, f, { flip: dir < 0, acc: 'ribbon' });
-    g.clearRect(0, 0, cv.width, cv.height);
-    g.drawImage(sprite, Math.round(x - 48), cv.height - 126, 96, 126); // 128px 리그를 96px로
-    bubble.style.left = (x / cv.width * 100) + '%';
-    if (!reduce) requestAnimationFrame(frame);
+  // 스프라이트: 필요한 시트만 한 번씩 불러옴
+  const imgs = new Map(), ready = new Map();
+  const load = (f) => {
+    if (!imgs.has(f)) imgs.set(f, new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = BASE + f; }));
+    return imgs.get(f);
+  };
+  function sheetsFor(clip, wear) {
+    const C = L.clips[clip], out = [];
+    if (wear.cart && clip !== 'walk') out.push({ ...L.park, park: true });
+    out.push(C.layers.base);
+    for (const slot of ORDER) {
+      let id = wear[slot];
+      if (clip === 'encore' && slot === 'head') id = 'lily6/astro';
+      const it = id && byId[id]; if (!it) continue;
+      const sh = it.layer ? C.layers[it.layer] : C.extras[it.key === 'suit' && wear.neck ? 'suitPlain' : it.key];
+      if (sh) out.push(sh);
+    }
+    return out;
   }
-  bubble.style.opacity = 0;
-  frame();
-  const clock = document.getElementById('deskClock'), tick = () => (clock.textContent = S.hm(new Date()));
-  tick(); setInterval(tick, 30000);
+  async function prepare(clip, wear) {
+    const list = sheetsFor(clip, wear);
+    await Promise.all(list.map(async (s) => { const im = await load(s.file); if (im) ready.set(s.file, im); }));
+    return list;
+  }
+  const frames = (clip) => L.clips[clip].layers.base.count;
+  function draw(ctx, list, i, ox, oy, s, flip) {
+    ctx.save();
+    if (flip) { ctx.translate(ox * 2 + L.size[0] * s, 0); ctx.scale(-1, 1); }
+    for (const sh of list) {
+      const im = ready.get(sh.file); if (!im) continue;
+      const n = sh.park ? 0 : i % sh.count, c = n % sh.cols, r = Math.floor(n / sh.cols);
+      ctx.drawImage(im, c * sh.w, r * sh.h, sh.w, sh.h, ox + sh.x * s, oy + sh.y * s, sh.w * s, sh.h * s);
+    }
+    ctx.restore();
+  }
+  function fitCanvas(cv) {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    const w = Math.round(r.width * d), h = Math.round(r.height * d);
+    if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    return { w: cv.width, h: cv.height };
+  }
+  // 화면에 보이고 탭이 활성일 때만 그림
+  const visible = new WeakMap();
+  const io = new IntersectionObserver((es) => es.forEach((e) => visible.set(e.target, e.isIntersecting)));
+  const loop = (el, fps, fn) => {
+    io.observe(el); let last = 0;
+    const step = (t) => { if (!document.hidden && visible.get(el) !== false && t - last >= 1000 / fps - 2) { last = t; fn(); } requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
 
-  // ---------- 동작 프레임 ----------
-  const SP = [['idle', '기본'], ['walk', '걷기'], ['cheer', '기쁨'], ['wave', '인사'], ['eat', '꿀 먹기'], ['focus', '집중'], ['play', '공놀이'], ['wash', '씻기'], ['stroke', '쓰다듬'], ['proud', '레벨업'], ['surprised', '놀람'], ['dizzy', '어질어질'], ['sad', '슬픔'], ['angry', '화남'], ['gift', '선물'], ['alarm', '알람'], ['sleep', '잠']];
-  const box = document.getElementById('sprites'), cvs = [];
-  const spriteLoop = () => { for (const [c, k] of cvs) Render.renderPet(c.getContext('2d'), ch, k); if (!reduce) requestAnimationFrame(spriteLoop); };
-  setTimeout(spriteLoop, 0);
-  for (const [k, l] of SP) {
-    const fig = document.createElement('figure'), c = document.createElement('canvas'); c.width = 128; c.height = 168;
-    fig.append(c, l); box.append(fig); cvs.push([c, k]);
+  // ---------- 히어로 ----------
+  const heroWear = { body: 'lily6/suit', face: 'lily6/round', neck: null, head: null, cart: null };
+  const hero = document.getElementById('heroCv'), hg = hero.getContext('2d'), bubble = document.getElementById('heroBubble');
+  const LINES = ['15시에 거래처 미팅 있어!', '할 일 하나 남았어. 같이 하자', '1시간 30분째야. 스트레칭!', '보고서 끝! 꿀 받았다 🍯', '물 한 잔 마셨어?'];
+  const H = { x: 0.6, dir: -1, clip: 'idle', f: 0, left: 0, t: 0, line: 0, lists: {} };
+  Promise.all([prepare('idle', heroWear), prepare('walk', heroWear)]).then(([a, b]) => { H.lists.idle = a; H.lists.walk = b; });
+  function heroStep() {
+    const { w, h } = fitCanvas(hero); if (!H.lists.idle) return;
+    const s = h / 400, floor = h * 0.885, travel = L.travel.walk * s;
+    if (!reduce) { H.f++; H.t++; }
+    if (H.clip === 'idle') {
+      if (H.t === 12) { bubble.textContent = LINES[H.line++ % LINES.length]; bubble.classList.add('on'); }
+      if (H.t > 64) {
+        bubble.classList.remove('on');
+        if (H.x < 0.3) H.dir = 1; else if (H.x > 0.75) H.dir = -1; else if (Math.random() < 0.4) H.dir *= -1;
+        H.clip = 'walk'; H.f = 0; H.t = 0; H.left = 2 + Math.floor(Math.random() * 2);
+      }
+    } else {
+      H.x += (H.dir * travel / frames('walk')) / w;
+      if (H.f >= frames('walk')) { H.f = 0; if (--H.left <= 0 || H.x < 0.2 || H.x > 0.84) { H.clip = 'idle'; H.t = 0; H.f = 0; } }
+    }
+    hg.clearRect(0, 0, w, h);
+    const ax = H.x * w, ox = ax - 74 * s, oy = floor - 148 * s;
+    draw(hg, H.lists[H.clip], H.f, ox, oy, s, H.dir > 0);
+    bubble.style.left = (ax / w * 100) + '%';
+    bubble.style.bottom = ((h - oy - 6 * s) / h * 100) + '%';
   }
+  loop(hero, 12, heroStep);
+  const clock = document.getElementById('clock'), tick = () => (clock.textContent = S.hm(new Date())); tick(); setInterval(tick, 30000);
+
+  // ---------- 옷장 ----------
+  const GR = [['common', '일반'], ['rare', '희귀'], ['epic', '에픽'], ['legendary', '레전드리']];
+  const wear = { head: null, face: null, neck: null, body: 'lily6/suit', cart: null };
+  const box = document.getElementById('grades'), btns = {};
+  const F = { clip: 'idle', f: 0, list: null, react: false, wantEncore: false, sig: '' };
+  for (const [g, label] of GR) {
+    const list = ITEMS.filter((i) => i.grade === g); if (!list.length) continue;
+    const prices = [...new Set(list.map((i) => i.price))].sort((a, b) => a - b);
+    const sec = document.createElement('div'); sec.className = `card grade g-${g} reveal`;
+    const head = document.createElement('header');
+    head.innerHTML = `<span class="gd">${label}</span><span class="pr">꿀 <b>${prices.join(' · ')}</b>개</span>`;
+    const grid = document.createElement('div'); grid.className = 'items';
+    for (const it of list) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.setAttribute('aria-pressed', 'false');
+      const bt = document.createElement('b'); bt.textContent = it.name;
+      const sm = document.createElement('small'); sm.textContent = `${SLOT_LABEL[it.slot]} · 꿀 ${it.price}`;
+      b.append(bt, sm);
+      if (it.motionName) { const m = document.createElement('span'); m.className = 'mo'; m.textContent = '전용 동작 · ' + it.motionName; b.append(m); }
+      if (it.desc) b.title = it.desc;
+      b.addEventListener('click', () => {
+        wear[it.slot] = wear[it.slot] === it.id ? null : it.id;
+        F.react = wear[it.slot] === it.id;
+        if (it.id === 'lily6/astro' && wear.head === it.id) F.wantEncore = true;
+        refresh();
+      });
+      grid.append(b); btns[it.id] = b;
+    }
+    sec.append(head, grid); box.append(sec);
+  }
+  const fit = document.getElementById('fitCv'), fg = fit.getContext('2d'), note = document.getElementById('fitNote');
+  async function refresh() {
+    const ids = ['head', 'face', 'neck', 'body', 'cart'].map((s) => wear[s]).filter(Boolean);
+    for (const id in btns) btns[id].setAttribute('aria-pressed', String(ids.includes(id)));
+    const worn = document.getElementById('worn'); worn.replaceChildren();
+    if (!ids.length) { const n = document.createElement('span'); n.className = 'none'; n.textContent = '아무것도 안 입었어요'; worn.append(n); }
+    for (const id of ids) { const t = document.createElement('span'); t.textContent = byId[id].name; worn.append(t); }
+    document.getElementById('fitTotal').textContent = ids.reduce((a, id) => a + byId[id].price, 0).toLocaleString();
+    document.getElementById('fitEncore').disabled = wear.head !== 'lily6/astro';
+    const clip = F.wantEncore && wear.head === 'lily6/astro' ? 'encore' : F.react ? 'joy' : 'idle';
+    F.wantEncore = false; F.react = false;
+    const sig = JSON.stringify(wear) + clip; F.sig = sig;
+    if (!F.list) note.textContent = '불러오는 중…';
+    const list = await prepare(clip, wear);
+    if (F.sig !== sig) return;
+    F.list = list; F.clip = clip; F.f = 0;
+    note.textContent = clip === 'encore' ? '별빛 커튼콜' : '미리보기';
+    if (clip !== 'idle') prepare('idle', wear);
+  }
+  function fitStep() {
+    const { w, h } = fitCanvas(fit); if (!F.list) return;
+    const wide = !!wear.cart && F.clip !== 'walk', cw = (wide ? L.wide[0] : L.size[0]);
+    const s = Math.min(h / 175, w / (cw + 20));
+    const ox = (w - cw * s) / 2, oy = h * 0.95 - 152 * s;
+    fg.clearRect(0, 0, w, h);
+    draw(fg, F.list, F.f, ox, oy, s, false);
+    if (!reduce) F.f++;
+    if (F.f >= frames(F.clip)) {
+      F.f = 0;
+      if (F.clip !== 'idle') { F.clip = 'idle'; note.textContent = '미리보기'; F.list = sheetsFor('idle', wear); prepare('idle', wear); }
+    }
+  }
+  loop(fit, 12, fitStep);
+  document.getElementById('fitClear').onclick = () => { for (const k in wear) wear[k] = null; refresh(); };
+  document.getElementById('fitRandom').onclick = () => {
+    for (const slot of ['head', 'face', 'neck', 'body']) { const c = ITEMS.filter((i) => i.slot === slot); wear[slot] = Math.random() < 0.75 ? c[Math.floor(Math.random() * c.length)].id : null; }
+    wear.cart = Math.random() < 0.3 ? 'v5_cart' : null; F.react = true; refresh();
+  };
+  document.getElementById('fitEncore').onclick = () => { F.wantEncore = true; refresh(); };
+  refresh();
+
+  // ---------- 다운로드 카드 속 릴리 ----------
+  const dl = document.getElementById('dlCv'), dg = dl.getContext('2d');
+  const dlWear = { head: 'lily6/astro', face: null, neck: 'lily6/bow', body: 'lily6/suit', cart: null };
+  let dlList = null, dlF = 0;
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); prepare('idle', dlWear).then((l) => (dlList = l)); } }).observe(dl);
+  loop(dl, 12, () => { if (!dlList) return; dg.clearRect(0, 0, 300, 300); draw(dg, dlList, dlF, (300 - 156 * 1.85) / 2, 300 - 154 * 1.85, 1.85, false); if (!reduce) dlF = (dlF + 1) % frames('idle'); });
 
   // ---------- 문장 분석 데모 ----------
   const KIND = { event: '일정', todo: '할 일', auto: '자동 배치' }, DOW = ['일', '월', '화', '수', '목', '금', '토'];
   const fmt = (ds) => { const d = S.parseYmd(ds); return `${d.getMonth() + 1}/${d.getDate()} (${DOW[d.getDay()]})`; };
-  const end = (t, dur) => { const [h, m] = t.split(':').map(Number), v = h * 60 + m + dur; return `${S.pad(Math.floor(v / 60) % 24)}:${S.pad(v % 60)}`; };
+  const end = (t, dur) => { const [hh, m] = t.split(':').map(Number), v = hh * 60 + m + dur; return `${S.pad(Math.floor(v / 60) % 24)}:${S.pad(v % 60)}`; };
   const rows = document.getElementById('demoRows'), ta = document.getElementById('demoText');
   function run() {
-    const items = SmartParse.autoSchedule(SmartParse.parse(ta.value), [], { dayStart: '09:00', dayEnd: '21:00' });
+    let items = [];
+    try { items = SmartParse.autoSchedule(SmartParse.parse(ta.value), [], { dayStart: '09:00', dayEnd: '21:00' }); } catch (e) { items = []; }
     rows.replaceChildren();
     for (const it of items) {
       const r = document.createElement('div'); r.className = 'r';
-      const k = document.createElement('span'); k.className = 'k ' + it.kind; k.textContent = KIND[it.kind];
-      const w = document.createElement('span'); w.className = 'when';
+      const k = document.createElement('span'); k.className = 'k ' + it.kind; k.textContent = KIND[it.kind] || '일정';
+      const w = document.createElement('span'); w.className = 'when'; w.style.whiteSpace = 'pre-line';
       w.textContent = (it.date ? fmt(it.date) : '') + (it.time ? '\n' + it.time + (it.dur ? '–' + end(it.time, it.dur) : '') : '');
-      w.style.whiteSpace = 'pre-line';
-      const what = document.createElement('span'); what.className = 'what';
+      const what = document.createElement('span');
       const b = document.createElement('b'); b.textContent = it.title;
-      const extra = [it.repeat !== 'none' ? S.REPEAT_LABEL[it.repeat] + ' 반복' : '', it.remind ? it.remind + '분 전 알림' : '',
-        it.due ? '마감 ' + fmt(it.due) : '', it.autoPlaced ? '빈 시간에 배치' : '', it.important ? '중요' : '', S.catOf(it.category).label, it.note ? '메모: ' + it.note : ''].filter(Boolean).join(' · ');
+      const extra = [it.repeat && it.repeat !== 'none' ? (S.REPEAT_LABEL[it.repeat] || '') + ' 반복' : '', it.remind ? it.remind + '분 전 알림' : '',
+        it.due ? '마감 ' + fmt(it.due) : '', it.autoPlaced ? '빈 시간에 배치' : '', it.important ? '중요' : ''].filter(Boolean).join(' · ');
       const sm = document.createElement('small'); sm.textContent = extra;
       what.append(b, sm); r.append(k, w, what); rows.append(r);
     }
     const ev = items.filter((i) => i.kind !== 'todo').length;
-    document.getElementById('demoCount').textContent = `일정 ${ev} · 할 일 ${items.length - ev}`;
-    if (!items.length) { const e = document.createElement('p'); e.className = 'muted'; e.textContent = '일정을 적어 보세요. 예: 내일 3시 회의'; rows.append(e); }
+    document.getElementById('demoCount').textContent = items.length ? `일정 ${ev} · 할 일 ${items.length - ev}` : '';
+    if (!items.length) { const e = document.createElement('p'); e.className = 'muted'; e.style.padding = '12px 8px'; e.textContent = '일정을 적어 보세요. 예: 내일 3시 회의'; rows.append(e); }
   }
   let deb; ta.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(run, 180); });
   run();
 
-  // ---------- 다운로드 ----------
-  // 실행 파일과 소스는 외부(구글 드라이브, GitHub Releases 등)에 올리고 아래 주소만 바꿔 주세요.
-  const LINKS = { win: 'https://github.com/rlawnsdusqwe-design/pixel-pet-scheduler/raw/main/download/PixelPetScheduler-win.zip', source: 'https://github.com/rlawnsdusqwe-design/pixel-pet-scheduler' };
-  const status = document.getElementById('dlStatus');
-  for (const [key, id] of [['win', 'dlWin'], ['source', 'dlSrc']]) {
-    const a = document.getElementById(id);
-    if (LINKS[key]) { a.href = LINKS[key]; a.target = '_blank'; a.rel = 'noopener'; }
-    else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.classList.add('off'); }
-  }
-  if (!LINKS.win) status.textContent = '다운로드 링크를 준비하고 있어요.';
+  // ---------- 다운로드: 최신 GitHub 릴리스, 없으면 저장소 파일 ----------
+  const REPO = 'rlawnsdusqwe-design/pixel-pet-scheduler';
+  const apply = ({ url, ver, size }) => {
+    document.querySelectorAll('[data-dl]').forEach((a) => { a.href = url; });
+    if (ver) { document.querySelectorAll('[data-ver]').forEach((e) => (e.textContent = ver)); document.querySelector('[data-dllabel]').textContent = `Windows용 받기 · ${ver}`; }
+    document.getElementById('dlMeta').textContent = `Windows 10 · 11 (64비트) · 단일 실행 파일${size ? ' · ' + Math.round(size / 1048576) + 'MB' : ''} · 무료`;
+  };
+  apply({ url: `https://github.com/${REPO}/raw/main/download/PixelPetScheduler-win.zip` });
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const a = j && (j.assets || []).find((x) => /PixelPetScheduler-win\.zip$/.test(x.name));
+      if (a) apply({ url: a.browser_download_url, ver: (j.tag_name || '').replace(/\.0$/, ''), size: a.size });
+    }).catch(() => {});
+
+  // ---------- 스크롤 ----------
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => rv.observe(el));
 })();
 </script>
-
 </body>
 </html>
