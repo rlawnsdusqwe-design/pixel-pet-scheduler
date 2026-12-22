@@ -36,7 +36,7 @@ jobs:
       - name: Release notes
         shell: bash
         run: |
-          f="release-notes/${TAG}.md"
+          f="release-notes/v${TAG#v}.md"
           if [ -f "$f" ]; then cp "$f" notes.md; else echo "Pixel Pet Scheduler ${TAG}" > notes.md; fi
       - uses: softprops/action-gh-release@v2
         with:

@@ -580,7 +580,7 @@ footer a:hover{color:var(--ink)}
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : null)).then((j) => {
       const a = j && (j.assets || []).find((x) => /PixelPetScheduler-win\.zip$/.test(x.name));
-      if (a) apply({ url: a.browser_download_url, ver: (j.tag_name || '').replace(/\.0$/, ''), size: a.size });
+      if (a) apply({ url: a.browser_download_url, ver: 'v' + (j.tag_name || '').replace(/^v/, '').replace(/\.0$/, ''), size: a.size });
     }).catch(() => {});
 
   // ---------- 스크롤 ----------
