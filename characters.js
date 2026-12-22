@@ -185,7 +185,9 @@
   }
   const LILY = root.LilySprite || (typeof require !== 'undefined' ? require('./lily.js') : null);
   const mark1 = Object.assign(buildBadger(), { id: 'badger32', name: '벌꿀오소리 릴리 (마크 1)' });
-  const list = [...(LILY ? [LILY.build()] : []), mark1, ...DEFS.map(build)];
+  // 릴리 V5: 3D 렌더 스프라이트 (v5engine.js가 그림). frames는 트레이 아이콘·편집기용 도트 그림
+  const v5 = LILY ? Object.assign(LILY.build(), { id: 'lily5', name: '벌꿀오소리 릴리 V5 (3D)', v5: true, sprite: undefined }) : null;
+  const list = [...(v5 ? [v5] : []), ...(LILY ? [LILY.build()] : []), mark1, ...DEFS.map(build)];
   const api = { list, DEFS, H };
   root.BuiltinCharacters = api;
   if (typeof module !== 'undefined') module.exports = api;

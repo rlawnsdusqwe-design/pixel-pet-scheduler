@@ -313,3 +313,73 @@ body.cal-big #dayClose{display:block}
 .todos .itm.tclk:hover{background:var(--accent2)}
 .todos .tpick{display:flex;gap:4px;align-items:center;flex:none}
 .todos .tpick input{width:auto;padding:3px 6px;font:inherit;font-size:12.5px}
+
+.v5items{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.item.v5i{position:relative;padding-top:18px}
+.item.v5i canvas{width:96px;height:126px}
+.item.v5i canvas[data-v5=cart]{width:156px}
+.item.v5i .pr{min-height:30px;line-height:1.35}
+.item.v5i .grade{position:absolute;top:6px;left:8px;font-size:10px;font-weight:800;letter-spacing:.02em;padding:1px 6px;border-radius:5px;color:#fff;background:#8b5cf6}
+.item.v5i.legendary{border:1.5px solid #e8a317;background:linear-gradient(160deg,color-mix(in srgb,#f7c948 16%,var(--surface-2)),var(--surface-2) 60%)}
+.item.v5i.legendary .grade{background:linear-gradient(90deg,#e8a317,#f05d23)}
+.item.v5i.on{box-shadow:0 0 0 2px var(--accent) inset}
+
+.seg{display:inline-flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{border:none;background:transparent;border-radius:7px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.set-row[hidden]{display:none}
+
+/* ===== 업무 시간 ===== */
+.tab{position:relative}
+.tab-live{position:absolute;right:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px color-mix(in srgb,#e5484d 22%,transparent);animation:wlive 1.6s ease-in-out infinite}
+@keyframes wlive{50%{opacity:.35}}
+.w-now{display:grid;gap:14px}
+.w-shift{display:flex;align-items:center;gap:12px}.w-shift > div{flex:1}.w-shift b{font-size:15px}.w-shift p{margin:2px 0 0}
+.w-run{display:none;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.w-run.on{display:flex}
+.w-run .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none;animation:wlive 1.6s infinite}
+.w-run .lb{flex:1;min-width:0}.w-run .lb b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-run .clk{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.w-run.paused{background:var(--surface-2);border-color:var(--line)}.w-run.paused .dot{background:var(--muted);animation:none}
+.w-start{display:flex;gap:8px}.w-start input{flex:1;min-width:0}
+.w-tl{position:relative;height:46px;border-radius:8px;background:var(--surface-2);margin-bottom:24px}
+.w-tl .sh{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 8%,transparent);border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.w-tl .b{position:absolute;top:8px;bottom:8px;border-radius:4px;min-width:2px}
+.w-tl .b.live{animation:wlive 1.6s infinite}
+.w-tl .tk{position:absolute;bottom:-18px;font-size:10.5px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.w-tl .tk::before{content:"";position:absolute;left:50%;top:-6px;height:4px;border-left:1px solid var(--line-2)}
+.w-tl .nowl{position:absolute;top:0;bottom:0;border-left:2px dashed #e5484d}
+.w-list{list-style:none;margin:0;padding:0}
+.w-list li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.w-list li:last-child{border-bottom:none}
+.w-list .tm{font-variant-numeric:tabular-nums;color:var(--muted);min-width:96px;font-size:12.5px}
+.w-list .ci{width:4px;align-self:stretch;border-radius:3px;flex:none}
+.w-list .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-list .du{font-weight:650;font-variant-numeric:tabular-nums}
+.w-list button{padding:2px 7px}
+.w-list li.edit{flex-wrap:wrap}.w-list li.edit input{padding:4px 6px}
+.w-add summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10px}.w-add .row-gap{margin-top:8px}
+.w-big{font-size:30px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.w-cats{display:grid;gap:7px;margin-top:14px}
+.w-cats .r{display:grid;grid-template-columns:64px 1fr 74px;align-items:center;gap:8px;font-size:12.5px}
+.w-cats .r i{display:block;height:8px;border-radius:5px}
+.w-cats .r b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.w-tasks .r{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.w-tasks .r:last-child{border-bottom:none}
+.w-tasks .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-tasks .r b{font-variant-numeric:tabular-nums}
+.w-tasks .r small{color:var(--muted)}
+.w-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;position:relative;padding-top:4px}
+.w-week .c{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
+.w-week .bw{height:110px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.w-week .c span{height:18px;line-height:18px}.w-week .c em{height:14px}
+.w-week .c i{display:block;width:100%;max-width:28px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--accent) 55%,transparent);min-height:2px}
+.w-week .c.t i{background:var(--accent)}.w-week .c.t{color:var(--text);font-weight:650}
+.w-week .c em{font-style:normal;font-variant-numeric:tabular-nums;font-size:10.5px}
+.w-week .goal{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,#e3a04a 80%,transparent)}
+.w-set{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+/* 할 일 목록 ▶ 버튼 */
+.todos li .play{flex:none;border:1px solid var(--line-2);background:var(--surface);border-radius:20px;padding:1px 8px;font-size:11.5px;color:var(--text-2);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.todos li .play:hover{border-color:var(--accent);color:var(--accent)}
+.todos li .play.on{background:#e5484d;border-color:#e5484d;color:#fff}
+.tag.spent{color:var(--text-2);background:var(--surface-2)}

@@ -59,6 +59,12 @@
     { id: 'fish', name: '생선구이', icon: '🐟', price: 20, hunger: 45, fun: 5, energy: 5 },
     { id: 'cake', name: '딸기케이크', icon: '🍰', price: 30, hunger: 20, fun: 35, energy: 5 },
   ];
+  // 릴리 V5 의상 (3D). slot = v5/manifest.json의 레이어 이름. 여러 개를 함께 착용. 새 아이템은 여기 한 줄 + manifest 레이어 추가
+  const V5_ITEMS = [
+    { id: 'v5_beret', slot: 'hat', name: '단풍 베레모', price: 800, grade: 'epic', desc: '가을 단풍빛 베레모. 모든 동작에서 함께 흔들려요' },
+    { id: 'v5_scarf', slot: 'scarf', name: '물빛 스카프', price: 800, grade: 'epic', desc: '맑은 물빛 스카프. 별 배지가 달려 있어요' },
+    { id: 'v5_cart', slot: 'cart', name: '레전드리 구루마', price: 3000, grade: 'legendary', desc: '물류 현장의 평판 끌차. 차면 걷기 대신 구루마를 끌고 다녀요' },
+  ];
   // 액세서리 도트 (32칸 기준 1칸 단위). slot: top=머리 위, side=머리 옆, face=눈 높이
   const ACCESSORIES = [
     { id: 'sprout', name: '새싹', price: 30, slot: 'top', colors: { k: '#2b2b3a', g: '#5cc46a', d: '#3a9a4a' },
@@ -120,6 +126,6 @@
     const done = !(g.doneDates || []).length; g.doneDates = done ? [g.date] : []; return { google: id, done };
   }
   root.Shared = { visibleEvents, dayItems, toggleItem, isSpanTodo, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
-    CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, needsOf };
+    CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, V5_ITEMS, needsOf };
   if (typeof module !== 'undefined') module.exports = root.Shared;
 })(typeof window !== 'undefined' ? window : globalThis);

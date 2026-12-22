@@ -1,12 +1,13 @@
 {
   "name": "pixel-pet-scheduler",
-  "version": "4.7.0",
+  "version": "5.0.0",
   "description": "바탕화면을 돌아다니는 도트 캐릭터 일정 관리 앱",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win portable",
-    "build:mac": "electron-builder --mac dmg"
+    "build:mac": "electron-builder --mac dmg",
+    "gen:v5": "node tools/gen-manifest.js"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -19,7 +20,9 @@
       "*.js",
       "*.html",
       "*.css",
+      "v5/**",
       "!dist/**",
+      "!tools/**",
       "!lily2.js",
       "!lily_hd.js",
       "!lily_vector.js",
@@ -40,7 +43,12 @@
     },
     "portable": {
       "artifactName": "PixelPetScheduler.exe"
-    }
+    },
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "compression": "maximum"
   },
   "repository": {
     "type": "git",

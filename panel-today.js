@@ -11,17 +11,25 @@ function itemTags(it, td) {
     it.carried && !it.done ? '<span class="tag">이월</span>' : '',
   ].join('');
 }
+const workRef = (it) => (it.k === 'td' ? 'td:' + it.id : 'ev:' + it.id);
+function playBtn(it) {
+  const w = App.d.work || {}, r = w.running, on = r && r.ref === workRef(it);
+  if (it.done && !on) return '';
+  return on ? `<button class="play on" data-act="timer" title="기록 멈추기">■ <span class="pt" data-since="${r.start}">${WorkStats.fmt(Date.now() - r.start, true)}</span></button>`
+    : '<button class="play" data-act="timer" title="이 일에 쓰는 시간 기록 시작">▶</button>';
+}
 function itemRow(it, td) {
-  const tags = itemTags(it, td);
+  const spent = window.WorkStats && App.d.work ? WorkStats.spentOn(App.d.work, workRef(it)) : 0;
+  const tags = itemTags(it, td) + (spent >= 60000 ? `<span class="tag spent">⏱ ${WorkStats.fmt(spent)}</span>` : '');
   const tm = it.k === 'ev' ? `<span class="itm">${it.time || '종일'}${it.dur && it.time ? `<small>~${endHM(it.time, it.dur)}</small>` : ''}</span>`
     : it.time ? `<span class="itm tclk" data-act="time" title="눌러서 시간 바꾸기">${it.time}</span>` : '';
   const btns = it.k === 'td'
     ? `${!it.done && !it.time ? '<button class="ghost" data-act="time" title="세부 시간 정하기">⏰</button>' : ''}${!it.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}<button class="ghost" data-act="del" title="지우기">🗑️</button>`
     : it.google ? '' : '<button class="ghost" data-act="edit" title="시간·반복 수정">✏️</button>';
-  return `<li data-k="${it.k}" data-id="${it.id}" class="${it.done ? 'done' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}">
+  return `<li data-k="${it.k}" data-id="${it.id}" data-title="${esc(it.title)}" data-cat="${it.category || 'work'}" class="${it.done ? 'done' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}">
       <span class="ck" data-act="toggle">✓</span>${tm}
       <span class="tmain"><span class="text" ${it.k === 'td' ? 'title="더블클릭해서 수정"' : ''}>${esc(it.title)}</span>${tags || it.note ? `<span class="tmeta">${tags}${it.note ? `<span class="tnote" title="${esc(it.note)}">${esc(it.note)}</span>` : ''}</span>` : ''}</span>
-      ${btns}
+      ${playBtn(it)}${btns}
     </li>`;
 }
 function todoListHTML(date) {
@@ -72,6 +80,7 @@ function mountTodoBox(el, getDate) {
       if (e.target.closest('.text') && k === 'td') { clearTimeout(textTimer); textTimer = setTimeout(() => toggleItemUI(k, id, getDate()), 240); return; }
       return toggleItemUI(k, id, getDate());
     }
+    if (act === 'timer') return Work.cmd('toggle', { ref: (k === 'td' ? 'td:' : 'ev:') + id, label: li.dataset.title, cat: li.dataset.cat });
     if (act === 'edit') { showTab('calendar'); Cal.select(getDate()); Cal.edit(id); return; }
     const t = App.d.todos.find((x) => x.id === id); if (!t) return;
     if (act === 'time') return pickTime(li, t);
@@ -110,6 +119,7 @@ function mountTodoBox(el, getDate) {
     }, { once: true });
   });
   App.on('todos', render); App.on('events', render);
+  let lastRun = ''; App.on('work', () => { const r = (App.d.work || {}).running, k = r ? r.ref + r.start : ''; if (k !== lastRun) { lastRun = k; render(); } });
   return render;
 }
 
@@ -160,3 +170,5 @@ $('#todayFocusBtn').onclick = () => api.focus(App.d.focus.state === 'idle' ? 'fo
 $('#todayFocusGo').onclick = () => showTab('focus');
 $('#todayPetCard').onclick = () => showTab('pet');
 ['todos', 'events', 'pet', 'focus', 'tab:today'].forEach((n) => App.on(n, () => App.tab === 'today' && renderToday()));
+
+setInterval(() => { for (const el of document.querySelectorAll('.play.on .pt')) el.textContent = WorkStats.fmt(Date.now() - Number(el.dataset.since), true); }, 1000);

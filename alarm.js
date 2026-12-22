@@ -16,8 +16,8 @@ function show({ alarm, more }) {
 setInterval(() => {
   if (!character) return; t++;
   const bob = Math.round(Math.abs(Math.sin(t / 3)) * 8);
-  Render.fit($('cv'), 128, character.rig && character.rig.hd ? 0 : character.size);
-  Render.renderPet(ctx, character, character.rig || character.sprite ? 'alarm' : t % 6 < 3 ? 'surprised' : 'happy', { bob: character.rig || character.sprite ? 0 : bob, acc: equipped });
+  Render.fit($('cv'), 128, (character.rig && character.rig.hd) || character.v5 ? 0 : character.size);
+  Render.renderPet(ctx, character, character.rig || character.sprite || character.v5 ? 'alarm' : t % 6 < 3 ? 'surprised' : 'happy', { bob: character.rig || character.sprite || character.v5 ? 0 : bob, acc: equipped });
 }, 70);
 const done = (fn) => () => { if (stopSound) stopSound(); stopSound = null; fn(); };
 $('ok').onclick = done(() => api.alarmDismiss());
@@ -25,4 +25,4 @@ $('s5').onclick = done(() => api.alarmSnooze(5));
 $('s10').onclick = done(() => api.alarmSnooze(10));
 window.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') $('ok').click(); });
 api.onAlarm(show);
-api.alarmCurrent().then((d) => { character = d.character; equipped = d.equipped; settings = d.settings; show(d); });
+api.alarmCurrent().then((d) => { character = d.character; equipped = d.equipped; settings = d.settings; window.__v5wear = d.wear || {}; show(d); });

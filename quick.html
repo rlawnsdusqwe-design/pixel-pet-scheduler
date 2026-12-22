@@ -91,6 +91,15 @@
   .nap .eb i b{display:block;height:100%;border-radius:6px}
   .nap button{border:none;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap}
   .nap button.sub{background:var(--bg);color:var(--text2)}
+  .wrun{display:none;align-items:center;gap:8px;margin:0 4px 6px;padding:6px 8px 6px 10px;border-radius:10px;background:color-mix(in srgb,#e5484d 12%,var(--bg));font-size:12.5px}
+  .wrun.on{display:flex}
+  .wrun .d{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none}
+  .wrun span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .wrun b{font-variant-numeric:tabular-nums}
+  .wrun button,.pl{border:none;border-radius:8px;padding:3px 8px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--text2)}
+  .pl{flex:none;opacity:0;background:var(--bg2);margin-top:1px}
+  li:hover .pl,.pl.on{opacity:1}
+  .pl.on{background:#e5484d;color:#fff}
   footer{display:flex;gap:6px;padding:6px 10px 10px}
   footer button{flex:1;border:none;border-radius:9px;padding:8px;font:inherit;font-weight:600;cursor:pointer}
   #full{background:var(--accent);color:#fff}
@@ -104,6 +113,7 @@
   <div class="viewport" id="vp">
     <div class="pages" id="pages">
       <div class="page" id="p0">
+        <div class="wrun" id="wrun"></div>
         <div class="nap" id="nap"></div>
         <div class="prog"><i id="prog"></i></div>
         <ul id="list"></ul>
@@ -126,5 +136,6 @@
 <div class="tail"></div>
 <script src="shared.js"></script>
 <script src="parse.js"></script>
+<script src="workstats.js"></script>
 <script src="quick.js"></script>
 </body></html>

@@ -32,6 +32,21 @@
       return `<div class="item ${owned ? 'owned' : ''}"><canvas data-acc="${a.id}" width="128" height="168"></canvas><div class="nm">${a.name}</div>${btn}</div>`;
     }).join('');
     $$('#shopAcc canvas').forEach((c) => Render.renderPet(c.getContext('2d'), App.d.character, 'idle', { acc: c.dataset.acc }));
+    // V5 의상
+    const isV5 = !!App.d.character.v5, wear = p.wear || {};
+    $('#accTitle').textContent = isV5 ? '액세서리 (도트 캐릭터용)' : '액세서리';
+    $('#shopV5').innerHTML = S.V5_ITEMS.map((it) => {
+      const owned = p.owned.includes(it.id), on = !!wear[it.slot];
+      const btn = owned ? `<button class="${on ? '' : 'primary'}" data-wear="${it.id}">${on ? '벗기' : '착용'}</button>`
+        : `<button data-buy="${it.id}" ${p.coins < it.price ? 'disabled' : ''}>꿀 ${it.price.toLocaleString()}</button>`;
+      return `<div class="item v5i ${it.grade} ${owned ? 'owned' : ''} ${on ? 'on' : ''}"><span class="grade">${it.grade === 'legendary' ? '레전드리' : '에픽'}</span><canvas data-v5="${it.slot}" width="${it.slot === 'cart' ? 208 : 128}" height="168"></canvas>
+        <div class="nm">${it.name}</div><div class="pr">${it.desc}</div>${btn}</div>`;
+    }).join('');
+    $$('#shopV5 canvas').forEach((c) => {
+      const slot = c.dataset.v5, x = c.getContext('2d'), w = { [slot]: true };
+      if (slot === 'cart') { x.clearRect(0, 0, c.width, c.height); Render.renderPet(x, { v5: true }, 'idle', { wear: w, px: 1, lw: 208 }); }
+      else Render.renderPet(x, { v5: true }, 'idle', { wear: w });
+    });
   }
   function renderCooldowns() {
     if (App.tab !== 'pet') return;
@@ -39,7 +54,7 @@
     const p = App.d.pet, nap = p.nap && p.nap.until > Date.now();
     $('#napLbl').textContent = p.asleep ? '깨우기' : '낮잠 재우기';
     $('#napBtn span').textContent = p.asleep ? '🌞' : '💤';
-    $('#cdNap').textContent = p.asleep ? (nap ? `${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음` : '자는 중') : `기운 ${Math.round(p.energy)} · 분당 +4`;
+    $('#cdNap').textContent = p.asleep ? (nap ? `${Math.max(1, Math.ceil((p.nap.until - Date.now()) / 60000))}분 남음` : '자는 중') : `기운 ${Math.round(p.energy)}`;
   }
   setInterval(renderCooldowns, 5000);
 
@@ -59,6 +74,7 @@
     if (t.dataset.feed) act('feed', t.dataset.feed);
     if (t.dataset.buy) act('buy', t.dataset.buy);
     if (t.dataset.equip !== undefined) act('equip', t.dataset.equip || null);
+    if (t.dataset.wear) act('wear', t.dataset.wear);
   });
   ['pet', 'character', 'tab:pet'].forEach((n) => App.on(n, render));
   App.on('pet', renderCooldowns);

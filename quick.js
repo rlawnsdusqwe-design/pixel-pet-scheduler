@@ -7,6 +7,16 @@ let D = { todos: [], events: [] }, page = 0, sel = S.ymd(new Date()), cursor = n
 const isSpan = (t) => t.start && t.due && t.start < t.due;
 
 // 할 일·일정·구글 일정 통일 항목 (모두 한 번 클릭으로 완료)
+function playQ(it) {
+  const ref = (it.k === 'td' ? 'td:' : 'ev:') + it.id, r = D.work && D.work.running, on = r && r.ref === ref;
+  if (it.done && !on) return '';
+  return `<button class="pl ${on ? 'on' : ''}" data-play="${ref}" data-title="${esc(it.title)}" data-cat="${it.category || 'work'}" title="${on ? '기록 멈추기' : '시간 기록 시작'}">${on ? '■' : '▶'}</button>`;
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-play]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  D.work = await api.workCmd('toggle', { ref: b.dataset.play, label: b.dataset.title, cat: b.dataset.cat }); render();
+}, true);
 function itemLI(it, td, ds, dday) {
   const tags = [
     dday != null ? `<span class="tag ${dday <= 1 ? 'warn' : ''}">D-${dday}</span>` : '',
@@ -17,7 +27,7 @@ function itemLI(it, td, ds, dday) {
     it.due && !it.done ? `<span class="tag${it.due <= td ? ' warn' : ''}">${it.span ? `${md(it.start)}~${md(it.due)}` : it.due === td ? '오늘 마감' : '마감 ' + md(it.due)}</span>` : '',
   ].join('');
   const tm = it.k === 'ev' ? `<span class="tm">${it.time || '종일'}</span>` : it.time ? `<span class="tm">${it.time}</span>` : '';
-  return `<li data-k="${it.k}" data-id="${it.id}" data-d="${ds}" class="${it.done ? 'done' : ''} ${justDone === it.id ? 'pop' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}"><span class="ck">✓</span>${tm}<div class="t">${esc(it.title)}${tags ? `<div class="meta">${tags}</div>` : ''}</div></li>`;
+  return `<li data-k="${it.k}" data-id="${it.id}" data-d="${ds}" class="${it.done ? 'done' : ''} ${justDone === it.id ? 'pop' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}"><span class="ck">✓</span>${tm}<div class="t">${esc(it.title)}${tags ? `<div class="meta">${tags}</div>` : ''}</div>${playQ(it)}</li>`;
 }
 // 다가오는 항목(2주): 할 일 + 반복 아닌 일정, 방금 끝낸 건 잠깐 남김
 function upcoming(td) {
@@ -30,6 +40,14 @@ function upcoming(td) {
 }
 const justDoneAt = {};
 
+function renderWork() {
+  const r = D.work && D.work.running, el = $('#wrun');
+  el.classList.toggle('on', !!r);
+  if (r) el.innerHTML = `<i class="d"></i><span>${esc(r.label)}</span><b>${WorkStats.fmt(Date.now() - r.start, true)}</b><button data-w="stop">■ 멈춤</button>`;
+}
+$('#wrun').addEventListener('click', async (e) => { if (e.target.dataset.w === 'stop') { D.work = await api.workCmd('stop'); render(); } });
+setInterval(() => { if (D.work && D.work.running && page === 0) renderWork(); }, 1000);
+if (api.onWork) api.onWork((w) => { D.work = w; render(); });
 function renderNap() {
   const p = D.pet; if (!p) { $('#nap').innerHTML = ''; return; }
   const e = Math.round(p.energy), col = e < 30 ? '#e2504c' : e < 60 ? '#e3a04a' : '#3cc28d';
@@ -47,7 +65,7 @@ $('#nap').addEventListener('click', async (e) => {
   if (r && r.ok && k === 'nap') setTimeout(() => api.quickClose(), 900);
 });
 function renderTodo() {
-  renderNap();
+  renderWork(); renderNap();
   const now = new Date(), td = S.ymd(now);
   const list = S.dayItems(D, td), done = list.filter((t) => t.done).length;
   $('#cnt').textContent = page === 0 && list.length ? `${done}/${list.length}` : '';

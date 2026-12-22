@@ -1,15 +1,18 @@
-const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme, shell, net } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Notification, Tray, Menu, nativeImage, nativeTheme, shell, net, powerMonitor, dialog } = require('electron');
 const GCAL = require('./gcal.js');
 const path = require('path');
 const fs = require('fs');
 const S = require('./shared.js');
 const CHARS = require('./characters.js');
+const V5M = require('./v5/manifest.json');
+const WS = require('./workstats.js');
 
 // =============== 데이터 ===============
 const DATA_FILE = () => path.join(app.getPath('userData'), 'pet-data.json');
 const DEFAULT_SETTINGS = {
   scale: 4, speed: 1.5, walking: true, chatter: true, openAtLogin: false, followCursor: false,
-  sound: 'chime', volume: 0.6, sleepEnabled: true, sleepStart: '23:30', sleepEnd: '07:00', autoNap: true, napLow: 30,
+  sound: 'chime', volume: 0.6, sleepEnabled: true, sleepStart: '23:30', sleepEnd: '07:00', autoNap: true, napLow: 30, v5Quality: 'high', v5Size: 100, perfOverlay: false, petPos: null,
+  workGoal: 480, workIdleMin: 10, workEnd: '18:00', workAutoClock: true, workRewards: true, workBreakMin: 90,
   focusMin: 25, breakMin: 5, autoBreak: true, carryOver: true, defaultAlarm: 'strong', dayStart: '09:00', dayEnd: '21:00',
   calSource: 'both', gcal: { urls: [], category: 'work', status: null },
   widgets: { calendar: { on: false, onTop: false, opacity: 1, locked: false }, daily: { on: false, onTop: false, opacity: 1, locked: false } },
@@ -34,21 +37,38 @@ function loadData() {
   const pet = { ...DEFAULT_PET, ...(d.pet || {}) };
   pet.food = { ...(d.pet ? {} : DEFAULT_PET.food), ...(pet.food || {}) };
   // 릴리(최신)·예전 오소리 버전은 모두 최신 릴리로. 마크 1(badger32)은 그대로
-  const upgrade = !d.character || d.character.ref || ['badger', 'lily'].includes(d.character.id);
+  const refChar = d.character && d.character.ref ? CHARS.list.find((c) => c.id === d.character.id) : null;
+  // V5(3D 릴리) 첫 적용: 기존 데이터 백업 후 한 번만 새 캐릭터로 바꿈 (마크 1·직접 만든 캐릭터는 목록에서 다시 고를 수 있음)
+  const toV5 = !(d.settings && d.settings.v5Migrated);
+  if (toV5 && d.pet) backupData('before-v5');
+  const upgrade = toV5 || !d.character || (d.character.ref && !refChar) || ['badger', 'lily5'].includes(d.character.id);
   if (d.character && d.character.id === 'badger32') d.character.name = '벌꿀오소리 릴리 (마크 1)';
   const settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
   settings.widgets = { calendar: { ...DEFAULT_SETTINGS.widgets.calendar, ...((d.settings || {}).widgets || {}).calendar }, daily: { ...DEFAULT_SETTINGS.widgets.daily, ...((d.settings || {}).widgets || {}).daily } };
   if (upgrade && settings.scale < 4) settings.scale = 4; // 고해상도 오소리로 바뀔 때 한 번만 크기 조정
+  settings.v5Migrated = true;
+  pet.wear = { ...(pet.wear || {}) };
   return {
     events: d.events || [], gEvents: d.gEvents || [], gDone: d.gDone || {}, todos: migrateDue(d.todos || [], settings),
-    character: fillFrames(upgrade ? JSON.parse(JSON.stringify(CHARS.list[0])) : d.character),
+    character: fillFrames(JSON.parse(JSON.stringify(upgrade ? CHARS.list[0] : refChar || d.character))),
     myCharacters: d.myCharacters || [],
     settings,
-    pet, focusLog: d.focusLog || {}, snoozes: d.snoozes || [],
+    pet, focusLog: d.focusLog || {}, snoozes: d.snoozes || [], work: d.work || {},
   };
 }
 let saveTimer = null;
-const serialize = () => JSON.stringify({ ...data, character: data.character.rig || data.character.sprite ? { id: data.character.id, ref: true } : data.character });
+const serialize = () => JSON.stringify({ ...data, character: data.character.rig || data.character.sprite || data.character.v5 ? { id: data.character.id, ref: true } : data.character });
+// 업데이트 전 사용자 데이터 백업 (userData/backups, 최근 10개 유지)
+function backupData(tag) {
+  try {
+    const src = DATA_FILE(); if (!fs.existsSync(src)) return;
+    const dir = path.join(app.getPath('userData'), 'backups'); fs.mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    fs.copyFileSync(src, path.join(dir, `pet-data-${tag}-${stamp}.json`));
+    const old = fs.readdirSync(dir).filter((f) => f.startsWith('pet-data-')).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - 10))) fs.unlinkSync(path.join(dir, f));
+  } catch (e) { console.error('backup', e); }
+}
 function saveData() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { fs.writeFileSync(DATA_FILE(), serialize()); } catch (e) { console.error(e); } }, 300);
@@ -58,15 +78,141 @@ function saveData() {
 let pet = null, panel = null, alarmWin = null, tray = null, gameWin = null;
 const widgetWins = {};
 function petSize() {
+  if (isV5()) { const g = v5geom(); return { w: g.w, h: g.h, cssW: g.cw, cssH: g.ch }; }
   const dpr = pet && !pet.isDestroyed() ? screen.getDisplayMatching(pet.getBounds()).scaleFactor : screen.getPrimaryDisplay().scaleFactor;
   const d = S.petDisplay(data.settings.scale, data.character.rig && data.character.rig.hd ? 0 : data.character.size, dpr), cssW = Math.ceil(d.cssW), cssH = Math.ceil(d.cssH);
   return { w: Math.max(340, cssW + 60), h: cssH + 190, cssW, cssH };
 }
-const st = { x: 0, y: 0, vy: 0, dir: 1, mode: 'idle', timer: 60, jumpT: 0, sent: '', targetX: null, wokeUntil: 0, alarmActive: false };
+const st = { x: 0, y: 0, vy: 0, dir: -1, mode: 'idle', timer: 60, jumpT: 0, sent: '', targetX: null, wokeUntil: 0, alarmActive: false,
+  v: { phase: 'idle', clip: null, t0: 0, x0: 0, loops: 0, stop: false, emo: null, emoUntil: 0, pend: null, wear: {} } };
+let paused = false; // 화면 잠금·절전 중에는 움직임 계산 멈춤
+
+// =============== 릴리 V5: 화면 크기 계산 ===============
+// 시트 1px = 실제 화면 sp픽셀 (고화질 312px·절전 156px 기준, 크기 설정으로 배율 조정) → 창 좌표(DIP)는 k = sp / 화면배율
+const isV5 = () => !!(data && data.character && data.character.v5);
+const v5tier = () => (data.settings.v5Quality === 'eco' ? 'eco' : 'high');
+function v5geom() {
+  const tier = v5tier(), T = V5M.tiers[tier];
+  const dpr = (pet && !pet.isDestroyed() ? screen.getDisplayMatching(pet.getBounds()) : screen.getPrimaryDisplay()).scaleFactor || 1;
+  const sp = S.clamp(Number(data.settings.v5Size) || 100, 50, 200) / 100, k = sp / dpr;
+  const cw = T.wide[0] * k, ch = T.size[1] * k;
+  const w = Math.ceil(Math.max(340, cw + 24)), h = Math.ceil(ch + 190), left = Math.round((w - cw) / 2);
+  return { tier, T, dpr, sp, k, cw, ch, w, h, left };
+}
+// 발밑 기준점까지의 가로 거리(시트 px): 왼쪽 보기(원본)는 anchor.x, 오른쪽 보기는 전체 반전이라 wide - anchor.x
+const v5A = (g, dir) => (dir < 0 ? g.T.anchor[0] : g.T.wide[0] - g.T.anchor[0]);
+const v5AnchorX = (g, dir = st.dir) => st.x + g.left + v5A(g, dir) * g.k;
+const v5Dur = (g, clip) => V5M.clips[clip].layers.base[g.tier].count / g.T.fps * 1000;
+function v5Send() { st.sent = ''; }
+// 그림이 차지하는 가로 범위(기준점 기준, 시트 px). 구루마를 차면 전체(wide)
+function v5Extent(g, dir, cart) {
+  const L = g.T.anchor[0], R = (cart ? g.T.wide[0] : g.T.size[0]) - L;
+  return dir < 0 ? [-L, R] : [-R, L];
+}
+// 출발: idle → turn(grab) → walk(pull) 반복 → 역재생 → idle
+function v5StartWalk(g, wa, wantDir, wantLoops) {
+  const v = st.v, cart = !!data.pet.wear.cart, clip = cart ? 'pull' : 'walk';
+  const travel = (g.T.travelPerLoopByClip || {})[clip] || g.T.travelPerLoop;
+  const step = travel * g.k;
+  const ax = v5AnchorX(g);
+  const room = (dir) => {
+    const [a, b] = v5Extent(g, dir, cart);
+    const lo = wa.x + 6 - a * g.k, hi = wa.x + wa.width - 6 - b * g.k; // 기준점이 갈 수 있는 범위
+    return dir < 0 ? ax - lo : hi - ax;
+  };
+  let dir = wantDir || (Math.random() < 0.5 ? -1 : 1);
+  let max = Math.floor(room(dir) / step);
+  if (max < 1) { dir = -dir; max = Math.floor(room(dir) / step); }
+  if (max < 1) return false;
+  const loops = Math.max(1, Math.min(max, wantLoops || 2 + Math.floor(Math.random() * 4)));
+  if (dir !== st.dir) { st.x += (v5A(g, st.dir) - v5A(g, dir)) * g.k; st.dir = dir; } // 기준점 고정한 채 반전
+  Object.assign(v, { phase: 'in', clip, t0: Date.now(), loops, stop: false, wear: { ...data.pet.wear } });
+  st.mode = 'walk'; v5Send();
+  return true;
+}
+// 지금 걸음(주기)을 마치고 멈추기
+function v5Stop() {
+  const v = st.v;
+  if (v.phase === 'in') v.stop = true;
+  else if (v.phase === 'move') {
+    const g = v5geom(), N = V5M.clips[v.clip].layers.base[g.tier].count;
+    const done = Math.floor((Date.now() - v.t0) / 1000 * g.T.fps / N);
+    v.loops = Math.min(v.loops, done + 1);
+  }
+}
+function v5Cut() { const v = st.v; if (v.phase !== 'idle') { v.phase = 'idle'; v.wear = { ...data.pet.wear }; v5Send(); } }
+// 감정 표현: 한 번 재생 후 idle 복귀. 겹치면 마지막 요청 하나만 보관. 걷는 중이면 이번 걸음 마치고 멈춘 뒤 재생
+const V5_ACT = { dizzy: 'surprise', gift: 'joy', idea: 'curious', play: 'joy', proud: 'proud', question: 'curious', stroke: 'joy', wash: 'joy' };
+function v5Emote(id) {
+  if (!isV5() || !V5M.clips[id]) return;
+  const v = st.v;
+  if (st.mode === 'sleep' || paused) return;
+  if (v.phase !== 'idle' || ['drag', 'fall', 'hop', 'eat'].includes(st.mode) || (v.emo && Date.now() < v.emoUntil)) { v.pend = id; v5Stop(); return; }
+  const g = v5geom(), t0 = Date.now() + 120; // 시트 준비 여유
+  v.emo = { id, t0 }; v.emoUntil = t0 + v5Dur(g, id) + 250; v.pend = null;
+  v5Send();
+}
+function v5Loco(g, wa, floor) {
+  const v = st.v, now = Date.now();
+  st.y = floor;
+  switch (v.phase) {
+    case 'idle': {
+      if (v.emo && now >= v.emoUntil) { v.emo = null; v5Send(); }
+      if (v.emo) return;
+      if (v.pend) { const p = v.pend; v.pend = null; v5Emote(p); return; }
+      if (JSON.stringify(v.wear) !== JSON.stringify(data.pet.wear)) { v.wear = { ...data.pet.wear }; v5Send(); }
+      if (focus.state === 'focus' || shouldSleep()) { pickNext(); return; }
+      if (data.settings.followCursor) {
+        const c = screen.getCursorScreenPoint(), d = c.x - v5AnchorX(g);
+        const step = ((g.T.travelPerLoopByClip || {})[data.pet.wear.cart ? 'pull' : 'walk'] || 60) * g.k;
+        if (Math.abs(d) > Math.max(60, step)) v5StartWalk(g, wa, Math.sign(d), Math.floor(Math.abs(d) / step));
+        return;
+      }
+      if (--st.timer <= 0) pickNext();
+      return;
+    }
+    case 'in':
+      if (now >= v.t0 + v5Dur(g, v.clip === 'pull' ? 'grab' : 'turn')) {
+        v.t0 += v5Dur(g, v.clip === 'pull' ? 'grab' : 'turn'); v.x0 = st.x;
+        if (v.stop) { v.phase = 'out'; } else v.phase = 'move';
+        v5Send();
+      }
+      return;
+    case 'move': {
+      const N = V5M.clips[v.clip].layers.base[g.tier].count, fps = g.T.fps;
+      const travel = ((g.T.travelPerLoopByClip || {})[v.clip] || g.T.travelPerLoop) * g.k;
+      const tick = Math.floor((now - v.t0) / 1000 * fps), total = v.loops * N;
+      // 같은 시계로 위치 계산: (완료 주기 + i/N) × 주기 이동량 → 발이 미끄러지지 않음. 늦은 프레임은 건너뜀
+      st.x = v.x0 + st.dir * (Math.min(tick, total) / N) * travel;
+      if (tick >= total) { v.phase = 'out'; v.t0 += total / fps * 1000; v5Send(); }
+      return;
+    }
+    case 'out':
+      if (now >= v.t0 + v5Dur(g, v.clip === 'pull' ? 'grab' : 'turn')) {
+        v.phase = 'idle'; st.mode = 'idle'; st.timer = 45 + Math.random() * 150; v.wear = { ...data.pet.wear }; v5Send();
+      }
+      return;
+  }
+}
+function v5Pick() {
+  const g = v5geom(), wa = screen.getDisplayNearestPoint({ x: Math.round(v5AnchorX(g)), y: Math.round(st.y + g.h - 10) }).workArea;
+  st.mode = 'idle';
+  if (!data.settings.walking) { st.timer = 90; return; }
+  const r = Math.random(), hour = new Date().getHours();
+  if (r < 0.58) { if (!v5StartWalk(g, wa)) st.timer = 60; return; }
+  st.timer = 60 + Math.random() * 150;
+  if (r > 0.9) { // 평소의 소소한 행동
+    const p = data.pet;
+    v5Emote(p.energy < 40 || hour >= 22 || hour < 6 ? 'sleepy' : p.fun > 70 && Math.random() < 0.5 ? 'joy' : 'curious');
+  }
+}
 
 function createPet() {
-  const { w, h } = petSize(), wa = screen.getPrimaryDisplay().workArea;
-  st.x = wa.x + Math.round(wa.width * 0.7); st.y = wa.y + wa.height - h;
+  const { w, h } = petSize(), pos = data.settings.petPos;
+  const disp = pos && screen.getAllDisplays().find((d) => pos.x >= d.workArea.x && pos.x < d.workArea.x + d.workArea.width);
+  const wa = (disp || screen.getPrimaryDisplay()).workArea, ref = disp ? pos.x : wa.x + wa.width * 0.7;
+  if (isV5()) { const g = v5geom(); st.x = Math.round(ref - g.left - v5A(g, st.dir) * g.k); st.y = Math.round(wa.y + wa.height - h + (g.T.size[1] - g.T.anchor[1]) * g.k); }
+  else { st.x = Math.round(ref - w / 2); st.y = wa.y + wa.height - h; }
   pet = new BrowserWindow({
     width: w, height: h, x: st.x, y: st.y, transparent: true, frame: false, resizable: false, hasShadow: false,
     alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000', webPreferences: WEB,
@@ -75,6 +221,7 @@ function createPet() {
   pet.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   pet.setIgnoreMouseEvents(true, { forward: true });
   pet.loadFile('pet.html');
+  pet.webContents.on('did-finish-load', () => { st.sent = ''; }); // 창이 다시 그려지면 상태 다시 보냄
   pet.on('closed', () => { pet = null; });
 }
 function openPanel(tab = 'today') {
@@ -177,9 +324,9 @@ function makeShortcut() {
 let quickWin = null, quickHidAt = 0;
 const QW = 320, QH = 500;
 function placeQuick() {
-  const pb = pet.getBounds(), { cssH } = petSize();
+  const pb = pet.getBounds(), { cssH } = petSize(), g = isV5() ? v5geom() : null;
   const wa = screen.getDisplayNearestPoint({ x: pb.x + pb.width / 2, y: pb.y + pb.height }).workArea;
-  const cx = pb.x + pb.width / 2, headY = pb.y + pb.height - cssH * 0.86;
+  const cx = g ? pb.x + g.left + v5A(g, st.dir) * g.k : pb.x + pb.width / 2, headY = g ? pb.y + pb.height - (g.T.size[1] - 18) * g.k : pb.y + pb.height - cssH * 0.86;
   let x = Math.round(cx - QW / 2), y = Math.round(headY - QH + 4);
   x = Math.min(Math.max(x, wa.x + 4), wa.x + wa.width - QW - 4);
   y = Math.max(y, wa.y + 4);
@@ -219,6 +366,13 @@ function openGame() {
 
 function resizePet() {
   if (!pet) return;
+  if (isV5()) {
+    const b = pet.getBounds(), g = v5geom(), keep = st.lastAx != null ? st.lastAx : b.x + b.width / 2;
+    st.x = keep - g.left - v5A(g, st.dir) * g.k; v5Cut();
+    const wa = screen.getDisplayNearestPoint({ x: Math.round(keep), y: Math.round(b.y + b.height - 10) }).workArea;
+    st.y = Math.round(wa.y + wa.height - g.h + (g.T.size[1] - g.T.anchor[1]) * g.k);
+    pet.setBounds({ x: Math.round(st.x), y: Math.round(st.y), width: g.w, height: g.h }); v5Send(); return;
+  }
   const { w, h } = petSize();
   const wa = screen.getDisplayNearestPoint({ x: Math.round(st.x), y: Math.round(st.y) }).workArea;
   st.y = wa.y + wa.height - h;
@@ -230,7 +384,7 @@ function broadcast(ch, payload) {
 const toPet = (ch, p) => { if (pet && !pet.isDestroyed()) pet.webContents.send(ch, p); };
 const say = (text, ms = 5000) => toPet('pet:bubble', { text, ms });
 const emote = (emoji, count = 3) => toPet('pet:emote', { emoji, count });
-const act = (anim, ms = 2000) => toPet('pet:act', { anim, ms }); // 리그 캐릭터 전용 모션
+const act = (anim, ms = 2000) => { if (isV5()) return V5_ACT[anim] && v5Emote(V5_ACT[anim]); toPet('pet:act', { anim, ms }); }; // 캐릭터별 전용 모션
 const playSound = (type) => toPet('pet:sound', { type: type || data.settings.sound, volume: data.settings.volume });
 function notify(title, body) { try { if (Notification.isSupported()) new Notification({ title, body, silent: true }).show(); } catch {} }
 const busy = () => ['drag', 'fall', 'goto', 'alert'].includes(st.mode);
@@ -265,6 +419,17 @@ function endNap(silent) {
   pushPet(); refreshTray();
 }
 const shouldSleep = () => focus.state !== 'focus' && (napping() || (Date.now() > st.wokeUntil && (isNight() || data.pet.energy < 12)));
+// 감정: 기한 지난 할 일 → 슬픔 / 오래 입력이 없으면 → 졸림
+const mood = { overdue: -1, sleepyAt: 0 };
+function moodCheck() {
+  if (!isV5()) return;
+  const today = S.ymd(new Date());
+  const over = data.todos.filter((t) => !t.done && t.due && t.due < today);
+  if (mood.overdue >= 0 && over.length > mood.overdue) { v5Emote('sad'); say(`"${over[0].text}" 기한이 지났어… 🥲`, 5000); }
+  mood.overdue = over.length;
+  let idle = 0; try { idle = powerMonitor.getSystemIdleTime(); } catch {}
+  if (idle >= 15 * 60 && Date.now() - mood.sleepyAt > 20 * 60000 && st.mode !== 'sleep') { mood.sleepyAt = Date.now(); v5Emote('sleepy'); }
+}
 // 기운이 낮으면 알아서 낮잠 (설정에서 끌 수 있음)
 function maybeAutoNap() {
   const s = data.settings, p = data.pet;
@@ -277,19 +442,31 @@ function maybeAutoNap() {
 function pickNext() {
   if (focus.state === 'focus') { st.mode = 'focus'; return; }
   if (shouldSleep()) { st.mode = 'sleep'; say('졸려… 잘 자 💤', 2500); return; }
+  if (isV5()) return v5Pick();
   const r = Math.random();
   if (!data.settings.walking) { st.mode = 'idle'; st.timer = 90; return; }
   if (r < 0.55) { st.mode = 'walk'; st.timer = 60 + Math.random() * 200; if (Math.random() < 0.4) st.dir *= -1; }
   else if (r < 0.92) { st.mode = 'idle'; st.timer = 60 + Math.random() * 150; }
   else { st.mode = 'hop'; st.jumpT = 0; }
 }
-function jump(mode = 'hop') { if (!busy() || mode === 'alert') { st.mode = mode; st.jumpT = 0; } }
+function jump(mode = 'hop') {
+  if (isV5()) {
+    if (mode === 'happy') return v5Emote('joy');
+    if (mode === 'alert') { v5Cut(); v5Emote('surprise'); } else if (st.v.phase !== 'idle') return;
+  }
+  if (!busy() || mode === 'alert') { st.mode = mode; st.jumpT = 0; }
+}
 
 function tick() {
-  if (!pet || pet.isDestroyed()) return;
+  if (!pet || pet.isDestroyed() || paused) return;
+  const V = isV5(), g = V ? v5geom() : null;
   const { w, h } = petSize();
-  const wa = screen.getDisplayNearestPoint({ x: Math.round(st.x + w / 2), y: Math.round(st.y + h / 2) }).workArea;
-  const floor = wa.y + wa.height - h, minX = wa.x - w * 0.2, maxX = wa.x + wa.width - w * 0.8;
+  const wa = screen.getDisplayNearestPoint({ x: Math.round(V ? v5AnchorX(g) : st.x + w / 2), y: Math.round(st.y + h / 2) }).workArea;
+  // V5: 발밑 기준점이 작업 표시줄 바로 위에 오도록
+  const floor = V ? Math.round(wa.y + wa.height - h + (g.T.size[1] - g.T.anchor[1]) * g.k) : wa.y + wa.height - h;
+  if (V && st.v.phase !== 'idle' && st.mode !== 'walk' && st.mode !== 'idle') v5Cut(); // 끌려가거나 먹는 등 다른 상태가 되면 걷기 중단
+  if (V && st.v.phase === 'idle' && st.mode !== 'idle' && JSON.stringify(st.v.wear) !== JSON.stringify(data.pet.wear)) st.v.wear = { ...data.pet.wear }; // 자는 중 등에도 착용 반영
+  const minX = wa.x - w * 0.2, maxX = wa.x + wa.width - w * 0.8;
   const speed = data.settings.speed;
 
   switch (st.mode) {
@@ -324,6 +501,7 @@ function tick() {
       st.y = floor; if (focus.state !== 'focus') pickNext();
       break;
     default: {
+      if (V) { v5Loco(g, wa, floor); break; }
       st.y = floor;
       if (focus.state === 'focus' || shouldSleep()) { pickNext(); break; }
       if (data.settings.followCursor) {
@@ -341,9 +519,13 @@ function tick() {
     }
   }
   if (st.mode !== 'drag') pet.setPosition(Math.round(st.x), Math.round(st.y));
+  st.lastAx = V ? v5AnchorX(g) : st.x + w / 2;
   const sig = st.mode + st.dir;
-  if (sig !== st.sent) {
-    st.sent = sig; toPet('pet:state', { mode: st.mode, dir: st.dir });
+  const vv = V ? st.v : null;
+  const vsig = V ? `${vv.phase}${vv.clip}${vv.t0}${vv.emo ? vv.emo.id + vv.emo.t0 : ''}${JSON.stringify(vv.wear)}${g.tier}${g.k}${g.left}` : '';
+  if (sig + vsig !== st.sent) {
+    st.sent = sig + vsig;
+    toPet('pet:state', { mode: st.mode, dir: st.dir, v5: V ? { phase: vv.phase, clip: vv.clip, t0: vv.t0, emo: vv.emo, emoUntil: vv.emoUntil, wear: vv.wear, tier: g.tier, k: g.k, sp: g.sp, left: g.left } : null });
     const asleep = st.mode === 'sleep';
     if (asleep !== !!data.pet.asleep) { data.pet.asleep = asleep; broadcast('pet:data', data.pet); refreshTray(); }
   }
@@ -374,7 +556,7 @@ function cooldownLeft(key, last) { return Math.max(0, last + COOLDOWN[key] * 600
 function petAction(type, arg) {
   const p = data.pet, now = Date.now();
   const fail = (msg) => { say(msg, 2500); return { ok: false, msg }; };
-  if (st.mode === 'sleep' && !['wake', 'nap', 'buy', 'equip', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true); }
+  if (st.mode === 'sleep' && !['wake', 'nap', 'buy', 'equip', 'wear', 'gameReward'].includes(type)) { st.wokeUntil = now + 10 * 60000; st.mode = 'idle'; st.timer = 60; endNap(true); }
   switch (type) {
     case 'feed': {
       let food;
@@ -429,7 +611,25 @@ function petAction(type, arg) {
       emote('🍯', 4); playSound('coin'); say(`선물 상자에서 꿀 ${c}개 발견! 개꿀 🍯`, 3500); act('gift', 2600);
       grant(3, c); return { ok: true, coins: c };
     }
+    case 'wear': { // V5 의상: 하나씩 켜고 끄기 (여러 개 동시 착용)
+      const it = S.V5_ITEMS.find((x) => x.id === arg);
+      if (!it || !p.owned.includes(it.id)) return { ok: false, msg: '아직 없는 아이템이에요' };
+      p.wear = { ...(p.wear || {}), [it.slot]: !(p.wear || {})[it.slot] };
+      pushPet();
+      if (p.wear[it.slot]) { say(it.slot === 'cart' ? '구루마 준비 완료! 어디든 끌고 갈게 🛒' : `${it.name} 어때? 잘 어울려? ✨`, 3000); v5Emote(it.slot === 'cart' ? 'proud' : 'joy'); }
+      return { ok: true, on: p.wear[it.slot] };
+    }
     case 'buy': {
+      const v = S.V5_ITEMS.find((x) => x.id === arg);
+      if (v) {
+        if (p.owned.includes(v.id)) return { ok: false, msg: '이미 가지고 있어요' };
+        if (p.coins < v.price) return { ok: false, msg: `꿀이 ${v.price - p.coins}개 부족해요` };
+        p.coins -= v.price; p.owned.push(v.id); p.wear = { ...(p.wear || {}), [v.slot]: true };
+        pushPet();
+        say(v.grade === 'legendary' ? `✨ 레전드리 ${v.name} 획득! ✨\n이제 이걸 끌고 다닐게!` : `${v.name} 샀다! 바로 써볼게 ✨`, 5000);
+        emote(v.grade === 'legendary' ? '🌟' : '✨', v.grade === 'legendary' ? 8 : 4); v5Emote('proud'); playSound('melody');
+        return { ok: true };
+      }
       const f = S.FOODS.find((x) => x.id === arg), a = S.ACCESSORIES.find((x) => x.id === arg), item = f || a;
       if (!item) return { ok: false, msg: '없는 상품' };
       if (a && p.owned.includes(a.id)) return { ok: false, msg: '이미 가지고 있어요' };
@@ -502,7 +702,8 @@ function strongAlarm(a) {
   alarmWin.on('closed', () => { alarmWin = null; });
   // 캐릭터가 화면 가운데로 달려와서 방방 뛴다
   st.alarmActive = true;
-  if (st.mode !== 'drag') { const { w } = petSize(); st.targetX = wa.x + (wa.width - w) / 2; st.mode = 'goto'; }
+  if (isV5()) jump('alert');
+  else if (st.mode !== 'drag') { const { w } = petSize(); st.targetX = wa.x + (wa.width - w) / 2; st.mode = 'goto'; }
   say(`⏰ ${a.title}!!`, 15000);
 }
 function alarmPayload() { return { alarm: alarmQueue[0], more: alarmQueue.length - 1 }; }
@@ -603,6 +804,9 @@ function buildMenu() {
     { label: '📝 오늘 할 일', click: () => openPanel('today') },
     { label: '📅 달력', click: () => openPanel('calendar') },
     { label: focus.state === 'idle' ? '🍅 집중 시작' : '⏹ 집중 타이머 멈추기', click: () => focusCmd(focus.state === 'idle' ? 'focus' : 'stop') },
+    ...(data.work && data.work.running ? [{ label: `⏹ 업무 기록 멈추기 (${data.work.running.label})`, click: () => Work.stop() }] : []),
+    data.work && data.work.shift ? { label: `🌙 퇴근하기 (출근 ${WS.hm(data.work.shift.in)})`, click: () => Work.clockOut() } : { label: '🌞 출근하기', click: () => Work.clockIn() },
+    { label: '⏱ 업무 시간', click: () => openPanel('work') },
     { type: 'separator' },
     { label: '🍚 밥 주기', submenu: [{ label: '🥣 기본 밥 (무료)', click: () => petAction('feed', 'free') }, ...foods] },
     { label: '🛁 씻기기', click: () => petAction('wash') },
@@ -635,10 +839,22 @@ function makeTrayIcon() {
   }
   return nativeImage.createFromBitmap(buf, { width: SZ, height: SZ });
 }
+// 성능 표시: 앱 전체 프로세스의 CPU·메모리 (설정에서 켰을 때만 2초마다)
+let perfTimer = null;
+function perfWatch() {
+  clearInterval(perfTimer); perfTimer = null;
+  if (!data.settings.perfOverlay) return;
+  perfTimer = setInterval(() => {
+    const ms = app.getAppMetrics();
+    const cpu = ms.reduce((a, m) => a + (m.cpu ? m.cpu.percentCPUUsage : 0), 0), mem = ms.reduce((a, m) => a + (m.memory ? m.memory.workingSetSize : 0), 0) / 1024;
+    toPet('pet:perf', { cpu, mem });
+  }, 2000);
+}
 function setSettings(patch) {
   data.settings = { ...data.settings, ...patch };
   if ('openAtLogin' in patch) { try { app.setLoginItemSettings({ openAtLogin: !!patch.openAtLogin, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath }); } catch {} }
-  if ('scale' in patch) resizePet();
+  if ('scale' in patch || 'v5Size' in patch || 'v5Quality' in patch) resizePet();
+  if ('perfOverlay' in patch) perfWatch();
   if ('walking' in patch && !patch.walking && st.mode === 'walk') st.mode = 'idle';
   if ('focusMin' in patch || 'breakMin' in patch) broadcast('focus:update', focusPublic());
   saveData(); broadcast('data:settings', data.settings); refreshTray();
@@ -649,24 +865,34 @@ ipcMain.handle('data:get', () => ({ ...data, focus: focusPublic(), builtins: CHA
 ipcMain.handle('events:save', (_e, events) => {
   let n = 0;
   const added = events.length - data.events.length;
-  if (added >= 2) { act('idea', 2500); say(`일정 ${added}개 정리 완료! 💡`, 3000); }
+  if (added >= 2) { act('idea', 2500); say(`일정 ${added}개 정리 완료! 💡`, 3000); } else if (added === 1) v5Emote('curious');
   for (const ev of events) {
     ev.rewardedDates = ev.rewardedDates || [];
     for (const d of ev.doneDates || []) if (!ev.rewardedDates.includes(d)) { ev.rewardedDates.push(d); n++; }
   }
   data.events = events; saveData(); broadcast('data:events', data.events);
-  if (n) { grant(10 * n, 3 * n); emote('✨', 4); jump('happy'); say('완료! 꿀 +3 🍯', 3000); }
+  if (n) { grant(10 * n, 3 * n); emote('✨', 4); if (S.dayItems(data, S.ymd(new Date())).every((x) => x.done)) v5Emote('proud'); else jump('happy'); say('완료! 꿀 +3 🍯', 3000); }
   return data.events;
 });
 ipcMain.handle('todos:save', (_e, todos) => {
-  let n = 0;
-  for (const t of todos) if (t.done && !t.rewarded) { t.rewarded = true; n++; }
+  let n = 0, postponed = null;
+  const old = new Map(data.todos.map((t) => [t.id, t]));
+  const added = todos.filter((t) => !old.has(t.id)).length;
+  for (const t of todos) {
+    if (t.done && !t.rewarded) { t.rewarded = true; n++; }
+    if (t.done && old.get(t.id) && !old.get(t.id).done) setTimeout(() => Work.onTodoDone(t.id), 0);
+    const o = old.get(t.id); // 미루기: 안 끝낸 할 일의 날짜를 뒤로 옮김
+    if (o && !t.done && t.date > o.date && o.date) { t.postponed = (o.postponed || 0) + 1; if (t.postponed >= 2) postponed = t; }
+  }
   data.todos = todos; saveData(); broadcast('data:todos', data.todos);
   if (n) {
     const today = S.ymd(new Date()), left = todos.filter((t) => t.date === today && !t.done).length;
-    grant(10 * n, 3 * n); emote('✨', 4); jump('happy');
+    grant(10 * n, 3 * n); emote('✨', 4);
+    const all = S.dayItems(data, today).every((x) => x.done);
+    if (all) v5Emote('proud'); else jump('happy');
     say(left ? `잘했어! 꿀 +3 🍯\n남은 할 일 ${left}개` : '오늘 할 일 끝! 최고야 🎉', 4000);
-  }
+  } else if (postponed) { v5Emote('annoyed'); say(`"${postponed.text}" 또 미루는 거야…? 😤\n벌써 ${postponed.postponed}번째야`, 4500); }
+  else if (added) v5Emote('curious');
   return data.todos;
 });
 ipcMain.handle('character:save', (_e, character) => {
@@ -684,7 +910,7 @@ ipcMain.handle('pet:summary', () => {
   const today = S.ymd(new Date()), todos = data.todos.filter((t) => t.date === today);
   return { todos, upcoming: S.upcoming(data.events, new Date(), 2, 3), needs: S.needsOf(data.pet), gift: !!gift, sleeping: st.mode === 'sleep' };
 });
-ipcMain.handle('alarm:current', () => ({ ...alarmPayload(), character: data.character, equipped: data.pet.equipped, settings: data.settings }));
+ipcMain.handle('alarm:current', () => ({ ...alarmPayload(), character: data.character, equipped: data.pet.equipped, wear: data.pet.wear, settings: data.settings }));
 ipcMain.on('alarm:dismiss', () => { alarmQueue.shift(); say('좋아, 힘내! 💪', 2500); nextAlarm(); });
 ipcMain.on('alarm:snooze', (_e, min) => {
   const a = alarmQueue.shift();
@@ -695,7 +921,8 @@ ipcMain.on('alarm:test', () => strongAlarm({ title: '테스트 알람', time: S.
 ipcMain.on('pet:ignore', (_e, ignore) => { if (pet) pet.setIgnoreMouseEvents(ignore, { forward: true }); });
 ipcMain.on('pet:dragStart', () => { st.mode = 'drag'; hideQuick(); });
 ipcMain.on('pet:dragMove', (_e, { x, y }) => { if (!pet) return; st.x = x; st.y = y; pet.setPosition(Math.round(x), Math.round(y)); });
-ipcMain.on('pet:dragEnd', () => { st.mode = 'fall'; st.vy = 0; });
+ipcMain.on('pet:dragEnd', () => { st.mode = 'fall'; st.vy = 0; setTimeout(savePos, 1500); });
+function savePos() { if (st.lastAx != null) { data.settings.petPos = { x: Math.round(st.lastAx) }; saveData(); } }
 ipcMain.on('pet:openPanel', (_e, tab) => openPanel(tab));
 ipcMain.on('pet:menu', () => { if (pet) buildMenu().popup({ window: pet }); });
 ipcMain.on('pet:hop', () => jump('hop'));
@@ -729,6 +956,7 @@ app.whenReady().then(() => {
   // 꺼져 있던 동안의 변화 (최대 12시간, 절반 속도)
   const away = Math.min(12 * 60, (Date.now() - (data.pet.lastSeen || Date.now())) / 60000);
   if (away > 1) { decay(away, 0.5); data.pet.hunger = Math.max(data.pet.hunger, 10); data.pet.fun = Math.max(data.pet.fun, 10); }
+  Work.resume(data.pet.lastSeen);
   data.pet.lastSeen = Date.now();
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
   createPet();
@@ -738,6 +966,10 @@ app.whenReady().then(() => {
   tray = new Tray(makeTrayIcon()); tray.setToolTip('도트 펫 스케줄러'); tray.on('click', () => openPanel()); refreshTray();
   if (data.pet.nap && !napping()) data.pet.nap = null; // 앱이 꺼진 사이 끝난 낮잠
   setInterval(tick, 33);
+  const setPause = (p) => { paused = p; toPet('pet:pause', p); };
+  powerMonitor.on('lock-screen', () => setPause(true)); powerMonitor.on('unlock-screen', () => setPause(false));
+  powerMonitor.on('suspend', () => setPause(true)); powerMonitor.on('resume', () => setPause(false));
+  perfWatch();
   // 감시: Win+D·화면 잠금·모니터 변경 뒤 캐릭터 창이 숨겨진 채 남지 않도록
   setInterval(() => {
     if (!pet || pet.isDestroyed()) { createPet(); return; }
@@ -750,9 +982,27 @@ app.whenReady().then(() => {
   screen.on('display-removed', () => { const wa = screen.getPrimaryDisplay().workArea; st.x = wa.x + wa.width * 0.6; resizePet(); });
   setInterval(focusTick, 1000);
   setInterval(checkReminders, 10000);
-  setInterval(() => { decay(1); data.pet.lastSeen = Date.now(); pushPet(); maybeGift(); dayCheck(); maybeAutoNap(); }, 60000);
+  setInterval(() => Work.tick(), 15000);
+  setInterval(() => { decay(1); data.pet.lastSeen = Date.now(); pushPet(); maybeGift(); dayCheck(); maybeAutoNap(); moodCheck(); }, 60000);
   setInterval(chatter, 4 * 60 * 1000);
   setTimeout(() => { checkReminders(); dayCheck(); }, 2000);
 });
 app.on('window-all-closed', () => { /* 트레이에 남아 계속 실행 */ });
-app.on('before-quit', () => { data.pet.lastSeen = Date.now(); try { fs.writeFileSync(DATA_FILE(), serialize()); } catch {} });
+app.on('before-quit', () => { data.pet.lastSeen = Date.now(); if (st.lastAx != null) data.settings.petPos = { x: Math.round(st.lastAx) }; try { fs.writeFileSync(DATA_FILE(), serialize()); } catch {} });
+// =============== 업무 시간 ===============
+const Work = require('./work.js')({
+  data: () => data, save: () => saveData(), broadcast: (ch, p) => broadcast(ch, p), say: (t, ms) => say(t, ms), emote: (e, n) => emote(e, n),
+  mood: (id) => v5Emote(id), grant: (xp, c) => grant(xp, c), idleSec: () => powerMonitor.getSystemIdleTime(), refreshTray: () => refreshTray(),
+});
+ipcMain.handle('work:cmd', (_e, cmd, arg) => {
+  const f = { clockIn: () => Work.clockIn(), clockOut: () => Work.clockOut(), start: () => Work.start(arg), stop: () => Work.stop(), toggle: () => Work.toggle(arg),
+    edit: () => Work.edit(arg.id, arg.patch), del: () => Work.del(arg), add: () => Work.add(arg), get: () => Work.pub() }[cmd];
+  return f ? f() : Work.pub();
+});
+ipcMain.handle('work:csv', async () => {
+  const r = await dialog.showSaveDialog(panel || undefined, { title: '업무 기록 내보내기', defaultPath: `업무기록-${S.ymd(new Date())}.csv`, filters: [{ name: 'CSV (엑셀)', extensions: ['csv'] }] });
+  if (r.canceled || !r.filePath) return false;
+  fs.writeFileSync(r.filePath, Work.csv()); return true;
+});
+// 테스트용 (PPS_DEBUG=1 일 때만)
+if (process.env.PPS_DEBUG) global.__pps = { get st() { return st; }, get data() { return data; }, v5Emote, v5Stop, v5StartWalk: (dir, loops) => { const g = v5geom(); const wa = screen.getDisplayNearestPoint({ x: Math.round(v5AnchorX(g)), y: Math.round(st.y + g.h - 10) }).workArea; return v5StartWalk(g, wa, dir, loops); }, petAction, setSettings, v5geom, pet: () => pet, Work, CHARS };

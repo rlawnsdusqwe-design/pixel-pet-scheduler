@@ -4,6 +4,12 @@
   function render() {
     const s = App.d.settings;
     $('#sScale').value = s.scale; $('#scaleV').textContent = `${32 * s.scale}px`;
+    const v5 = !!App.d.character.v5;
+    $$('.v5only').forEach((e) => (e.hidden = !v5)); $$('.pxonly').forEach((e) => (e.hidden = v5));
+    $$('#sV5Q button').forEach((b) => b.classList.toggle('on', b.dataset.q === (s.v5Quality || 'high')));
+    $('#sV5Size').value = s.v5Size || 100;
+    $('#v5SizeV').textContent = `${s.v5Size || 100}% · 실제 ${Math.round((s.v5Quality === 'eco' ? 156 : 312) * (s.v5Size || 100) / 100)}px (걷는 속도도 크기에 맞춰 바뀌어요)`;
+    $('#sPerf').checked = !!s.perfOverlay;
     $('#sSpeed').value = s.speed; $('#speedV').textContent = `${s.speed}× (기본 1.5)`;
     $('#sWalk').checked = s.walking; $('#sFollow').checked = s.followCursor; $('#sChat').checked = s.chatter;
     $('#sSleep').checked = s.sleepEnabled; $('#sAutoNap').checked = s.autoNap !== false; $('#sSleepStart').value = s.sleepStart; $('#sSleepEnd').value = s.sleepEnd;
@@ -15,6 +21,8 @@
   const save = (patch) => api.saveSettings(patch).then((s) => { App.d.settings = s; App.emit('settings'); });
   const bind = (id, key, ev = 'change', conv = (el) => el.value) => $(id).addEventListener(ev, (e) => save({ [key]: conv(e.target) }));
   const num = (el) => Number(el.value), chk = (el) => el.checked;
+  $('#sV5Q').addEventListener('click', (e) => { const q = e.target.dataset.q; if (q) save({ v5Quality: q }); });
+  bind('#sV5Size', 'v5Size', 'change', num); bind('#sPerf', 'perfOverlay', 'change', chk);
   bind('#sScale', 'scale', 'input', num); bind('#sSpeed', 'speed', 'input', num);
   bind('#sWalk', 'walking', 'change', chk); bind('#sFollow', 'followCursor', 'change', chk); bind('#sChat', 'chatter', 'change', chk);
   bind('#sSleep', 'sleepEnabled', 'change', chk); bind('#sAutoNap', 'autoNap', 'change', chk); bind('#sSleepStart', 'sleepStart'); bind('#sSleepEnd', 'sleepEnd');
@@ -44,5 +52,5 @@
   bind('#sCarry', 'carryOver', 'change', chk); bind('#sAutoBreak', 'autoBreak', 'change', chk); bind('#sLogin', 'openAtLogin', 'change', chk);
   $('#sSoundTest').onclick = () => Sound.play($('#sSound').value, Number($('#sVolume').value));
   $('#sAlarmTest').onclick = () => api.alarmTest();
-  ['settings', 'tab:settings'].forEach((n) => App.on(n, () => App.tab === 'settings' && render()));
+  ['settings', 'character', 'tab:settings'].forEach((n) => App.on(n, () => App.tab === 'settings' && render()));
 })();

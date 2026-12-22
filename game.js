@@ -55,8 +55,8 @@ function draw() {
     g.beginPath(); g.arc(0, 0, 36 * DPR, 0, Math.PI * 2); g.fillStyle = o.it[1] < 0 ? 'rgba(255,90,90,.35)' : 'rgba(255,255,255,.9)'; g.fill(); // 간식 뒤 동그란 받침
     g.rotate(Math.sin(o.rot) * 0.3); g.fillText(o.it[0], 0, 2 * DPR); g.restore();
   }
-  const ch = D.character, anim = st.over || st.happy ? 'cheer' : st.hurt ? (ch.rig || ch.sprite ? 'dizzy' : 'surprised') : st.moving ? (ch.rig || ch.sprite ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
-  Render.renderPet(sprite.getContext('2d'), ch, anim, { flip: st.dir < 0, acc: D.pet.equipped, t: st.t, px: scale });
+  const ch = D.character, anim = st.over || st.happy ? 'cheer' : st.hurt ? (ch.rig || ch.sprite || ch.v5 ? 'dizzy' : 'surprised') : st.moving ? (ch.rig || ch.sprite || ch.v5 ? 'walk' : Math.floor(st.t * 8) % 2 ? 'walk1' : 'walk2') : 'idle';
+  Render.renderPet(sprite.getContext('2d'), ch, anim, { flip: ch.v5 ? st.dir > 0 : st.dir < 0, acc: D.pet.equipped, t: st.t, px: scale, park: false });
   g.drawImage(sprite, Math.round(st.px - sprite.width / 2), H - sprite.height);
   g.font = `bold ${Math.round(22 * DPR)}px sans-serif`;
   for (const p of st.pops) { g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.bad ? '#e2504c' : '#ffffff'; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 4; g.strokeText(p.txt, p.x, p.y); g.fillText(p.txt, p.x, p.y); }
@@ -78,7 +78,7 @@ $('go').onclick = start;
 $('again').onclick = () => { if ($('again').dataset.mode === 'typing') Typing.start(); else { st.idle = false; start(); } };
 $('goType').onclick = () => { $('start').hidden = true; st.px = st.target = W / 2; Typing.start(); };
 $('quit1').onclick = $('quit2').onclick = () => api.gameClose();
-api.getData().then((d) => { D = d; st = { score: 0, time: DURATION, items: [], pops: [], px: W / 2, target: W / 2, dir: 1, last: performance.now(), keys: {}, over: false, shake: 0, t: 0, idle: true };
+api.getData().then((d) => { D = d; window.__v5wear = (d.pet && d.pet.wear) || {}; st = { score: 0, time: DURATION, items: [], pops: [], px: W / 2, target: W / 2, dir: 1, last: performance.now(), keys: {}, over: false, shake: 0, t: 0, idle: true };
   let lastI = performance.now();
   (function idleLoop(now) {
     if (!st.idle) return; const dt = Math.min(0.05, (now - lastI) / 1000); lastI = now;

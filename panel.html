@@ -15,6 +15,7 @@
     <nav>
       <button class="tab" data-tab="today"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span>오늘</span></button>
       <button class="tab" data-tab="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>캘린더</span></button>
+      <button class="tab" data-tab="work"><svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg><span>업무 시간</span><i class="tab-live" id="workLive" hidden></i></button>
       <button class="tab" data-tab="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 2M9.5 2.8h5"/></svg><span>집중</span></button>
       <div class="nav-label">펫</div>
       <button class="tab" data-tab="pet"><svg viewBox="0 0 24 24"><path d="M19.4 12.8 12 20.2l-7.4-7.4a4.5 4.5 0 0 1 7.4-5.2 4.5 4.5 0 0 1 7.4 5.2z"/></svg><span>돌보기 · 상점</span></button>
@@ -91,6 +92,62 @@
   </section>
 
   <!-- ================= 집중 ================= -->
+  <section id="work">
+    <div class="page-head">
+      <div><h1>업무 시간</h1><p class="sub" id="wSub">출근·퇴근과 할 일별 시간을 기록해요</p></div>
+      <div class="actions"><button id="wCsv">엑셀로 내보내기 (CSV)</button></div>
+    </div>
+    <div class="cols">
+      <div class="grow">
+        <div class="card w-now">
+          <div class="w-shift"><div><b id="wShiftLabel">아직 출근 전</b><p class="muted" id="wShiftSub"></p></div><button class="primary" id="wClock">출근하기</button></div>
+          <div class="w-run" id="wRun"></div>
+          <div class="w-start" id="wStart">
+            <input id="wLabel" placeholder="지금 하는 일 (예: 주간 보고서 작성)" maxlength="80">
+            <select id="wCat"></select>
+            <button class="primary" id="wGo">▶ 기록 시작</button>
+          </div>
+          <p class="hint" id="wHint">할 일 목록의 ▶ 버튼으로도 바로 시작할 수 있어요. 입력이 없으면 자리 비움으로 보고 그 시간은 빼요.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>오늘 타임라인</h2><span class="muted" id="wTlNote"></span></div>
+          <div class="w-tl" id="wTl"></div>
+          <ul class="w-list" id="wList"></ul>
+          <details class="w-add"><summary>+ 기록 직접 추가</summary>
+            <div class="row-gap"><input type="time" id="waS"><span class="muted">–</span><input type="time" id="waE"><input id="waL" placeholder="항목" class="grow" maxlength="80"><select id="waC"></select><button id="waGo">추가</button></div>
+          </details>
+        </div>
+      </div>
+      <div class="side wide">
+        <div class="card">
+          <div class="card-head"><h2>오늘</h2><span class="muted" id="wGoalTxt"></span></div>
+          <div class="w-big" id="wTotal">0분</div>
+          <div class="progress big"><i id="wGoalBar"></i></div>
+          <div class="w-cats" id="wCats"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>항목별</h2><span class="muted">오늘</span></div>
+          <div class="w-tasks" id="wTasks"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>이번 주</h2><span class="muted" id="wWeekTxt"></span></div>
+          <div class="w-week" id="wWeek"></div>
+        </div>
+        <div class="card">
+          <h2>업무 시간 설정</h2>
+          <div class="w-set">
+            <label>하루 목표 <select id="wsGoal"></select></label>
+            <label>퇴근 시간 <input type="time" id="wsEnd"></label>
+            <label>자리 비움 감지 <select id="wsIdle"><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option><option value="30">30분</option><option value="0">끄기</option></select></label>
+            <label>스트레칭 알림 <select id="wsBreak"><option value="50">50분마다</option><option value="60">1시간마다</option><option value="90">1시간 30분마다</option><option value="120">2시간마다</option><option value="0">끄기</option></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="wsAuto"> 기록을 시작하면 자동으로 출근</label>
+          <label class="check"><input type="checkbox" id="wsReward"> 30분마다 꿀 +2 (하루 최대 32개)</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="focus">
     <div class="page-head"><div><h1>집중</h1><p class="sub">뽀모도로 타이머 · 완료하면 경험치 +25, 꿀 +10</p></div></div>
     <div class="focus-wrap card">
@@ -137,7 +194,8 @@
       <div class="grow">
         <div class="card"><h2>가방</h2><div id="bag" class="items"></div></div>
         <div class="card"><h2>음식</h2><div id="shopFood" class="items"></div></div>
-        <div class="card"><h2>액세서리</h2><div id="shopAcc" class="items acc"></div></div>
+        <div class="card" id="v5Shop"><h2>릴리 V5 의상 <small class="muted">여러 개 함께 착용 · 3D 릴리 전용</small></h2><div id="shopV5" class="items v5items"></div></div>
+        <div class="card"><h2 id="accTitle">액세서리</h2><div id="shopAcc" class="items acc"></div></div>
       </div>
     </div>
     <div id="gameModal" class="modal" hidden>
@@ -207,8 +265,12 @@
     <div class="page-head"><div><h1>설정</h1></div></div>
     <div class="card settings">
       <h2>캐릭터</h2>
-      <div class="set-row"><div><b>크기</b><p class="hint" id="scaleV"></p></div><input type="range" id="sScale" min="1" max="6" step="1"></div>
-      <div class="set-row"><div><b>이동 속도</b><p class="hint" id="speedV"></p></div><input type="range" id="sSpeed" min="0.5" max="5" step="0.5"></div>
+      <div class="set-row v5only"><div><b>화질</b><p class="hint">고화질 312px·초당 24장 / 절전 156px·초당 12장 (CPU·메모리 절약)</p></div>
+        <div class="seg" id="sV5Q"><button data-q="high">고화질</button><button data-q="eco">절전</button></div></div>
+      <div class="set-row v5only"><div><b>크기</b><p class="hint" id="v5SizeV"></p></div><input type="range" id="sV5Size" min="50" max="150" step="10"></div>
+      <div class="set-row v5only"><div><b>성능 표시</b><p class="hint">캐릭터 옆에 그리기 속도·메모리·CPU를 보여줘요 (점검용)</p></div><input type="checkbox" class="switch" id="sPerf"></div>
+      <div class="set-row pxonly"><div><b>크기</b><p class="hint" id="scaleV"></p></div><input type="range" id="sScale" min="1" max="6" step="1"></div>
+      <div class="set-row pxonly"><div><b>이동 속도</b><p class="hint" id="speedV"></p></div><input type="range" id="sSpeed" min="0.5" max="5" step="0.5"></div>
       <div class="set-row"><div><b>돌아다니기</b><p class="hint">끄면 한 자리에 머물러요</p></div><input type="checkbox" class="switch" id="sWalk"></div>
       <div class="set-row"><div><b>마우스 따라오기</b></div><input type="checkbox" class="switch" id="sFollow"></div>
       <div class="set-row"><div><b>말풍선 혼잣말</b><p class="hint">4분마다 할 일·상태 안내</p></div><input type="checkbox" class="switch" id="sChat"></div>
@@ -271,13 +333,17 @@
 <script src="shared.js"></script>
 <script src="lily.js"></script>
 <script src="characters.js"></script>
+<script src="v5/manifest.js"></script>
+<script src="v5engine.js"></script>
 <script src="render.js"></script>
 <script src="sound.js"></script>
 <script src="parse.js"></script>
+<script src="workstats.js"></script>
 <script src="panel-core.js"></script>
 <script src="panel-today.js"></script>
 <script src="panel-calendar.js"></script>
 <script src="panel-focus.js"></script>
+<script src="panel-work.js"></script>
 <script src="panel-pet.js"></script>
 <script src="panel-character.js"></script>
 <script src="panel-settings.js"></script>

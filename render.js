@@ -291,8 +291,30 @@
     canvas.style.width = d.cssW + 'px'; canvas.style.height = d.cssH + 'px';
     canvas.style.imageRendering = d.smooth ? 'auto' : 'pixelated';
   }
+  // 릴리 V5 미리보기 (패널·알람·게임): 128×168 칸 안에 맞춰 그림. 칸이 작으면 절전용 시트 사용
+  let v5Hook = false;
+  function renderV5(ctx, ch, frameName, opts) {
+    const V = root.V5; if (!V) return;
+    if (!v5Hook) {
+      v5Hook = true; V.onLoaded = () => root.dispatchEvent && root.dispatchEvent(new Event('rig-ready'));
+      setInterval(() => V.release(new Set(), 30000), 15000); // 30초 안 쓴 시트는 해제
+    }
+    const px = opts.px || ctx.canvas._px || 1, wear = opts.wear || root.__v5wear || {};
+    const LW = opts.lw || CW, tier = px * LW > 190 ? 'high' : 'eco', T = V.M.tiers[tier];
+    const boxW = wear.cart && opts.park !== false ? T.wide[0] : T.size[0];
+    const sc = Math.min(LW / boxW, CH / T.size[1]), s = px * sc;
+    const sec = opts.t != null ? opts.t : performance.now() / 1000;
+    const clip = V.clipName(frameName);
+    let c = clip, i;
+    if (clip === 'sleep') { c = 'sleepy'; i = V.sleepFrame(tier, sec); }
+    else i = Math.floor(sec * V.fps(tier)) % V.count(tier, c);
+    if (!V.need(tier, c, wear, opts)) { if (!V.need(tier, 'idle', wear, opts)) return; c = 'idle'; i = Math.floor(sec * V.fps(tier)) % V.count(tier, 'idle'); }
+    const ox = ((LW - boxW * sc) / 2) * px - (opts.flip ? (T.wide[0] - boxW) * s : 0), oy = (CH - T.size[1] * sc) * px;
+    V.draw(ctx, tier, c, i, wear, { scale: s, flip: !!opts.flip, ox, oy, clear: false, park: opts.park });
+  }
   function renderBody(ctx, ch, frameName, opts) {
     const { flip = false, bob = 0, acc = null } = opts;
+    if (ch.v5) return renderV5(ctx, ch, frameName, opts);
     ctx.imageSmoothingEnabled = !!opts.smooth;
     if (ch.sprite) return renderSprite(ctx, ch, frameName, opts);
     if (ch.rig) return renderRig(ctx, ch, frameName, opts);

@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch) => (cb) => ipcRenderer.on(ch, (_e, v) => cb(v));
 contextBridge.exposeInMainWorld('api', {
   getData: () => ipcRenderer.invoke('data:get'),
+  workCmd: (cmd, arg) => ipcRenderer.invoke('work:cmd', cmd, arg),
+  workCsv: () => ipcRenderer.invoke('work:csv'),
   saveEvents: (v) => ipcRenderer.invoke('events:save', v),
   saveTodos: (v) => ipcRenderer.invoke('todos:save', v),
   saveCharacter: (c) => ipcRenderer.invoke('character:save', c),
@@ -35,7 +37,7 @@ contextBridge.exposeInMainWorld('api', {
   widgetIgnore: (v) => ipcRenderer.send('widget:ignore', v),
   gameOpen: () => ipcRenderer.send('game:open'),
   gameClose: () => ipcRenderer.send('game:close'),
-  onState: on('pet:state'), onBubble: on('pet:bubble'), onEmote: on('pet:emote'), onSound: on('pet:sound'), onGift: on('pet:gift'), onAct: on('pet:act'),
+  onState: on('pet:state'), onWork: on('work:update'), onPause: on('pet:pause'), onPerf: on('pet:perf'), onBubble: on('pet:bubble'), onEmote: on('pet:emote'), onSound: on('pet:sound'), onGift: on('pet:gift'), onAct: on('pet:act'),
   onEvents: on('data:events'), onTodos: on('data:todos'), onCharacter: on('data:character'), onSettings: on('data:settings'),
   onPet: on('pet:data'), onFocus: on('focus:update'), onTab: on('panel:tab'), onWidgetCfg: on('widget:cfg'), onWidgets: on('widgets:changed'), onAlarm: on('alarm:update'),
 });

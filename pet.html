@@ -15,6 +15,8 @@
     font-size:11px;padding:2px 9px;display:none;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(16,24,40,.2)}
   #gift{position:absolute;left:50%;font-size:22px;display:none;animation:bounce .6s infinite alternate;pointer-events:none}
   @keyframes bounce{from{transform:translate(-50%,0)}to{transform:translate(-50%,-8px)}}
+  #pet.v5{left:0;transform:none;image-rendering:auto}
+  #perf{position:absolute;left:4px;top:4px;font:11px/1.35 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.62);padding:3px 6px;border-radius:6px;white-space:pre;display:none;pointer-events:none}
   .emote{position:absolute;font-size:18px;pointer-events:none;animation:float 1.6s ease-out forwards}
   @keyframes float{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1)}}
 </style></head>
@@ -23,7 +25,10 @@
   <div id="chip"></div>
   <div id="gift">🎁</div>
   <canvas id="pet" width="128" height="168"></canvas>
+  <div id="perf"></div>
   <script src="shared.js"></script>
+  <script src="v5/manifest.js"></script>
+  <script src="v5engine.js"></script>
   <script src="render.js"></script>
   <script src="sound.js"></script>
   <script src="pet.js"></script>
