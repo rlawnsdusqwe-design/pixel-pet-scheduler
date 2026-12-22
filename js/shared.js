@@ -59,12 +59,39 @@
     { id: 'fish', name: '생선구이', icon: '🐟', price: 20, hunger: 45, fun: 5, energy: 5 },
     { id: 'cake', name: '딸기케이크', icon: '🍰', price: 30, hunger: 20, fun: 35, energy: 5 },
   ];
-  // 릴리 V5 의상 (3D). slot = v5/manifest.json의 레이어 이름. 여러 개를 함께 착용. 새 아이템은 여기 한 줄 + manifest 레이어 추가
+  // 릴리 3D 옷장 (V5·V6). 부위(slot)마다 하나씩, 부위가 다르면 함께 착용.
+  //  - layer: manifest clips[].layers의 키 (V5 아이템), key: manifest clips[].extras의 키 (V6 아이템)
+  //  - 레전드리는 motion(전용 동작 클립)이 manifest에 있어야만 상점에 나옴 (V5.legendaryOk / main 검사)
+  //  - 새 아이템: 시트를 manifest에 넣고 여기 한 줄 추가. V6 아이템 ID는 저장 시 'lily6/' 접두어 (기존 도트 ID와 겹치지 않게)
+  const GRADES = { common: { label: '일반', order: 0 }, rare: { label: '희귀', order: 1 }, epic: { label: '에픽', order: 2 }, legendary: { label: '레전드리', order: 3 } };
+  const SLOTS3D = [{ id: 'head', label: '머리' }, { id: 'face', label: '얼굴' }, { id: 'neck', label: '목' }, { id: 'body', label: '복장' }, { id: 'cart', label: '특수' }];
   const V5_ITEMS = [
-    { id: 'v5_beret', slot: 'hat', name: '단풍 베레모', price: 800, grade: 'epic', desc: '가을 단풍빛 베레모. 모든 동작에서 함께 흔들려요' },
-    { id: 'v5_scarf', slot: 'scarf', name: '물빛 스카프', price: 800, grade: 'epic', desc: '맑은 물빛 스카프. 별 배지가 달려 있어요' },
-    { id: 'v5_cart', slot: 'cart', name: '레전드리 구루마', price: 3000, grade: 'legendary', desc: '물류 현장의 평판 끌차. 차면 걷기 대신 구루마를 끌고 다녀요' },
+    { id: 'lily6/suit', key: 'suit', slot: 'body', name: '첫 출근 정장', price: 5, grade: 'common', desc: '기본 넥타이가 달린 정장. 목 장식을 하면 넥타이를 빼고 입어요' },
+    { id: 'lily6/bud', key: 'bud', slot: 'head', name: '아침 이슬 새싹', price: 80, grade: 'common', desc: '이슬 맺힌 새싹 한 쌍' },
+    { id: 'lily6/round', key: 'round', slot: 'face', name: '밤샘 독서 안경', price: 80, grade: 'common', desc: '동그란 뿔테 독서 안경' },
+    { id: 'lily6/bow', key: 'bow', slot: 'neck', name: '체리 나비넥타이', price: 80, grade: 'common', desc: '체리빛 나비넥타이' },
+    { id: 'lily6/berry', key: 'berry', slot: 'head', name: '딸기 생크림', price: 200, grade: 'rare', desc: '생크림 위에 딸기를 올린 머리 장식' },
+    { id: 'lily6/skipper', key: 'skipper', slot: 'head', name: '항구의 선장', price: 200, grade: 'rare', desc: '항구를 누비는 선장 모자' },
+    { id: 'lily6/baker', key: 'baker', slot: 'body', name: '꿀빵집 앞치마', price: 200, grade: 'rare', desc: '꿀빵집 일꾼의 앞치마' },
+    { id: 'lily6/parcel', key: 'parcel', slot: 'body', name: '새벽 배송 조끼', price: 200, grade: 'rare', desc: '새벽 배송 기사의 형광 조끼' },
+    { id: 'v5_beret', layer: 'hat', slot: 'head', name: '단풍 베레모', price: 800, grade: 'epic', desc: '가을 단풍빛 베레모. 모든 동작에서 함께 흔들려요' },
+    { id: 'v5_scarf', layer: 'scarf', slot: 'neck', name: '물빛 스카프', price: 800, grade: 'epic', desc: '맑은 물빛 스카프. 별 배지가 달려 있어요' },
+    { id: 'lily6/regent', key: 'regent', slot: 'head', name: '꿀방울 왕관', price: 800, grade: 'epic', desc: '꿀방울이 맺힌 금빛 왕관' },
+    { id: 'lily6/luna', key: 'luna', slot: 'neck', name: '달빛 펜던트', price: 800, grade: 'epic', desc: '은은한 달빛 펜던트' },
+    { id: 'lily6/astro', key: 'astro', slot: 'head', name: '별밤 마술사 실크해트', price: 250, grade: 'legendary', motion: ['encore'], motionName: '별빛 커튼콜', desc: '착용하면 인사 → 양팔 펼치기 → 별 소환 → 윙크 공연 "별빛 커튼콜". 우클릭 메뉴에서 다시 공연' },
+    { id: 'v5_cart', slot: 'cart', name: '레전드리 구루마', price: 3000, grade: 'legendary', motion: ['grab', 'pull'], motionName: '구루마 끌기', desc: '물류 현장의 평판 끌차. 차면 걷기 대신 구루마를 끌고 다녀요' },
   ];
+  // 예전 저장 형식 {hat:true, scarf:true, cart:true} → 부위별 아이템 {head, face, neck, body, cart}
+  function normWear(w) {
+    w = w || {}; const out = { head: null, face: null, neck: null, body: null, cart: null };
+    const byId = (id) => V5_ITEMS.find((x) => x.id === id);
+    for (const s of SLOTS3D) { const it = byId(w[s.id]); if (it && it.slot === s.id) out[s.id] = it.id; }
+    if (w.hat === true && !out.head) out.head = 'v5_beret';
+    if (w.scarf === true && !out.neck) out.neck = 'v5_scarf';
+    if (w.cart === true) out.cart = 'v5_cart';
+    return out;
+  }
+
   // 액세서리 도트 (32칸 기준 1칸 단위). slot: top=머리 위, side=머리 옆, face=눈 높이
   const ACCESSORIES = [
     { id: 'sprout', name: '새싹', price: 30, slot: 'top', colors: { k: '#2b2b3a', g: '#5cc46a', d: '#3a9a4a' },
@@ -126,6 +153,6 @@
     const done = !(g.doneDates || []).length; g.doneDates = done ? [g.date] : []; return { google: id, done };
   }
   root.Shared = { visibleEvents, dayItems, toggleItem, isSpanTodo, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
-    CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, V5_ITEMS, needsOf };
+    CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, V5_ITEMS, GRADES, SLOTS3D, normWear, needsOf };
   if (typeof module !== 'undefined') module.exports = root.Shared;
 })(typeof window !== 'undefined' ? window : globalThis);
