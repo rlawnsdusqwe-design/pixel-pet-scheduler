@@ -66,7 +66,7 @@
   const GRADES = { common: { label: '일반', order: 0 }, rare: { label: '희귀', order: 1 }, epic: { label: '에픽', order: 2 }, legendary: { label: '레전드리', order: 3 } };
   const SLOTS3D = [{ id: 'head', label: '머리' }, { id: 'face', label: '얼굴' }, { id: 'neck', label: '목' }, { id: 'body', label: '복장' }, { id: 'cart', label: '특수' }];
   const V5_ITEMS = [
-    { id: 'lily6/suit', key: 'suit', slot: 'body', name: '첫 출근 정장', price: 5, grade: 'common', desc: '기본 넥타이가 달린 정장. 목 장식을 하면 넥타이를 빼고 입어요' },
+    { id: 'lily6/suit', key: 'suit', slot: 'body', name: '첫 출근 정장', price: 20, grade: 'common', desc: '기본 넥타이가 달린 정장. 목 장식을 하면 넥타이를 빼고 입어요' },
     { id: 'lily6/bud', key: 'bud', slot: 'head', name: '아침 이슬 새싹', price: 150, grade: 'common', desc: '이슬 맺힌 새싹 한 쌍' },
     { id: 'lily6/round', key: 'round', slot: 'face', name: '밤샘 독서 안경', price: 150, grade: 'common', desc: '동그란 뿔테 독서 안경' },
     { id: 'lily6/bow', key: 'bow', slot: 'neck', name: '체리 나비넥타이', price: 150, grade: 'common', desc: '체리빛 나비넥타이' },
