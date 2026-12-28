@@ -7,7 +7,7 @@ function itemTags(it, td) {
     it.repeat && it.repeat !== 'none' ? `<span class="tag">${S.REPEAT_LABEL[it.repeat]}</span>` : '',
     it.auto ? '<span class="tag">자동</span>' : '',
     it.important && !it.done ? '<span class="tag warn">중요</span>' : '',
-    it.due && !it.done ? `<span class="tag${it.due <= td ? ' warn' : ''}">${it.span ? `기간 ${md(it.start)}~${md(it.due)}` : '마감 ' + md(it.due)}</span>` : '',
+    it.due && !it.done ? `<span class="tag${it.due <= td ? ' warn' : ''}"${it.span ? ' data-act="span" title="눌러서 기간 바꾸기"' : ''}>${it.span ? `기간 ${md(it.start)}~${md(it.due)}` : '마감 ' + md(it.due)}</span>` : '',
     it.carried && !it.done ? '<span class="tag">이월</span>' : '',
   ].join('');
 }
@@ -24,7 +24,7 @@ function itemRow(it, td) {
   const tm = it.k === 'ev' ? `<span class="itm">${it.time || '종일'}${it.dur && it.time ? `<small>~${endHM(it.time, it.dur)}</small>` : ''}</span>`
     : it.time ? `<span class="itm tclk" data-act="time" title="눌러서 시간 바꾸기">${it.time}</span>` : '';
   const btns = it.k === 'td'
-    ? `${!it.done && !it.time ? '<button class="ghost" data-act="time" title="세부 시간 정하기">⏰</button>' : ''}${!it.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}<button class="ghost" data-act="del" title="지우기">🗑️</button>`
+    ? `${!it.done && !it.time ? '<button class="ghost" data-act="time" title="세부 시간 정하기">⏰</button>' : ''}${it.span ? '<button class="ghost" data-act="span" title="기간 수정">✏️</button>' : !it.done ? '<button class="ghost" data-act="tomorrow" title="내일로 미루기">⏭</button>' : ''}<button class="ghost" data-act="del" title="지우기">🗑️</button>`
     : it.google ? '' : '<button class="ghost" data-act="edit" title="시간·반복 수정">✏️</button>';
   return `<li data-k="${it.k}" data-id="${it.id}" data-title="${esc(it.title)}" data-cat="${it.category || 'work'}" class="${it.done ? 'done' : ''}" title="${it.done ? '눌러서 되돌리기' : '눌러서 완료'}">
       <span class="ck" data-act="toggle">✓</span>${tm}
@@ -34,7 +34,7 @@ function itemRow(it, td) {
 }
 function todoListHTML(date) {
   const items = S.dayItems(App.d, date), td = today();
-  return `<div class="todo-add"><input placeholder="할 일 추가 (Enter) · '3시 보고서'처럼 쓰면 시간도 정해져요" maxlength="120"><button class="small" data-act="add">추가</button></div>
+  return `<div class="todo-add"><input placeholder="할 일 추가 (Enter) · '3시 보고서', '1/5~1/9 출장'도 돼요" maxlength="120"><button class="small" data-act="add">추가</button></div>
     <ul class="todos">${items.map((it) => itemRow(it, td)).join('') || '<div class="empty">할 일이 없습니다</div>'}</ul>`;
 }
 // 체크 공통: 할 일·내 일정·구글 일정
@@ -54,7 +54,10 @@ function mountTodoBox(el, getDate) {
     const inp = $('.todo-add input', el), text = inp.value.trim(); if (!text) return;
     inp.value = '';
     const p = (SmartParse.parse(text) || [])[0];
-    if (p && p.time && (!p.repeat || p.repeat === 'none') && !p.dur) { // 시간만 있으면 시간 정한 할 일
+    if (p && p.span) { // '1/5~1/9 출장' → 기간
+      App.d.todos.push({ id: S.uid(), text: p.title || text, date: p.start, start: p.start, due: p.due, time: p.time || undefined, done: false, order: Date.now(), category: p.catBy ? p.category : undefined, important: p.important || undefined });
+      App.saveTodos(); toast(`${p.start.slice(5).replace('-', '/')} ~ ${p.due.slice(5).replace('-', '/')} · ${p.title || text} 추가`);
+    } else if (p && p.time && (!p.repeat || p.repeat === 'none') && !p.dur) { // 시간만 있으면 시간 정한 할 일
       App.d.todos.push({ id: S.uid(), text: p.title || text, date: getDate(), time: p.time, done: false, order: Date.now(), category: p.catBy ? p.category : undefined });
       App.saveTodos(); toast(`${p.time} · ${p.title || text} 추가`);
     } else if (p && p.time) { // 반복·길이가 있으면 일정
@@ -82,6 +85,7 @@ function mountTodoBox(el, getDate) {
     }
     if (act === 'timer') return Work.cmd('toggle', { ref: (k === 'td' ? 'td:' : 'ev:') + id, label: li.dataset.title, cat: li.dataset.cat });
     if (act === 'edit') { showTab('calendar'); Cal.select(getDate()); Cal.edit(id); return; }
+    if (act === 'span') { const ds = getDate(); showTab('calendar'); Cal.select(ds); Cal.editTodo(id); return; }
     const t = App.d.todos.find((x) => x.id === id); if (!t) return;
     if (act === 'time') return pickTime(li, t);
     if (act === 'del') App.d.todos = App.d.todos.filter((x) => x !== t);
@@ -130,17 +134,17 @@ function upcomingItems(d, days = 14) {
   const out = [];
   for (let i = 1; i <= days; i++) {
     const ds = S.addDays(d, i);
-    for (const it of S.dayItems(App.d, ds)) if (!it.done && (it.k === 'td' || !it.repeat || it.repeat === 'none')) out.push({ ...it, ds, dd: i });
+    for (const it of S.dayItems(App.d, ds)) if (!it.done && (!it.span || it.start === ds) && (it.k === 'td' || !it.repeat || it.repeat === 'none')) out.push({ ...it, ds, dd: i });
   }
   return out;
 }
 function renderToday() {
-  const d = today(), items = S.dayItems(App.d, d), done = items.filter((t) => t.done).length;
+  const d = today(), all = S.dayItems(App.d, d), items = all.filter((t) => S.countsOn(t, d)), done = items.filter((t) => t.done).length;
   $('#todayTitle').textContent = fmtDate(d);
-  $('#todaySub').textContent = items.length ? `할 일 ${items.length - done}개 남음` : '오늘은 비어 있어요';
+  $('#todaySub').textContent = items.length ? `할 일 ${items.length - done}개 남음` : all.length ? '기간으로 잡아 둔 일이 진행 중이에요' : '오늘은 비어 있어요';
   $('#todayProgressText').textContent = items.length ? `${done} / ${items.length} 완료` : '';
   $('#todayProgress').style.width = items.length ? (done / items.length * 100) + '%' : '0%';
-  const past = App.d.todos.filter((t) => !t.done && t.date < d);
+  const past = App.d.todos.filter((t) => !t.done && S.todoLastDay(t) < d);
   const n = $('#carryNotice'); n.hidden = !past.length;
   if (past.length) n.innerHTML = `<span>지난 날 완료하지 못한 할 일 ${past.length}개</span><button class="small" id="carryBtn">오늘로 가져오기</button>`;
   renderTodayTodos();
@@ -162,7 +166,7 @@ $('#todayUpcoming').addEventListener('click', (e) => {
 });
 $('#carryNotice').addEventListener('click', (e) => {
   if (e.target.id !== 'carryBtn') return;
-  App.d.todos.forEach((t) => { if (!t.done && t.date < today()) { t.date = today(); t.carried = true; } });
+  App.d.todos.forEach((t) => { if (!t.done && S.todoLastDay(t) < today()) { t.date = today(); t.carried = true; } });
   App.saveTodos();
 });
 $('#todayAddEvent').onclick = () => { Cal.select(today()); Cal.resetForm(); showTab('calendar'); $('#fTitle').focus(); };

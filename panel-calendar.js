@@ -1,6 +1,6 @@
 // 큰 달력 (월/주) + 날짜 상세 + 일정 폼
 const Cal = (() => {
-  let view = 'month', sel = today(), cursor = S.parseYmd(today()), editingId = null;
+  let view = 'month', sel = today(), cursor = S.parseYmd(today()), editingId = null, editingTd = false;
 
   $('#fCat').innerHTML = S.CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
   // 보기: 내 일정 / 구글 / 둘 다
@@ -24,7 +24,7 @@ const Cal = (() => {
     const c = S.catOf(t.category).color;
     return `<span class="chip ${t.done ? 'done' : ''}" data-td="${t.id}" title="${t.due ? '마감 ' + t.due.slice(5).replace('-', '/') + ' · ' : ''}${esc(t.text)}" style="background:color-mix(in srgb, ${c} 14%, transparent);box-shadow:inset 2px 0 0 ${c}">${t.due === t.date && !t.done ? '<i class="dueflag">⚑</i>' : ''}${t.time ? `<b>${t.time}</b>` : ''}${esc(t.text)}</span>`;
   }
-  const isSpan = (t) => t.start && t.due && t.start < t.due;
+  const isSpan = S.isSpanTodo;
   // 기간 할 일은 시작~끝 모든 칸에 이어진 막대로, 나머지는 해당 날짜에
   // 한 주(7칸) 안에서 기간 막대가 같은 줄에 오도록 줄 번호를 매김
   let lanes = { map: {}, n: 0 };
@@ -40,7 +40,7 @@ const Cal = (() => {
     const slots = Array.from({ length: lanes.n }, () => ({ gap: true }));
     for (const t of App.d.todos) if (isSpan(t) && t.start <= ds && ds <= t.due && lanes.map[t.id] != null) slots[lanes.map[t.id]] = { ...t, seg: ds };
     while (slots.length && slots[slots.length - 1].gap) slots.pop();
-    const one = App.d.todos.filter((t) => !isSpan(t) && t.date === ds).sort((a, b) => a.done - b.done);
+    const one = App.d.todos.filter((t) => (!isSpan(t) || ds > t.due) && S.todoOn(t, ds)).sort((a, b) => a.done - b.done);
     return [...slots, ...one];
   };
   function spanChip(t) {
@@ -51,7 +51,7 @@ const Cal = (() => {
   }
   const weekStartOf = (ds) => { const d = S.parseYmd(ds); d.setDate(d.getDate() - d.getDay()); return S.ymd(d); };
   function todoCount(ds) {
-    const t = S.dayItems(App.d, ds); if (!t.length) return '';
+    const t = S.dayItems(App.d, ds).filter((x) => S.countsOn(x, ds)); if (!t.length) return '';
     return `<span class="tc">${t.filter((x) => x.done).length}/${t.length}</span>`;
   }
   function renderGrid() {
@@ -99,18 +99,37 @@ const Cal = (() => {
   function select(ds) {
     sel = ds; const d = S.parseYmd(ds);
     if (view === 'month' && (d.getMonth() !== cursor.getMonth() || d.getFullYear() !== cursor.getFullYear())) cursor = new Date(d.getFullYear(), d.getMonth(), 1);
-    if (!editingId) $('#fDate').value = ds;
+    if (!editingId) { $('#fDate').value = ds; $('#fEnd').value = ''; paintSpan(); }
     render();
   }
   function resetForm() {
-    editingId = null; $('#evForm').reset();
+    editingId = null; editingTd = false; $('#evForm').reset();
     $('#fDate').value = sel; $('#fRemind').value = '10'; $('#fAlarm').value = App.d.settings.defaultAlarm; $('#fCat').value = 'personal';
     $('#formTitle').textContent = '시간 정해서 추가'; $('#fSubmit').textContent = '추가'; $('#fDur').value = '';
-    $('#fCancel').hidden = true; $('#fDelete').hidden = true;
+    $('#fCancel').hidden = true; $('#fDelete').hidden = true; paintSpan();
+  }
+  // 끝나는 날이 있으면 기간: 반복·소요 시간 등은 쓰지 않음
+  const mdd = (s) => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+  function paintSpan() {
+    const a = $('#fDate').value, b = $('#fEnd').value, on = !!(a && b && b > a);
+    $('#fDateLb').textContent = on ? '시작하는 날' : '날짜'; $('#fEnd').min = a;
+    for (const k of ['#fDur', '#fRepeat', '#fRemind', '#fAlarm']) $(k).closest('label').hidden = on || editingTd;
+    const n = on ? Math.round((S.parseYmd(b) - S.parseYmd(a)) / 86400000) + 1 : 0, h = $('#fSpanHint');
+    h.hidden = !on; if (on) h.textContent = `${mdd(a)} ~ ${mdd(b)} · ${n}일 동안 매일 목록에 보여요. ${$('#fTime').value ? `매일 ${$('#fTime').value}에 알려주고, ` : ''}체크하면 전체가 완료돼요.`;
+    if (!editingId) $('#formTitle').textContent = on ? `${mdd(a)} ~ ${mdd(b)} 기간으로 추가` : '시간 정해서 추가';
+  }
+  ['#fDate', '#fEnd', '#fTime'].forEach((k) => $(k).addEventListener('input', paintSpan));
+  function editTodo(id) {
+    const t = App.d.todos.find((x) => x.id === id); if (!t) return;
+    resetForm(); editingId = id; editingTd = true;
+    $('#fTitle').value = t.text; $('#fDate').value = isSpan(t) ? t.start : t.date; $('#fEnd').value = isSpan(t) ? t.due : '';
+    $('#fTime').value = t.time || ''; $('#fCat').value = t.category || 'etc';
+    $('#formTitle').textContent = '기간 수정'; $('#fSubmit').textContent = '저장';
+    $('#fCancel').hidden = false; $('#fDelete').hidden = false; paintSpan(); $('#fTitle').focus();
   }
   function edit(id) {
     const ev = App.d.events.find((x) => x.id === id); if (!ev) { if (String(id).startsWith('g')) toast('구글 캘린더 일정은 구글에서 수정해 주세요'); return; }
-    editingId = id;
+    resetForm(); editingId = id;
     $('#fTitle').value = ev.title; $('#fDate').value = ev.date; $('#fTime').value = ev.time || '';
     $('#fRepeat').value = ev.repeat || 'none'; $('#fCat').value = ev.category || 'etc';
     $('#fRemind').value = String(ev.remind || 0); $('#fDur').value = ev.dur ? String(ev.dur) : ''; $('#fAlarm').value = ev.alarm || App.d.settings.defaultAlarm;
@@ -124,7 +143,24 @@ const Cal = (() => {
     select(c.dataset.d);
     if (document.body.classList.contains('cal-big')) $('.day-panel').classList.add('open');
     const ch = e.target.closest('[data-ev]'); if (ch) edit(ch.dataset.ev);
+    const sp = e.target.closest('.chip.span[data-td]'); if (sp) editTodo(sp.dataset.td);
   });
+  // 끌어서 기간 잡기
+  let drag = null;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest('#calGrid [data-d]'); return c ? c.dataset.d : null; };
+  const paintDrag = () => { const [a, b] = drag && drag.moved ? [drag.a, drag.b].sort() : ['~', '']; $$('#calGrid [data-d]').forEach((c) => c.classList.toggle('range', c.dataset.d >= a && c.dataset.d <= b)); };
+  $('#calGrid').addEventListener('pointerdown', (e) => { const c = e.target.closest('[data-d]'); if (c && e.button === 0 && e.pointerType !== 'touch') drag = { a: c.dataset.d, b: c.dataset.d, moved: false }; });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return; if (!(e.buttons & 1)) { drag = null; paintDrag(); return; }
+    const d = cellAt(e); if (!d || d === drag.b) return; drag.b = d; drag.moved = d !== drag.a; paintDrag();
+  });
+  window.addEventListener('pointerup', () => {
+    if (!drag) return; const [a, b] = [drag.a, drag.b].sort(), ok = drag.moved; drag = null; paintDrag(); if (!ok) return;
+    resetForm(); select(a); $('#fEnd').value = b; paintSpan();
+    if (document.body.classList.contains('cal-big')) $('.day-panel').classList.add('open');
+    $('#fTitle').focus(); $('#formTitle').scrollIntoView({ block: 'nearest' });
+  });
+  window.addEventListener('pointercancel', () => { drag = null; paintDrag(); });
   $('#calGrid').addEventListener('dblclick', (e) => { if (e.target.closest('[data-d]') && !e.target.closest('[data-ev]')) { resetForm(); $('#fTitle').focus(); } });
   $('#dayEvents').addEventListener('click', (e) => {
     const row = e.target.closest('.ev'); if (!row) return;
@@ -158,6 +194,10 @@ const Cal = (() => {
   App.on('tab:today', () => document.body.classList.contains('cal-big') && setBig(false));
   $('#fCancel').onclick = resetForm;
   $('#fDelete').onclick = () => {
+    if (editingTd) {
+      const t = App.d.todos.find((x) => x.id === editingId); if (!t || !confirm(`"${t.text}" 삭제할까요? (기간 전체가 지워져요)`)) return;
+      App.d.todos = App.d.todos.filter((x) => x !== t); resetForm(); App.saveTodos(); toast('삭제했어요'); return;
+    }
     const ev = App.d.events.find((x) => x.id === editingId); if (!ev) return;
     if (!confirm(`"${ev.title}" 삭제할까요?${ev.repeat && ev.repeat !== 'none' ? '\n(반복 항목 전체가 삭제돼요)' : ''}`)) return;
     App.d.events = App.d.events.filter((x) => x !== ev); resetForm(); App.saveEvents(); toast('삭제했어요');
@@ -167,11 +207,21 @@ const Cal = (() => {
     const v = { title: $('#fTitle').value.trim(), date: $('#fDate').value, time: $('#fTime').value, repeat: $('#fRepeat').value,
       category: $('#fCat').value, remind: Number($('#fRemind').value), alarm: $('#fAlarm').value, dur: $('#fDur').value ? Number($('#fDur').value) : null };
     if (!v.title || !v.date) return;
+    const end = $('#fEnd').value;
+    if (end && end < v.date) { toast('끝나는 날이 시작하는 날보다 빨라요'); return; }
+    if (editingTd || end > v.date) { // 기간(또는 기간이던 할 일)
+      const span = end > v.date, old = editingTd && App.d.todos.find((x) => x.id === editingId), was = editingId;
+      const p = { text: v.title, date: v.date, start: span ? v.date : null, due: span ? end : null, time: v.time || undefined, category: v.category, carried: false };
+      if (old) { Object.assign(old, p); delete old.lastNotified; } else App.d.todos.push({ id: S.uid(), ...p, done: false, order: Date.now() });
+      if (was && !editingTd) { App.d.events = App.d.events.filter((x) => x.id !== was); App.saveEvents(); } // 하루짜리 일정을 기간으로 바꿈
+      toast(span ? `${mdd(v.date)} ~ ${mdd(end)} ${was ? '저장했어요' : '추가했어요'}` : '저장했어요');
+      sel = v.date; resetForm(); App.saveTodos(); return;
+    }
     if (editingId) Object.assign(App.d.events.find((x) => x.id === editingId), v, { lastNotified: null, lastReminded: null });
     else App.d.events.push({ id: S.uid(), ...v, doneDates: [] });
     toast(editingId ? '수정했어요' : '추가했어요');
     sel = v.date; resetForm(); App.saveEvents();
   });
   ['events', 'todos', 'settings', 'tab:calendar'].forEach((n) => App.on(n, render));
-  return { select, edit, resetForm, render };
+  return { select, edit, editTodo, resetForm, render };
 })();

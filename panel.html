@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="cal-body">
-      <div class="card cal-main"><div id="calGrid"></div></div>
+      <div class="card cal-main"><div id="calGrid" title=""></div><p class="hint cal-tip">날짜를 누른 채 끌면 며칠부터 며칠까지 한 번에 잡을 수 있어요. 긴 막대를 누르면 기간을 고쳐요.</p></div>
       <div class="card day-panel">
         <div class="card-head"><h2 id="dayTitle"></h2><button class="icon-btn" id="dayClose" title="닫기">×</button></div>
         <div id="dayEvents"></div>
@@ -77,7 +77,8 @@
         <form id="evForm" autocomplete="off">
           <input id="fTitle" placeholder="일정 제목" required>
           <div class="grid2">
-            <label>날짜<input type="date" id="fDate" required></label>
+            <label><span id="fDateLb">날짜</span><input type="date" id="fDate" required></label>
+            <label>끝나는 날<input type="date" id="fEnd" title="여러 날이면 끝나는 날을 골라요. 비워 두면 하루예요"></label>
             <label>시간<input type="time" id="fTime"></label>
             <label>소요 시간<select id="fDur"><option value="">-</option><option value="30">30분</option><option value="60">1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option><option value="180">3시간</option></select></label>
             <label>반복<select id="fRepeat"><option value="none">안 함</option><option value="daily">매일</option><option value="weekdays">평일</option><option value="weekly">매주</option><option value="monthly">매월</option></select></label>
@@ -85,6 +86,7 @@
             <label>미리 알림<select id="fRemind"><option value="0">없음</option><option value="5">5분 전</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option></select></label>
             <label class="span2">알람 방식<select id="fAlarm"><option value="strong">알람 창 + 소리</option><option value="light">말풍선 알림</option></select></label>
           </div>
+          <p class="hint" id="fSpanHint" hidden></p>
           <div class="row-gap end"><button type="button" id="fDelete" class="danger" hidden>삭제</button><button type="button" id="fCancel" hidden>취소</button><button class="primary" type="submit" id="fSubmit">추가</button></div>
         </form>
       </div>

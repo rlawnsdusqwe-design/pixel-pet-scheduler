@@ -202,7 +202,7 @@
     const rg = parseRange(line, now);
     const deadline = !rg && /(까지|마감|데드라인|due)/i.test(line);
     const rep = rg ? null : parseRepeat(line, now);
-    let rest = rep ? line.replace(rep.match, ' ') : rg ? line.replace(rg.match, ' ') : line;
+    let rest = rep ? line.replace(rep.match, ' ') : rg ? line.replace(rg.match, ' ').replace(/(^|\s)(매일|날마다)(?=\s|$)/, ' ') : line;
     const rem = parseRemind(rest); if (rem) rest = rest.replace(rem.match, ' ');
     const tm = parseTime(rest); if (tm) rest = rest.replace(tm.match, ' ');
     const dt = rg ? null : parseDate(rest, now); if (dt) rest = rest.replace(dt.match, ' ');
@@ -218,7 +218,7 @@
       repeat: rep ? rep.repeat : 'none', remind: rem ? rem.remind : null, deadline: deadline && !tm,
     };
     // 종류 판단
-    if (rg) { item.kind = 'todo'; item.start = item.date; item.due = S.ymd(rg.end); item.span = true; item.time = null; return item; }
+    if (rg) { item.kind = 'todo'; item.start = item.date; item.due = S.ymd(rg.end); item.span = true; item.dur = null; return item; } // 시간이 있으면 기간 동안 매일 그 시간
     if (item.time || item.repeat !== 'none') item.kind = 'event';
     else if (item.dur) item.kind = 'auto';                         // 시간 미정 + 걸리는 시간 → 빈 시간에 배치
     else if (item.date && ALLDAY.test(line) && !deadline) item.kind = 'event';

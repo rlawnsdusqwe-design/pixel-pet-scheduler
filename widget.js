@@ -14,7 +14,7 @@ function renderCalendar() {
   let cells = '';
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
-    const evs = S.eventsOn(S.visibleEvents(D), ds), max = Math.max(1, Math.floor((ch - 22) / 14));
+    const evs = [...(D.todos || []).filter((t) => S.isSpanTodo(t) && t.start <= ds && ds <= t.due && !t.done).map((t) => ({ title: t.text, category: t.category })), ...S.eventsOn(S.visibleEvents(D), ds)], max = Math.max(1, Math.floor((ch - 22) / 14));
     cells += `<div class="c ${d.getMonth() !== first.getMonth() ? 'o' : ''} ${ds === today() ? 't' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>
       ${evs.slice(0, max).map((e) => `<i style="background:color-mix(in srgb, ${S.catOf(e.category).color} 18%, transparent)">${esc(e.title)}</i>`).join('')}
       ${evs.length > max ? `<i style="color:var(--muted)">+${evs.length - max}</i>` : ''}</div>`;
@@ -30,7 +30,7 @@ function renderCalendar() {
 function renderDaily() {
   const d = today(), now = new Date(), nowHM = S.hm(now);
   const todos = S.dayItems(D, d);
-  const done = todos.filter((t) => t.done).length, pct = todos.length ? Math.round(done / todos.length * 100) : 0;
+  const ct = todos.filter((t) => S.countsOn(t, d)), done = ct.filter((t) => t.done).length, pct = ct.length ? Math.round(done / ct.length * 100) : 0;
   const evs = S.eventsOn(S.visibleEvents(D), d), next = evs.find((e) => e.time && e.time >= nowHM && !e.isDone);
   const R = 36, Cc = 2 * Math.PI * R;
   // 최근 7일 완료한 할 일
@@ -47,13 +47,13 @@ function renderDaily() {
   if (evs.length && !nowPlaced) tl += `<div class="now"><span>지금 ${nowHM}</span></div>`;
   $('#main').innerHTML = `
     <div class="top">
-      <div class="date"><b>${now.getMonth() + 1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</b><span>${next ? `다음 · ${next.time} ${esc(next.title)} (${until})` : todos.length - done ? `남은 할 일 ${todos.length - done}개` : '오늘 할 일 끝! 🎉'}</span></div>
+      <div class="date"><b>${now.getMonth() + 1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</b><span>${next ? `다음 · ${next.time} ${esc(next.title)} (${until})` : ct.length - done ? `남은 할 일 ${ct.length - done}개` : '오늘 할 일 끝! 🎉'}</span></div>
       <div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" stroke="var(--line)" stroke-width="8" fill="none"/>
         <circle cx="42" cy="42" r="${R}" stroke="var(--accent)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * (1 - pct / 100)}"/></svg>
-        <div><span><b>${pct}%</b>${done}/${todos.length}</span></div></div>
+        <div><span><b>${pct}%</b>${done}/${ct.length}</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat"><b>${todos.length - done}</b><span>남은 할 일</span></div>
+      <div class="stat"><b>${ct.length - done}</b><span>남은 할 일</span></div>
       <div class="stat"><b>${done}</b><span>완료</span></div>
       <div class="stat"><b>${D.focus ? D.focus.todayCount : 0}</b><span>집중 완료</span></div>
     </div>
@@ -81,7 +81,9 @@ $('#main').addEventListener('change', (e) => {
 $('#main').addEventListener('keydown', (e) => {
   if (e.target.id !== 'addTodo' || e.key !== 'Enter' || e.isComposing) return;
   const text = e.target.value.trim(); if (!text) return;
-  D.todos.push({ id: S.uid(), text, date: today(), done: false, order: Date.now() });
+  let r = null; try { r = (SmartParse.parse(text) || [])[0]; } catch {}
+  if (r && r.span) D.todos.push({ id: S.uid(), text: r.title || text, date: r.start, start: r.start, due: r.due, time: r.time || undefined, category: r.catBy ? r.category : undefined, done: false, order: Date.now() });
+  else D.todos.push({ id: S.uid(), text, date: today(), done: false, order: Date.now() });
   api.saveTodos(D.todos).then((v) => { D.todos = v; render(); setTimeout(() => $('#addTodo') && $('#addTodo').focus(), 0); });
 });
 function applyCfg() {

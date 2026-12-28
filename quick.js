@@ -34,7 +34,7 @@ function upcoming(td) {
   const out = [], recent = (it) => it.done && it.ref && ((it.ref.doneAt && Date.now() - it.ref.doneAt < 8000) || justDoneAt[it.id] > Date.now() - 8000);
   for (let i = 1; i <= 14 && out.length < 8; i++) {
     const ds = S.addDays(td, i);
-    for (const it of S.dayItems(D, ds)) if ((!it.done || recent(it)) && (it.k === 'td' || !it.repeat || it.repeat === 'none')) out.push({ it, ds, dd: i });
+    for (const it of S.dayItems(D, ds)) if ((!it.done || recent(it)) && (!it.span || it.start === ds) && (it.k === 'td' || !it.repeat || it.repeat === 'none')) out.push({ it, ds, dd: i });
   }
   return out.slice(0, 8);
 }
@@ -67,9 +67,9 @@ $('#nap').addEventListener('click', async (e) => {
 function renderTodo() {
   renderWork(); renderNap();
   const now = new Date(), td = S.ymd(now);
-  const list = S.dayItems(D, td), done = list.filter((t) => t.done).length;
-  $('#cnt').textContent = page === 0 && list.length ? `${done}/${list.length}` : '';
-  $('#prog').style.width = list.length ? (done / list.length * 100) + '%' : '0%';
+  const list = S.dayItems(D, td), cl = list.filter((t) => S.countsOn(t, td)), done = cl.filter((t) => t.done).length;
+  $('#cnt').textContent = page === 0 && cl.length ? `${done}/${cl.length}` : '';
+  $('#prog').style.width = cl.length ? (done / cl.length * 100) + '%' : '0%';
   $('#list').innerHTML = list.length ? list.map((it) => itemLI(it, td, td)).join('') : '<div class="empty">오늘 할 일이 없어요. 아래에 바로 적어 보세요 ✏️</div>';
   const up = upcoming(td);
   $('#dues').innerHTML = up.length ? '<h2>다가오는 할 일 <small>눌러서 완료</small></h2><ul>' + up.map((u) => itemLI(u.it, td, u.ds, u.dd)).join('') + '</ul>' : '';
@@ -84,7 +84,7 @@ function renderCal() {
   let h = DOW.map((d) => `<div class="dow">${d}</div>`).join('');
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ds = S.ymd(d);
-    const items = S.dayItems(D, ds).filter((x) => !x.done), evs = items, tds = [];
+    const items = S.dayItems(D, ds).filter((x) => !x.done && !x.span), evs = items, tds = [];
     const spans = D.todos.filter((t) => isSpan(t) && !t.done && t.start <= ds && ds <= t.due);
     const cats = [...new Set(evs.map((e) => e.category))].slice(0, 3);
     const dots = cats.map((c) => `<i style="background:${S.catOf(c).color}"></i>`).join('') + (tds.length ? '<i class="td"></i>' : '');
@@ -95,8 +95,7 @@ function renderCal() {
   $('#mgrid').innerHTML = h;
   // 선택한 날
   const d = S.parseYmd(sel), items = S.dayItems(D, sel);
-  const spans = D.todos.filter((t) => isSpan(t) && t.date !== sel && t.start <= sel && sel <= t.due).map((t) => ({ k: 'td', id: t.id, title: t.text, done: !!t.done, category: t.category, due: t.due, start: t.start, span: true }));
-  const all = [...items, ...spans], left = all.filter((x) => !x.done).length;
+  const all = items, left = all.filter((x) => !x.done).length;
   $('#dayh').innerHTML = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})${sel === td ? ' · 오늘' : ''}<span>${all.length ? `남은 ${left} / ${all.length}` : ''}</span>`;
   $('#dayList').innerHTML = all.map((it) => itemLI(it, td, sel)).join('') || '<div class="empty">비어 있는 날이에요</div>';
   if (page === 1) $('#cnt').textContent = '';
@@ -183,6 +182,7 @@ $('#addIn').addEventListener('keydown', (e) => {
   let p = null; try { p = window.SmartParse && (SmartParse.parse(text) || [])[0]; } catch {}
   const t = { id: S.uid(), text, date: S.ymd(new Date()), done: false, order: Date.now() };
   if (p) {
+    if (p.span) { t.start = p.start; t.due = p.due; }
     if (p.time || p.date || p.due) t.text = p.title || text;
     if (p.time) t.time = p.time;
     if (p.date) t.date = p.date; else if (p.due) { t.date = p.due; t.due = p.due; }

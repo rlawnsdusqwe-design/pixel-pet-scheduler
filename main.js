@@ -726,7 +726,7 @@ function migrateDue(todos, settings) {
 function carryOverTodos() {
   if (!data.settings.carryOver) return 0;
   const today = S.ymd(new Date()); let n = 0;
-  for (const t of data.todos) if (!t.done && t.date < today) { t.date = today; t.carried = true; n++; }
+  for (const t of data.todos) if (!t.done && S.todoLastDay(t) < today) { t.date = today; t.carried = true; n++; }
   if (n) { saveData(); broadcast('data:todos', data.todos); }
   return n;
 }
@@ -735,7 +735,7 @@ function dayCheck() {
   const today = S.ymd(new Date());
   if (today === lastDay) return; lastDay = today;
   const n = carryOverTodos();
-  const cnt = data.todos.filter((t) => t.date === today && !t.done).length;
+  const cnt = data.todos.filter((t) => S.todoOn(t, today) && !t.done).length;
   setTimeout(() => say(n ? `어제 못 한 일 ${n}개를 오늘로 옮겨놨어!\n오늘 할 일은 ${cnt}개야 💪` : cnt ? `오늘 할 일 ${cnt}개! 같이 해보자 💪` : '좋은 하루! 클릭하면 일정을 알려줄게', 6000), 2500);
 }
 
@@ -787,7 +787,7 @@ function checkReminders() {
   }
   let tdChanged = false;
   for (const t of data.todos) {
-    if (!t.time || t.done || t.date !== today) continue;
+    if (!t.time || t.done || !S.todoOn(t, today)) continue;
     const [hh, mm] = t.time.split(':').map(Number), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm).getTime(), key = `${today} ${t.time}`;
     if (now >= at && now - at < 10 * 60000 && t.lastNotified !== key) {
       t.lastNotified = key; tdChanged = true;
@@ -840,7 +840,7 @@ function chatter() {
   if (!data.settings.chatter || !pet || st.mode === 'sleep' || focus.state === 'focus') return;
   const needs = S.needsOf(data.pet);
   if (needs.length && Math.random() < 0.7) { const n = needs[Math.floor(Math.random() * needs.length)]; say(n.text, 4500); emote(n.emoji, 2); return; }
-  const today = S.ymd(new Date()), left = data.todos.filter((t) => t.date === today && !t.done);
+  const today = S.ymd(new Date()), left = data.todos.filter((t) => S.todoOn(t, today) && !t.done);
   const up = S.upcoming(data.events, new Date(), 1, 3);
   const opts = [...IDLE_TALK];
   if (left.length) opts.push(`할 일 "${left[0].text}" 잊지 마! (${left.length}개 남음)`);
@@ -925,7 +925,7 @@ ipcMain.handle('events:save', (_e, events) => {
     for (const d of ev.doneDates || []) if (!ev.rewardedDates.includes(d)) { ev.rewardedDates.push(d); n++; }
   }
   data.events = events; saveData(); broadcast('data:events', data.events);
-  if (n) { grant(10 * n, 3 * n); emote('✨', 4); if (S.dayItems(data, S.ymd(new Date())).every((x) => x.done)) v5Emote('proud'); else jump('happy'); say('완료! 꿀 +3 🍯', 3000); }
+  if (n) { grant(10 * n, 3 * n); emote('✨', 4); if (S.dayItems(data, S.ymd(new Date())).every((x) => x.done || !S.countsOn(x, S.ymd(new Date())))) v5Emote('proud'); else jump('happy'); say('완료! 꿀 +3 🍯', 3000); }
   return data.events;
 });
 ipcMain.handle('todos:save', (_e, todos) => {
@@ -936,13 +936,13 @@ ipcMain.handle('todos:save', (_e, todos) => {
     if (t.done && !t.rewarded) { t.rewarded = true; n++; }
     if (t.done && old.get(t.id) && !old.get(t.id).done) setTimeout(() => Work.onTodoDone(t.id), 0);
     const o = old.get(t.id); // 미루기: 안 끝낸 할 일의 날짜를 뒤로 옮김
-    if (o && !t.done && t.date > o.date && o.date) { t.postponed = (o.postponed || 0) + 1; if (t.postponed >= 2) postponed = t; }
+    if (o && !t.done && !S.isSpanTodo(t) && t.date > o.date && o.date) { t.postponed = (o.postponed || 0) + 1; if (t.postponed >= 2) postponed = t; }
   }
   data.todos = todos; saveData(); broadcast('data:todos', data.todos);
   if (n) {
-    const today = S.ymd(new Date()), left = todos.filter((t) => t.date === today && !t.done).length;
+    const today = S.ymd(new Date()), left = todos.filter((t) => S.todoOn(t, today) && !t.done && S.countsOn(t, today)).length;
     grant(10 * n, 3 * n); emote('✨', 4);
-    const all = S.dayItems(data, today).every((x) => x.done);
+    const all = S.dayItems(data, today).every((x) => x.done || !S.countsOn(x, today));
     if (all) v5Emote('proud'); else jump('happy');
     say(left ? `잘했어! 꿀 +3 🍯\n남은 할 일 ${left}개` : '오늘 할 일 끝! 최고야 🎉', 4000);
   } else if (postponed) { v5Emote('annoyed'); say(`"${postponed.text}" 또 미루는 거야…? 😤\n벌써 ${postponed.postponed}번째야`, 4500); }
@@ -961,7 +961,7 @@ ipcMain.handle('settings:save', (_e, patch) => { setSettings(patch); return data
 ipcMain.handle('pet:action', (_e, type, arg) => petAction(type, arg));
 ipcMain.handle('focus:cmd', (_e, cmd) => focusCmd(cmd));
 ipcMain.handle('pet:summary', () => {
-  const today = S.ymd(new Date()), todos = data.todos.filter((t) => t.date === today);
+  const today = S.ymd(new Date()), todos = data.todos.filter((t) => S.todoOn(t, today));
   return { todos, upcoming: S.upcoming(data.events, new Date(), 2, 3), needs: S.needsOf(data.pet), gift: !!gift, sleeping: st.mode === 'sleep' };
 });
 ipcMain.handle('alarm:current', () => ({ ...alarmPayload(), character: data.character, equipped: data.pet.equipped, wear: data.pet.wear, settings: data.settings }));

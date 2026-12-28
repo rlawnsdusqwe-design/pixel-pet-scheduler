@@ -135,12 +135,17 @@
   const visibleEvents = (d) => { const src = (d.settings && d.settings.calSource) || 'both', g = d.gEvents || [];
     return src === 'mine' ? d.events : src === 'google' ? g : g.length ? [...d.events, ...g] : d.events; };
   // 할 일·일정·구글 일정을 한 목록으로: 모두 체크 가능, 시간 있는 건 시간 순
-  const isSpanTodo = (t) => t.start && t.due && t.start < t.due;
+  const isSpanTodo = (t) => !!(t.start && t.due && t.start < t.due);
+  // 기간 할 일은 시작~끝 매일 보이고, 끝날을 넘기면 옮겨진 날(date)에 보임
+  const todoOn = (t, ds) => (isSpanTodo(t) ? (t.start <= ds && ds <= t.due) || (t.date > t.due && t.date === ds) : t.date === ds);
+  const todoLastDay = (t) => (isSpanTodo(t) && t.due > t.date ? t.due : t.date);
+  // 아직 끝날이 안 된 기간 할 일은 '오늘 다 했는지' 셀 때 빼 줌
+  const countsOn = (t, ds) => !(isSpanTodo(t) && !t.done && ds < t.due);
   function dayItems(d, ds) {
     const evs = eventsOn(visibleEvents(d), ds).map((e) => ({ k: 'ev', id: e.id, title: e.title, time: e.time || '', dur: e.dur, done: e.isDone, category: e.category,
       repeat: e.repeat, google: !!e.google, auto: !!e.auto, ref: e }));
-    const tds = (d.todos || []).filter((t) => t.date === ds).map((t) => ({ k: 'td', id: t.id, title: t.text, time: t.time || '', done: !!t.done, category: t.category,
-      due: t.due, start: t.start, span: isSpanTodo(t), important: t.important, carried: t.carried, note: t.note, order: t.order || 0, ref: t }));
+    const tds = (d.todos || []).filter((t) => todoOn(t, ds)).map((t) => ({ k: 'td', id: t.id, title: t.text, time: t.time || '', done: !!t.done, category: t.category,
+      due: t.due, start: t.start, span: isSpanTodo(t), important: t.important, carried: t.carried && !(isSpanTodo(t) && ds <= t.due), note: t.note, order: t.order || 0, ref: t }));
     const rank = (x) => (x.time ? 0 : x.k === 'ev' ? 1 : 2);
     return [...evs, ...tds].sort((a, b) => (a.done - b.done) || (rank(a) - rank(b)) || (a.time || '').localeCompare(b.time || '') || (b.important ? 1 : 0) - (a.important ? 1 : 0) || (a.order || 0) - (b.order || 0));
   }
@@ -152,7 +157,7 @@
     const g = (d.gEvents || []).find((x) => x.id === id); if (!g) return null;
     const done = !(g.doneDates || []).length; g.doneDates = done ? [g.date] : []; return { google: id, done };
   }
-  root.Shared = { visibleEvents, dayItems, toggleItem, isSpanTodo, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
+  root.Shared = { visibleEvents, dayItems, toggleItem, isSpanTodo, todoOn, todoLastDay, countsOn, petDisplay, pad, ymd, hm, parseYmd, addDays, clamp, uid, occursOn, eventsOn, upcoming, REPEAT_LABEL,
     CATEGORIES, catOf, levelInfo, FOODS, ACCESSORIES, V5_ITEMS, GRADES, SLOTS3D, normWear, needsOf };
   if (typeof module !== 'undefined') module.exports = root.Shared;
 })(typeof window !== 'undefined' ? window : globalThis);
